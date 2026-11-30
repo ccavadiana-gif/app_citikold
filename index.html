@@ -378,6 +378,34 @@ tr.prg td{background:#eef4ff}.b.prgb{background:#dfe9ff;color:#2a4fa8}.playb{whi
 /* Celular: sin desborde horizontal ni zoom automático, barra inferior siempre fija */
 html,body{overflow-x:clip;max-width:100%}
 @media(max-width:700px){input,select,textarea{font-size:16px}header .hright{min-width:0;gap:6px}header #upd{display:none}header .brand img{max-width:150px;object-fit:contain}body.adm nav{transform:translateZ(0);-webkit-transform:translateZ(0)}}
+/* Operación en pantalla grande: las 10 asignaciones caben sin bajar */
+@media(min-width:901px){
+#v-ops .hero{padding:12px 22px!important;margin-bottom:10px!important;min-height:0!important;align-items:center!important}
+#v-ops .hero .hp,#v-ops .hero .ey{display:none!important}
+#v-ops .hero .hh{font-size:19px!important;margin:0!important}
+#v-ops .hero .hstats{margin:0!important}
+#v-ops #opsMetrics{gap:10px!important;margin-bottom:10px!important}
+#v-ops #opsMetrics .sc{padding:9px 14px 10px!important;gap:3px!important;flex-direction:row!important;flex-wrap:wrap;align-items:center}
+#v-ops #opsMetrics .sc-n{display:none!important}
+#v-ops #opsMetrics .sc-v{font-size:22px!important;margin-left:auto}
+#v-ops #opsBar{margin-bottom:8px!important}
+#v-ops .card{padding:12px 16px!important}
+#v-ops .card h2{font-size:15px}
+#tbActivos td{padding:5px 8px!important}
+#tbActivos th{padding:6px 8px!important}
+#tbActivos td:nth-child(3) div{display:inline!important;margin:0 0 0 8px!important}
+#tbActivos td:nth-child(3){white-space:nowrap}
+#tbActivos td:nth-child(1) .mute{display:inline!important;margin:0 0 0 8px!important}
+#tbActivos td:nth-child(1){white-space:nowrap}
+#tbActivos td:nth-child(4) .mono{display:inline!important;margin:0 0 0 8px!important}
+#tbActivos td:nth-child(4) .seg{display:inline-flex!important;width:96px;margin:0 0 0 10px!important;vertical-align:middle}
+#tbActivos td:nth-child(4){white-space:nowrap}
+#tbActivos td:nth-child(4) .mute{display:none!important}
+#tbActivos td:nth-child(4) .seg{width:84px!important}
+#tbActivos tr.enpar td:nth-child(4) div{display:inline!important}
+#tbActivos .acts{flex-direction:row!important}
+#tbActivos .acts .btn{padding:5px 10px!important}
+}
 /* Despacho en celular: barra de pestañas inferior */
 nav .mas,nav .mas-sheet{display:none}
 @media(max-width:700px){
