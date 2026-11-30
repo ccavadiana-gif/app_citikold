@@ -330,6 +330,7 @@ tr.prg td{background:#eef4ff}.b.prgb{background:#dfe9ff;color:#2a4fa8}.playb{whi
 .pst .pa{font-size:13px;color:var(--mute);margin-top:4px}.pst .pa b{color:var(--ink)}
 .pst .bar{height:6px;border-radius:99px;background:var(--seg);margin-top:10px;overflow:hidden}
 .pst+.bigbtn{margin:10px 0 4px}
+.hf{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--mute);margin:0}.hf input{font-weight:400}
 .dtabs{display:flex;gap:4px;padding:4px;margin:0 0 12px;background:var(--seg);border-radius:12px}.dtabs button{flex:1;border:0;background:transparent;color:var(--mute);font:inherit;font-weight:700;font-size:14px;padding:10px 8px;border-radius:9px}.dtabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(8,43,92,.15)}
 .sem{padding:14px 16px}
 .sem .st{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -858,9 +859,18 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
         <h2 style="margin:0">Historial y tiempos</h2>
         <div class="row">
           <select id="hProy" style="width:auto"></select>
-          <input id="qHist" placeholder="Filtrar por placa, chofer, contenedor…" style="width:260px">
+          <input id="qHist" placeholder="Buscar contenedor, ruta…" style="width:200px">
           <button class="btn" id="btnCsv">Copiar CSV</button>
         </div>
+      </div>
+      <div class="row hfil" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px">
+        <label class="hf">Chofer<input id="hChofer" list="dlHChofer" placeholder="Nombre…" autocomplete="off" style="width:210px"></label>
+        <label class="hf">Placa<input id="hPlaca" list="dlHPlaca" placeholder="GBP…" autocomplete="off" style="width:120px;text-transform:uppercase"></label>
+        <label class="hf">Desde<input id="hDesde" type="date" style="width:auto"></label>
+        <label class="hf">Hasta<input id="hHasta" type="date" style="width:auto"></label>
+        <button class="btn" id="hLimpiar" type="button">Limpiar filtros</button>
+        <span class="mute" id="hCuenta" style="font-size:13px;margin-left:auto"></span>
+        <datalist id="dlHChofer"></datalist><datalist id="dlHPlaca"></datalist>
       </div>
       <textarea id="csvOut" rows="6" hidden style="width:100%"></textarea>
       <div class="scroll" id="tbHist"></div>
@@ -2572,13 +2582,22 @@ function renderJor(){
 /* -------- GESTIÓN › Historial ------------------------------------- */
 /* Historial */
 function histRows(){
-  const q=($('#qHist').value||'').toLowerCase();
+  const q=($('#qHist').value||'').toLowerCase(),fc=($('#hChofer').value||'').trim().toLowerCase(),fp=($('#hPlaca').value||'').trim().toLowerCase().replace(/[^a-z0-9]/g,''),d1=$('#hDesde').value||'',d2=$('#hHasta').value||'';
   return S.A.viajes.filter(v=>v.estado!=='activo'&&(!S.hProy||v.proyecto===S.hProy)).sort((a,b)=>b.creado-a.creado)
-    .filter(v=>!q||[v.placa,v.chofer,v.operacion,v.origen,v.destino,v.contenedor,v.turno].join(' ').toLowerCase().includes(q));
+    .filter(v=>!q||[v.placa,v.chofer,v.operacion,v.origen,v.destino,v.contenedor,v.turno].join(' ').toLowerCase().includes(q))
+    .filter(v=>!fc||String(v.chofer||'').toLowerCase().includes(fc))
+    .filter(v=>!fp||String(v.placa||'').toLowerCase().replace(/[^a-z0-9]/g,'').includes(fp))
+    .filter(v=>{if(!d1&&!d2)return true;const d=diaOp(v.creado,v.turno);return(!d1||d>=d1)&&(!d2||d<=d2)});
+}
+function histListas(){
+  const dc=$('#dlHChofer'),dp=$('#dlHPlaca');if(!dc||!dp||!S.A)return;
+  const nom=[...new Set((S.A.choferes||[]).map(c=>c.nombre).concat((S.A.viajes||[]).map(v=>v.chofer)).filter(Boolean))].sort(),pl=[...new Set((S.A.placas||[]).map(x=>x.placa).concat((S.A.viajes||[]).map(v=>v.placa)).filter(Boolean))].sort();
+  dc.innerHTML=nom.map(n=>`<option value="${esc(n)}">`).join('');dp.innerHTML=pl.map(n=>`<option value="${esc(n)}">`).join('');
 }
 function renderHist(){
-  const rows=histRows(),box=$('#tbHist');
-  if(!rows.length){box.innerHTML='<div class="empty">Aún no hay viajes finalizados.</div>';return}
+  const rows=histRows(),box=$('#tbHist');histListas();
+  const hc=$('#hCuenta');if(hc)hc.textContent=rows.length+(rows.length===1?' viaje':' viajes');
+  if(!rows.length){const fl=['qHist','hChofer','hPlaca','hDesde','hHasta'].some(i=>($('#'+i).value||'')!==''||S.hProy);box.innerHTML=`<div class="empty">${fl?'No hay viajes con esos filtros.':'Aún no hay viajes finalizados.'}</div>`;return}
   const fin=rows.filter(v=>v.estado==='finalizado');
   const avg=METRICAS.map(m=>{const d=fin.map(v=>dur(v,m)).filter(x=>x!=null);return d.length?d.reduce((a,b)=>a+b,0)/d.length:null});
   box.innerHTML=`<table><thead><tr><th>Fecha</th><th>Proyecto</th><th>Turno</th><th>Chofer</th><th>Placa</th><th>Ruta</th><th>Contenedor</th><th>Observaciones</th><th>Estado</th>${METRICAS.map(m=>`<th>${m.k}</th>`).join('')}<th>Incidencias</th>${S.rol==='admin'?'<th></th>':''}</tr></thead><tbody>
@@ -3181,6 +3200,9 @@ $('#fTurno').addEventListener('change',e=>{S.fTurno=e.target.value;renderOps()})
 $('#fFecha').addEventListener('change',e=>{let v=e.target.value||'';const m=e.target.min;if(v&&m&&v<m)v=m;S.fFecha=v;renderOps()});
 $('#fFechaX').addEventListener('click',()=>{S.fFecha='';renderOps()});
 $('#hProy').addEventListener('change',e=>{S.hProy=e.target.value;renderHist()});
+['hChofer','hPlaca'].forEach(i=>$('#'+i).addEventListener('input',()=>renderHist()));
+['hDesde','hHasta'].forEach(i=>$('#'+i).addEventListener('change',()=>renderHist()));
+$('#hLimpiar').addEventListener('click',()=>{['qHist','hChofer','hPlaca','hDesde','hHasta'].forEach(i=>$('#'+i).value='');S.hProy='';$('#hProy').value='';renderHist()});
 $('#qHist').addEventListener('input',()=>renderHist());
 $('#tbHist').addEventListener('click',e=>{const b=e.target.closest('[data-hed]');if(b)editarViaje(b.dataset.hed)});
 for(const n of['placas','choferes']){
