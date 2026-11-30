@@ -2707,9 +2707,19 @@ async function lecConfirmaAlto(lc,fin){
 }
 async function finIr(sl){
   const J=S.ds&&S.ds.jornada,j=J&&J.j;if(!j)return;
-  await relEntregar(sl,{km:'',hor:''});   // ya no se registran km ni horómetro
+  if(S.busy)return;
+  const ok=await dlg({tono:'warn',titulo:'¿Finalizar la jornada?',texto:'Se registra tu hora de fin de operación. Cuando despacho te asigne una unidad podrás iniciar otra jornada.',si:'Sí, finalizar',no:'Cancelar'});
+  if(!ok)return;
+  S.busy=true;
+  try{S.ds=await run('api_jornadaFinalizar',S.driverId,S.dpin);S.fl=null;toast('Jornada finalizada')}
+  catch(e){toast(msg(e))}
+  S.busy=false;renderDriverMain(true);
 }
-function jornadaFin(t){return''}   // entrega de unidad y fin de turno retirados
+/* Finalizar jornada: solo registra la hora de fin. No es obligatorio ni bloquea nada; los relevos siguen en standby. */
+function jornadaFin(t){
+  const J=S.ds&&S.ds.jornada;if(!(J&&J.j))return'';
+  if(t&&(t.paso||0)>0)return'';   // con un viaje en curso no se ofrece
+  return`<div class="card"><h2>Fin de jornada</h2><div class="mute" style="font-size:13px;margin-bottom:12px">Marca esto cuando termines de operar. Solo registra tu hora de fin.</div><div class="slide" id="slideFin"><span class="slide-t">Desliza para finalizar jornada</span><span class="slide-k" tabindex="0" role="button" aria-label="Desliza para finalizar jornada">»</span></div></div>`}
 function jornadaHtml(t){
   const R=S.ds&&S.ds.relevo,J=S.ds&&S.ds.jornada;
   if(!R||!J||!B.motivos||!B.checklist)return'';
