@@ -403,8 +403,12 @@ html,body{overflow-x:clip;max-width:100%}
 #tbActivos td:nth-child(4) .mute{display:none!important}
 #tbActivos td:nth-child(4) .seg{width:84px!important}
 #tbActivos tr.enpar td:nth-child(4) div{display:inline!important}
-#tbActivos .acts{flex-direction:row!important}
-#tbActivos .acts .btn{padding:5px 10px!important}
+#tbActivos .acts{flex-direction:row!important;flex-wrap:nowrap}
+#tbActivos .acts .btn{padding:4px 8px!important;font-size:12px!important}
+#tbActivos th:last-child,#tbActivos td:last-child{position:static!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#tbActivos td:nth-child(1){font-size:12.5px;white-space:normal!important;max-width:215px}
+#tbActivos td:nth-child(4) .seg{width:64px!important}
+#tbActivos td{padding:5px 6px!important}
 }
 /* Despacho en celular: barra de pestañas inferior */
 nav .mas,nav .mas-sheet{display:none}
