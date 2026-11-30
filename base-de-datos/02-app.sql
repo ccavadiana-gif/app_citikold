@@ -250,7 +250,7 @@ insert into config (id, datos) values (1, $j${
   "lugares": {"TPG": ["MUELLE","T1","T2","T3","T4","R8"]},
   "proyectosRutaChofer": ["FULL","VACIO","TPG"],
   "observaciones": ["Sin novedad","Demora de grúa","Máquina dañada","Espera en fila o ingreso","Cambio de guardia","Demora en descarga","Demora en el muelle","No había buque","Demora en carga","Cambio de ruta","Sin sistemas"],
-  "motivos": ["Unidad dañada","Esperando rescate o mecánico","Sin unidad de relevo","Mantenimiento programado","Sin combustible","Otro"],
+  "motivos": ["Unidad dañada","Esperando rescate o mecánico","Sin unidad de relevo","Mantenimiento programado","Salí a abastecer combustible","Otro"],
   "appVersion": "2026-11-26.v43",
   "relevoMin": 15,
   "umbrales": {"parAma": 60, "parRoj": 120, "parVen": 180},
