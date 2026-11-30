@@ -330,6 +330,7 @@ tr.prg td{background:#eef4ff}.b.prgb{background:#dfe9ff;color:#2a4fa8}.playb{whi
 .pst .pa{font-size:13px;color:var(--mute);margin-top:4px}.pst .pa b{color:var(--ink)}
 .pst .bar{height:6px;border-radius:99px;background:var(--seg);margin-top:10px;overflow:hidden}
 .pst+.bigbtn{margin:10px 0 4px}
+.hp{display:grid;grid-template-columns:repeat(2,auto);gap:2px 14px;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}.hp b{color:var(--mute);margin-right:5px;font-weight:800}.hp .no{color:var(--mute)}
 .hf{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--mute);margin:0}.hf input{font-weight:400}
 .dtabs{display:flex;gap:4px;padding:4px;margin:0 0 12px;background:var(--seg);border-radius:12px}.dtabs button{flex:1;border:0;background:transparent;color:var(--mute);font:inherit;font-weight:700;font-size:14px;padding:10px 8px;border-radius:9px}.dtabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(8,43,92,.15)}
 .sem{padding:14px 16px}
@@ -2600,11 +2601,11 @@ function renderHist(){
   if(!rows.length){const fl=['qHist','hChofer','hPlaca','hDesde','hHasta'].some(i=>($('#'+i).value||'')!==''||S.hProy);box.innerHTML=`<div class="empty">${fl?'No hay viajes con esos filtros.':'Aún no hay viajes finalizados.'}</div>`;return}
   const fin=rows.filter(v=>v.estado==='finalizado');
   const avg=METRICAS.map(m=>{const d=fin.map(v=>dur(v,m)).filter(x=>x!=null);return d.length?d.reduce((a,b)=>a+b,0)/d.length:null});
-  box.innerHTML=`<table><thead><tr><th>Fecha</th><th>Proyecto</th><th>Turno</th><th>Chofer</th><th>Placa</th><th>Ruta</th><th>Contenedor</th><th>Observaciones</th><th>Estado</th>${METRICAS.map(m=>`<th>${m.k}</th>`).join('')}<th>Incidencias</th>${S.rol==='admin'?'<th></th>':''}</tr></thead><tbody>
-  <tr class="avg"><td colspan="9">Promedio (${fin.length} finalizados)</td>${avg.map(a=>`<td class="mono">${fdur(a)}</td>`).join('')}<td></td>${S.rol==='admin'?'<td></td>':''}</tr>`+
+  box.innerHTML=`<table><thead><tr><th>Fecha</th><th>Proyecto</th><th>Turno</th><th>Chofer</th><th>Placa</th><th>Ruta</th><th>Contenedor</th><th>Observaciones</th><th>Estado</th><th>Hora de cada paso</th>${METRICAS.map(m=>`<th>${m.k}</th>`).join('')}<th>Incidencias</th>${S.rol==='admin'?'<th></th>':''}</tr></thead><tbody>
+  <tr class="avg"><td colspan="10">Promedio (${fin.length} finalizados)</td>${avg.map(a=>`<td class="mono">${fdur(a)}</td>`).join('')}<td></td>${S.rol==='admin'?'<td></td>':''}</tr>`+
   rows.map(v=>`<tr><td class="mono">${fecha(v.creado)}</td><td>${pj(v.proyecto)}</td><td>${esc(v.turno)||'—'}</td><td>${esc(v.chofer)}</td><td><b>${esc(v.placa)}</b></td>
   <td>${(v.origen||v.destino)?esc(v.origen)+' → '+esc(v.destino):'—'}</td><td class="mono">${v.contenedor?esc(v.contenedor)+' · '+esc(v.medida):'—'}</td><td>${esc(v.observaciones)||'—'}</td>
-  <td><span class="b ${v.estado==='finalizado'?'free':'off'}">${v.estado==='finalizado'?'Finalizado':'Liberado'}</span></td>${METRICAS.map(m=>`<td class="mono">${fdur(dur(v,m))}</td>`).join('')}<td class="mono">${incViaje(v)||'—'}</td>${S.rol==='admin'?`<td><button class="btn sm" data-hed="${esc(v.id)}">Editar</button></td>`:''}</tr>`).join('')+`</tbody></table>`;
+  <td><span class="b ${v.estado==='finalizado'?'free':'off'}">${v.estado==='finalizado'?'Finalizado':'Liberado'}</span></td><td><div class="hp">${[1,2,3,4,5,6].map(i=>`<span title="${esc(BTN[i])}"${v['t'+i]?'':' class="no"'}><b>${i}</b>${hora(v['t'+i])}</span>`).join('')}</div></td>${METRICAS.map(m=>`<td class="mono">${fdur(dur(v,m))}</td>`).join('')}<td class="mono">${incViaje(v)||'—'}</td>${S.rol==='admin'?`<td><button class="btn sm" data-hed="${esc(v.id)}">Editar</button></td>`:''}</tr>`).join('')+`</tbody></table>`;
 }
 /* Editar un viaje (solo administrador): reemplaza corregir la hoja a mano. Queda en la auditoría. */
 const fEc=ms=>{if(!ms)return'';const p=Object.fromEntries(new Intl.DateTimeFormat('es-EC',{timeZone:'America/Guayaquil',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date(ms)).map(x=>[x.type,x.value]));return`${p.day}/${p.month}/${p.year} ${p.hour==='24'?'00':p.hour}:${p.minute}`};
