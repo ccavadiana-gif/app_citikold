@@ -330,6 +330,7 @@ tr.prg td{background:#eef4ff}.b.prgb{background:#dfe9ff;color:#2a4fa8}.playb{whi
 .pst .pa{font-size:13px;color:var(--mute);margin-top:4px}.pst .pa b{color:var(--ink)}
 .pst .bar{height:6px;border-radius:99px;background:var(--seg);margin-top:10px;overflow:hidden}
 .pst+.bigbtn{margin:10px 0 4px}
+.dtabs{display:flex;gap:4px;padding:4px;margin:0 0 12px;background:var(--seg);border-radius:12px}.dtabs button{flex:1;border:0;background:transparent;color:var(--mute);font:inherit;font-weight:700;font-size:14px;padding:10px 8px;border-radius:9px}.dtabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(8,43,92,.15)}
 .sem{padding:14px 16px}
 .sem .st{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .sem .big{font-size:26px;font-weight:800;line-height:1}
@@ -2883,7 +2884,17 @@ function renderExit(){
   if(!w.firstChild)w.innerHTML='<button type="button" class="fab out" data-salir aria-label="Salir de la app"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>';
 }
 function renderDriverMain(force){renderDriverMain_(force);renderFab();renderExit()}
+/* Pestañas arriba de la pantalla del chofer: Mi viaje / Mi semana */
+function drvTabsHtml(){const w=S.dTab==='semana';return`<div class="dtabs" role="tablist"><button type="button" role="tab" aria-selected="${!w}" class="${w?'':'on'}" data-dtab="viaje">Mi viaje</button><button type="button" role="tab" aria-selected="${w}" class="${w?'on':''}" data-dtab="semana">Mi semana</button></div>`}
 function renderDriverMain_(force){
+  const box=$('#drvMain');
+  if(S.dTab==='semana'&&box&&S.ds&&!S.ds.error&&S.ds.semana){
+    lastDrvKey='';box.innerHTML=drvTabsHtml()+semanaHtml();return}
+  if(S.dTab==='semana'&&!(S.ds&&S.ds.semana))S.dTab='viaje';
+  renderDriverMain0_(force);
+  if(box&&S.ds&&!S.ds.error&&S.ds.semana&&!box.querySelector(':scope>.dtabs'))box.insertAdjacentHTML('afterbegin',drvTabsHtml());
+}
+function renderDriverMain0_(force){
   renderPicker();
   const box=$('#drvMain'),ch=B.choferes.find(c=>c.id===S.driverId);
   if(!ch){box.innerHTML='';lastDrvKey='';return}
@@ -2902,7 +2913,7 @@ function renderDriverMain_(force){
     const last=S.ds.last;
     box.innerHTML=topPlate(null)+jornadaHtml(null)+`<div class="card empty"><b style="color:var(--ink);font-size:17px">Sin asignación</b><br>Espera a que despacho te asigne una unidad.<br><br><button class="btn" data-refresh>Actualizar</button></div>`+
       ((S.ds.prog||[]).length?`<div class="card"><h2>Programado para ti</h2>${S.ds.prog.map(x=>`<div style="margin:4px 0"><b>${esc(x.placa)}</b> · turno ${esc(x.turno.toLowerCase())} del ${esc(x.fecha.split('-').reverse().join('/'))} · ${pj(x.proyecto)}</div>`).join('')}<div class="mute" style="font-size:12.5px;margin-top:6px">Cuando empiece tu turno, despacho te asigna el viaje.</div></div>`:'')+
-      (last?`<div class="card"><h2>Último viaje finalizado</h2><div>${esc(last.origen)} → ${esc(last.destino)}</div><div class="mute mono" style="margin-top:6px">Contenedor: ${esc(last.contenedor)||'—'} ${esc(last.medida)} · Duración: ${fdur(dur(last,METRICAS[6]))} · Fin: ${hora(last.t6)}</div>${((B.siguienteProyectos||[]).includes(last.proyecto)||last.auto)&&last.t6&&Date.now()-last.t6<14*3600*1000?`<button class="bigbtn" style="margin-top:14px" data-next="${esc(last.id)}">+ Agregar otro viaje<br><span style="font-size:13px;font-weight:500">mismo camión y operación</span></button>`:''}</div>`:'')+semanaHtml()+jornadaFin(null);
+      (last?`<div class="card"><h2>Último viaje finalizado</h2><div>${esc(last.origen)} → ${esc(last.destino)}</div><div class="mute mono" style="margin-top:6px">Contenedor: ${esc(last.contenedor)||'—'} ${esc(last.medida)} · Duración: ${fdur(dur(last,METRICAS[6]))} · Fin: ${hora(last.t6)}</div>${((B.siguienteProyectos||[]).includes(last.proyecto)||last.auto)&&last.t6&&Date.now()-last.t6<14*3600*1000?`<button class="bigbtn" style="margin-top:14px" data-next="${esc(last.id)}">+ Agregar otro viaje<br><span style="font-size:13px;font-weight:500">mismo camión y operación</span></button>`:''}</div>`:'')+jornadaFin(null);
     return;
   }
   const p=t.paso||0,h=hintFor(normC(e.cont));
@@ -2923,7 +2934,7 @@ function renderDriverMain_(force){
     </div>
 
     <div class="obs"><label style="margin-top:0">Observación del viaje (opcional, solo una)</label>${B.observaciones.map(o=>`<label class="ob"><input type="checkbox" value="${esc(o)}" ${e.obs.includes(o)?'checked':''}><span class="oi">${ico(obsIco(o))}</span><span>${esc(o)}</span></label>`).join('')}</div>
-</div>`+semanaHtml()+jornadaFin(t);
+</div>`+jornadaFin(t);
 }
 
 /* Progreso semanal del chofer: viajes finalizados por día (lunes a domingo). Si el servidor aún no manda 'semana', no se muestra nada. */
@@ -3141,6 +3152,7 @@ document.addEventListener('click',e=>{
   else if(t.id==='btnJPrev'||t.id==='btnJNext'){if(!S.jt)S.jt=turnoNow();S.jt.fecha=shiftDay(S.jt.fecha,t.id==='btnJPrev'?-1:1);renderJor()}
   else if('cambiar' in t.dataset)driverLogout();
   else if('salir' in t.dataset){if(t.classList.contains('arm')){driverLogout()}else{t.classList.add('arm');setTimeout(()=>t.classList.remove('arm'),3000)}}
+  else if(t.dataset.dtab){S.dTab=t.dataset.dtab;renderDriverMain(true);window.scrollTo(0,0)}
   else if('refresh' in t.dataset)loadDriver();
   else if(t.id==='btnPins'){
     const text=S.A.choferes.filter(c=>c.habilitada).sort(byText('nombre')).map(c=>`${c.nombre}\t${c.pin}`).join('\n'),ta=$('#pinOut');
