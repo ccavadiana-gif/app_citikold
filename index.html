@@ -2584,7 +2584,7 @@ function renderJor(){
 /* Historial */
 function histRows(){
   const q=($('#qHist').value||'').toLowerCase(),fc=($('#hChofer').value||'').trim().toLowerCase(),fp=($('#hPlaca').value||'').trim().toLowerCase().replace(/[^a-z0-9]/g,''),d1=$('#hDesde').value||'',d2=$('#hHasta').value||'';
-  return S.A.viajes.filter(v=>v.estado!=='activo'&&(!S.hProy||v.proyecto===S.hProy)).sort((a,b)=>b.creado-a.creado)
+  return S.A.viajes.filter(v=>v.estado==='finalizado'&&(!S.hProy||v.proyecto===S.hProy)).sort((a,b)=>b.creado-a.creado)
     .filter(v=>!q||[v.placa,v.chofer,v.operacion,v.origen,v.destino,v.contenedor,v.turno].join(' ').toLowerCase().includes(q))
     .filter(v=>!fc||String(v.chofer||'').toLowerCase().includes(fc))
     .filter(v=>!fp||String(v.placa||'').toLowerCase().replace(/[^a-z0-9]/g,'').includes(fp))
