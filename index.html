@@ -239,6 +239,11 @@ table{font-size:13px}td{padding:10px 9px}
 #tbActivos tbody tr:hover td:last-child{background:color-mix(in srgb,var(--acc) 7%,transparent)}
 .tmx{font-weight:800;font-size:14px}.tmx.r{color:var(--bad)}.tmx.a{color:var(--warn)}.tmx.o{color:var(--ok)}.obsm{color:var(--warn);font-weight:600}
 tbody tr.enpar td:last-child{background:#fff1f0}
+#amenu{position:fixed;z-index:9999;min-width:180px;background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column;gap:2px}
+#amenu button{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 12px;border-radius:8px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;gap:10px;align-items:center;color:inherit}
+#amenu button:hover{background:color-mix(in srgb,var(--acc,#06c) 10%,transparent)}
+#amenu button small{font-weight:400;opacity:.6;font-size:11px}
+#amenu button.dg{color:#c0392b}
 #tbActivos .acts{display:flex;flex-direction:column;gap:6px;align-items:stretch}
 #tbActivos .acts .btn{white-space:nowrap}
 tbody tr.enpar td{background:#fff1f0}
@@ -2328,7 +2333,7 @@ function renderOps(){
     return`<tr data-rid="${esc(v.id)}" class="${pa?'enpar ':''}${S.rowOpen&&S.rowOpen[v.id]?'open':''}"><td><b>${esc(v.chofer)}</b><div class="mute" style="font-size:12px;margin-top:3px">Viaje #${v.viaje_no||1}</div></td><td><b>${esc(v.placa)}</b>${multiPj?`<div style="margin-top:3px">${pj(v.proyecto)}</div>`:''}</td>
     <td>${rutaTxt(v)}${v.operacion&&v.operacion!==v.proyecto?`<div class="mute" style="font-size:12px">${esc(v.operacion)}</div>`:''}<div class="mono" style="font-size:12px;margin-top:2px">${v.contenedor?esc(v.contenedor)+' · '+esc(v.medida):'<span class="mute">Sin contenedor</span>'}${v.observaciones?` · <span class="obsm">${esc(v.observaciones)}</span>`:''}</div></td>
     <td>${pa?`<span class="b off pbad">EN PARADA</span><div class="pmot">${esc(pa.motivo)}</div><div class="mono" style="font-size:12px">desde ${hora(pa.inicio)} · <span class="pcrono" data-since="${pa.inicio}">${fdur(Date.now()-pa.inicio)}</span></div>`:`<span class="b ${['bl','bl','bl','free','busy','busy'][p]||'busy'}">${ESTADOS[p]}</span><div class="mono" style="font-size:12px;margin-top:3px"><span class="tmx ${((Date.now()-since)/60000)>=60?'r':((Date.now()-since)/60000)>=30?'a':'o'}" data-since="${since}">${fdur(Date.now()-since)}</span> <span class="mute">desde ${hora(since)}</span></div>`}<div class="seg" style="margin-top:6px">${[1,2,3,4,5,6].map(i=>`<i class="${i<=p?'f':''}"></i>`).join('')}</div></td>
-    <td><div class="acts">${canAuto?`<button class="btn sm" data-auto="${esc(v.id)}" title="Viajes seguidos">Auto: ${v.auto?'Sí ✔':'No'}</button>`:''}${p===0?`<button class="btn sm" data-cplaca="${esc(v.id)}">Cambiar placa</button>`:''}<button class="btn sm danger" data-liberar="${esc(v.id)}">Liberar</button></div></td></tr>`}).join('')+`</tbody></table>`;
+    <td><div class="acts"><button class="btn sm" data-amenu="${esc(v.id)}" data-aauto="${canAuto?(v.auto?1:0):-1}" data-apl="${p===0?1:0}">Acciones ▾</button></div></td></tr>`}).join('')+`</tbody></table>`;
 }
 /* Cambio de placa (despacho): la parada del chofer sigue corriendo */
 async function cambiarPlaca(id){
@@ -3157,8 +3162,21 @@ function logout(){S.facDraft=null;S.facEdit=null;S.fac=null;setCarga(false);S.be
 document.addEventListener('click',e=>{if(S.bellOpen&&e.target.closest&&!e.target.closest('#alertas')&&!e.target.closest('#bell')){S.bellOpen=false;const b=$('#alertas');if(b)b.hidden=true}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.bellOpen){S.bellOpen=false;const b=$('#alertas');if(b)b.hidden=true}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.progOpen&&S.mode==='admin'){S.progOpen=false;renderAdmin()}});
+function cierraAmenu(){const m=document.getElementById('amenu');if(m)m.remove()}
+window.addEventListener('scroll',cierraAmenu,true);window.addEventListener('resize',cierraAmenu);
 document.addEventListener('click',e=>{
-  const t=e.target.closest('button');if(!t)return;
+  const t=e.target.closest('button');
+  if(!(t&&t.dataset.amenu)){const m=document.getElementById('amenu');if(m&&!e.target.closest('#amenu'))cierraAmenu();else if(m&&t)cierraAmenu()}
+  if(!t)return;
+  if(t.dataset.amenu){
+    const abierto=document.getElementById('amenu');cierraAmenu();if(abierto&&abierto.dataset.id===t.dataset.amenu)return;
+    const id=t.dataset.amenu,au=+t.dataset.aauto,m=document.createElement('div');m.id='amenu';m.dataset.id=id;
+    m.innerHTML=(au>=0?`<button data-auto="${esc(id)}">Auto: ${au?'Sí ✔':'No'}<small>Viajes seguidos</small></button>`:'')+(t.dataset.apl==='1'?`<button data-cplaca="${esc(id)}">Cambiar placa</button>`:'')+`<button class="dg" data-liberar="${esc(id)}">Liberar</button>`;
+    document.body.appendChild(m);
+    const r=t.getBoundingClientRect(),h=m.offsetHeight,w=m.offsetWidth;
+    m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';
+    m.style.top=(r.bottom+4+h>innerHeight?Math.max(8,r.top-h-4):r.bottom+4)+'px';
+    return}
   if(t.id==='bell'){S.bellOpen=!S.bellOpen;renderAlertas();return}
   if(t.id==='btnRefresh'||t.id==='btnRefresh2'){if(S.mode==='visor')loadVisor();else{S.forzar=true;loadAdmin()}}
   else if(t.id==='btnTHoy'){S.tt=null;renderTurnoTab()}
