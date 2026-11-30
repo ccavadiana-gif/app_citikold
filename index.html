@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest?v=2">
 <link rel="icon" type="image/png" sizes="32x32" href="iconos/icon-32.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="iconos/icon-180.png?v=2">
@@ -372,6 +372,9 @@ tr.prg td{background:#eef4ff}.b.prgb{background:#dfe9ff;color:#2a4fa8}.playb{whi
 }
 @media(max-width:700px) and (prefers-color-scheme:dark){#tbActivos tr.enpar{background:#3a1a1c}#tbActivos tr.prg{background:#16233f}}
 
+/* Celular: sin desborde horizontal ni zoom automático, barra inferior siempre fija */
+html,body{overflow-x:clip;max-width:100%}
+@media(max-width:700px){input,select,textarea{font-size:16px}header .hright{min-width:0;gap:6px}header #upd{display:none}header .brand img{max-width:150px;object-fit:contain}body.adm nav{transform:translateZ(0);-webkit-transform:translateZ(0)}}
 /* Despacho en celular: barra de pestañas inferior */
 nav .mas,nav .mas-sheet{display:none}
 @media(max-width:700px){
