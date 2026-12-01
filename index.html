@@ -2081,6 +2081,12 @@ function ccFecha(v){
   const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(v||'').trim());if(m)return m[1]+'-'+m[2]+'-'+m[3];
   const n=/^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(v||'').trim());return n?n[3]+'-'+n[2].padStart(2,'0')+'-'+n[1].padStart(2,'0'):'';
 }
+function ccHm(v){
+  const z=n=>String(n).padStart(2,'0');
+  if(typeof v==='number'&&isFinite(v)){const m=Math.round((v-Math.floor(v))*1440)%1440;return z(Math.floor(m/60))+':'+z(m%60)}
+  if(v instanceof Date){const t=new Date(v.getTime()+12*36e5);return z(t.getUTCHours())+':'+z(t.getUTCMinutes())}
+  const m=/[ T](\d{1,2}):(\d{2})/.exec(String(v||''));return m?z(m[1])+':'+m[2]:'';
+}
 function ccLunes(iso){const d=new Date(iso+'T12:00:00Z'),w=(d.getUTCDay()+6)%7;return new Date(d.getTime()-w*864e5).toISOString().slice(0,10)}
 function ccHoraTxt(v){if(typeof v==='number')return '';return String(v||'').slice(0,8)}
 /* Lee un Excel de TPG y devuelve {tipo, lunes, rows:[servicio, contenedor, fecha, placa, día, hora]} */
@@ -2094,14 +2100,14 @@ async function ccLeer(file){
       if(CC_SERV.indexOf(serv)<0)return;
       const c=String(r[1]||'').toUpperCase().replace(/[^A-Z0-9]/g,''),f=ccFecha(r[6]);
       if(c.length<10||!f)return;
-      rows.push([serv,c,f,String(r[ip]||'').trim().toUpperCase(),r[id],r[ih]]);
+      rows.push([serv,c,f,String(r[ip]||'').trim().toUpperCase(),r[id],r[ih],ccHm(r[6])]);
     });
   });
   if(!rows.length)throw new Error('«'+file.name+'» no parece un reporte de TPG: no encontré movimientos con contenedor y fecha.');
   const cnt={};rows.forEach(r=>{const l=ccLunes(r[2]);cnt[l]=(cnt[l]||0)+1});
   const lunes=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
   const nm=String(file.name||'').toLowerCase(),pt=rows.filter(r=>r[0]==='porteo').length/rows.length,tipo=/hora/.test(nm)?'horas':/movim/.test(nm)?'mov':pt>=0.5?'horas':'mov';
-  return{tipo,lunes,rows:rows.filter(r=>ccLunes(r[2])===lunes).map(r=>tipo==='horas'?r:[r[0],r[1],r[2],r[3],'','']),name:file.name};
+  return{tipo,lunes,rows:rows.filter(r=>ccLunes(r[2])===lunes).map(r=>tipo==='horas'?r:[r[0],r[1],r[2],r[3],'','',r[6]]),name:file.name};
 }
 async function ccSubir(files){
   if(S.ccBusy||!files.length)return;
@@ -2138,7 +2144,7 @@ function renderConc_(){
     <label class="cc-drop${S.ccBusy?' busy':''}"><input type="file" id="ccFile" accept=".xlsx,.xls" multiple hidden>${S.ccBusy?'<span class="spin" style="width:26px;height:26px;border-width:3px"></span>':''}<b>${S.ccBusy?'Procesando los reportes…':'Arrastra aquí los Excel de TPG'}</b><span>o toca para elegirlos · puedes elegir los dos a la vez</span></label>
     ${S.ccErr?`<div class="banner" style="margin:12px 0 0;border-color:var(--bad)">${esc(S.ccErr)}</div>`:''}</div>`;
   if(!D||!D.sel){box.innerHTML=drop+(S.ccBusy&&!D?cargaHtml('Cargando la conciliación…'):'<div class="card"><div class="empty">Aún no hay reportes de TPG cargados.</div></div>');return}
-  const T=D.tpg,O=D.ours,DP=D.dup,pct=O.viajes?O.encontrados/O.viajes:0;
+  const T=D.tpg,O=D.ours,DP=D.dup,DB=D.dobSinHm>0&&!(D.dobles||[]).length?null:(D.dobles||[]),pct=O.viajes?O.encontrados/O.viajes:0;
   const kk=(t,v,e,n,ic)=>estSc(t,v,'',n,e,null,ic);
   const cel=(e,t)=>`<td class="est-${e}">${t}</td>`;
   box.innerHTML=drop+`
@@ -2148,6 +2154,7 @@ function renderConc_(){
     ${kk('Viajes encontrados en TPG',mtN(O.encontrados)+' de '+mtN(O.viajes),!O.viajes?'':pct>=.95?'ok':pct>=.85?'warn':'bad',O.viajes?(pct*100).toFixed(1).replace('.',',')+' % por contenedor':'No hay viajes de la app en esta semana','target')}
     ${kk('Solo en la app',mtN(D.soloApp.length),D.soloApp.length?'warn':'ok',mtN(O.formatoMalo)+' con el contenedor mal escrito','filex')}
     ${kk('Solo en TPG',mtN(D.soloTpg.length),D.soloTpg.length?'warn':'ok','Contenedores que TPG reporta y la app no tiene','receipt')}
+    ${DB?kk('Viajes que TPG cuenta como 2',mtN(DB.length),DB.length?'warn':'ok','Misma placa, mismo día y máximo 65 min entre filas = 1 viaje','layers'):''}
     ${DP?kk('Viajes que TPG cuenta doble',mtN(DP.masTpgC),DP.masTpgC?'warn':'ok','TPG reporta '+mtN(DP.masTpg)+' filas de más: 2 filas por 1 viaje tuyo','layers'):''}
   </div>
   ${DP?`<section class="card"><h2>Cuadre: de tus viajes a las filas del reporte de TPG</h2><div class="est-nota">Parte de tus viajes de la app y suma o resta hasta llegar a las filas que trae el reporte de TPG, que es lo que TPG usa para pagarnos.</div>
@@ -2159,6 +2166,10 @@ function renderConc_(){
     <tr><td style="text-align:left">− Tienes 2 viajes con el mismo contenedor y TPG reporta solo 1 fila (${mtN(DP.masAppC)} casos)</td><td>−${mtN(DP.masApp)}</td></tr>
     <tr><td style="text-align:left">+ Contenedores que solo reporta TPG (${mtN(DP.soloTpgC)} contenedores, algunos con 2 filas)</td><td>+${mtN(DP.soloTpgF)}</td></tr>
     <tr class="tot"><td style="text-align:left">= Filas del reporte de TPG</td><td>${mtN(DP.app-DP.soloApp+DP.masTpg-DP.masApp+DP.soloTpgF)}</td></tr></tbody></table></div></section>`:''}
+  ${D.dobSinHm>0?`<div class="banner" style="margin:0 0 12px">Falta la hora exacta en ${mtN(D.dobSinHm)} filas del reporte. Vuelve a subir el reporte por horas para aplicar la regla de 65 min.</div>`:''}
+  ${DB?`<section class="card"><h2>Viajes que TPG cuenta como 2 · ${mtN(DB.length)}</h2><div class="est-nota">Mismo contenedor, misma placa y mismo día, con máximo 65 min entre filas: es 1 viaje, aunque TPG lo reporte en 2 o 3 filas. Si el contenedor aparece en otro día, es otro viaje y no se junta. TPG reporta ${mtN(DB.reduce((a,x)=>a+x.n-1,0))} filas de más.</div>
+    <div class="scroll"><table class="est-t"><thead><tr><th>Contenedor</th><th>Día</th><th>Placa</th><th>Filas</th><th>Horas</th><th>Entre la primera y la última</th></tr></thead><tbody>${
+    DB.slice(0,200).map(x=>`<tr><td class="mono" style="text-align:left">${esc(x.c)}</td><td>${esc(fd(x.dia))}</td><td>${esc(x.placa||'—')}</td><td>${mtN(x.n)}</td><td style="text-align:left">${esc(x.det)}</td><td>${mtN(x.min)} min</td></tr>`).join('')}</tbody></table></div></section>`:''}
   <section class="card"><h2>Lo que TPG nos debe pagar, recalculado</h2><div class="est-nota">La app calcula horas con movimientos, penalización (mínimo ${2} movimientos por hora, ${usd(11.5)} por movimiento faltante) y pago con los movimientos del reporte. Compáralo con los totales que trae el reporte de TPG.</div>
     <div class="scroll"><table class="est-t"><thead><tr><th>Concepto</th><th>Valor</th></tr></thead><tbody>
     <tr><td style="text-align:left">Horas con movimientos</td><td>${mtN(T.horasConMov)}</td></tr>
