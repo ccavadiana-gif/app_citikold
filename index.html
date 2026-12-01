@@ -2148,8 +2148,17 @@ function renderConc_(){
     ${kk('Viajes encontrados en TPG',mtN(O.encontrados)+' de '+mtN(O.viajes),!O.viajes?'':pct>=.95?'ok':pct>=.85?'warn':'bad',O.viajes?(pct*100).toFixed(1).replace('.',',')+' % por contenedor':'No hay viajes de la app en esta semana','target')}
     ${kk('Solo en la app',mtN(D.soloApp.length),D.soloApp.length?'warn':'ok',mtN(O.formatoMalo)+' con el contenedor mal escrito','filex')}
     ${kk('Solo en TPG',mtN(D.soloTpg.length),D.soloTpg.length?'warn':'ok','Contenedores que TPG cobra y la app no tiene','receipt')}
-    ${DP?kk('Viajes que TPG cuenta doble',mtN(DP.dobles),DP.dobles?'warn':'ok',mtN(DP.dobles_app)+' son viajes de la app · '+mtN(DP.filas)+' filas − '+mtN(DP.extra)+' repetidas = '+mtN(DP.conts)+' viajes únicos','layers'):''}
+    ${DP?kk('Viajes que TPG cuenta doble',mtN(DP.masTpgC),DP.masTpgC?'warn':'ok','TPG trae '+mtN(DP.masTpg)+' filas de más: 2 filas por 1 viaje de la app','layers'):''}
   </div>
+  ${DP?`<section class="card"><h2>Cuadre: de tus viajes a las filas de TPG</h2><div class="est-nota">Suma y resta para llegar de los viajes de la app a las filas del reporte de TPG.</div>
+    <div class="scroll"><table class="est-t"><thead><tr><th>Concepto</th><th>Cantidad</th></tr></thead><tbody>
+    <tr><td style="text-align:left">Viajes en la app</td><td>${mtN(DP.app)}</td></tr>
+    <tr><td style="text-align:left">− Solo en la app (TPG no los tiene)</td><td>−${mtN(DP.soloApp)}</td></tr>
+    <tr class="tot"><td style="text-align:left">= Viajes que están en TPG</td><td>${mtN(DP.app-DP.soloApp)}</td></tr>
+    <tr><td style="text-align:left">+ Filas de más: TPG cuenta 2 donde la app tiene 1 viaje (${mtN(DP.masTpgC)} contenedores)</td><td>+${mtN(DP.masTpg)}</td></tr>
+    <tr><td style="text-align:left">− Contenedores repetidos en la app: TPG trae menos filas que viajes (${mtN(DP.masAppC)} contenedores)</td><td>−${mtN(DP.masApp)}</td></tr>
+    <tr><td style="text-align:left">+ Filas de los ${mtN(DP.soloTpgC)} contenedores que solo tiene TPG</td><td>+${mtN(DP.soloTpgF)}</td></tr>
+    <tr class="tot"><td style="text-align:left">= Filas del reporte de TPG</td><td>${mtN(DP.app-DP.soloApp+DP.masTpg-DP.masApp+DP.soloTpgF)}</td></tr></tbody></table></div></section>`:''}
   <section class="card"><h2>Lo que TPG cobra, recalculado</h2><div class="est-nota">La app calcula horas con movimientos, penalización (mínimo ${2} movimientos por hora, ${usd(11.5)} por movimiento faltante) y pago con los movimientos del reporte. Compáralo con los totales que trae el reporte de TPG.</div>
     <div class="scroll"><table class="est-t"><thead><tr><th>Concepto</th><th>Valor</th></tr></thead><tbody>
     <tr><td style="text-align:left">Horas con movimientos</td><td>${mtN(T.horasConMov)}</td></tr>
