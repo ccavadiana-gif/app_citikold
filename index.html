@@ -2138,7 +2138,7 @@ function renderConc_(){
     <label class="cc-drop${S.ccBusy?' busy':''}"><input type="file" id="ccFile" accept=".xlsx,.xls" multiple hidden>${S.ccBusy?'<span class="spin" style="width:26px;height:26px;border-width:3px"></span>':''}<b>${S.ccBusy?'Procesando los reportes…':'Arrastra aquí los Excel de TPG'}</b><span>o toca para elegirlos · puedes elegir los dos a la vez</span></label>
     ${S.ccErr?`<div class="banner" style="margin:12px 0 0;border-color:var(--bad)">${esc(S.ccErr)}</div>`:''}</div>`;
   if(!D||!D.sel){box.innerHTML=drop+(S.ccBusy&&!D?cargaHtml('Cargando la conciliación…'):'<div class="card"><div class="empty">Aún no hay reportes de TPG cargados.</div></div>');return}
-  const T=D.tpg,O=D.ours,pct=O.viajes?O.encontrados/O.viajes:0;
+  const T=D.tpg,O=D.ours,DP=D.dup,pct=O.viajes?O.encontrados/O.viajes:0;
   const kk=(t,v,e,n,ic)=>estSc(t,v,'',n,e,null,ic);
   const cel=(e,t)=>`<td class="est-${e}">${t}</td>`;
   box.innerHTML=drop+`
@@ -2148,7 +2148,7 @@ function renderConc_(){
     ${kk('Viajes encontrados en TPG',mtN(O.encontrados)+' de '+mtN(O.viajes),!O.viajes?'':pct>=.95?'ok':pct>=.85?'warn':'bad',O.viajes?(pct*100).toFixed(1).replace('.',',')+' % por contenedor':'No hay viajes de la app en esta semana','target')}
     ${kk('Solo en la app',mtN(D.soloApp.length),D.soloApp.length?'warn':'ok',mtN(O.formatoMalo)+' con el contenedor mal escrito','filex')}
     ${kk('Solo en TPG',mtN(D.soloTpg.length),D.soloTpg.length?'warn':'ok','Contenedores que TPG cobra y la app no tiene','receipt')}
-    ${kk('Viajes consolidados',mtN(O.encontrados),!O.viajes?'':(D.soloApp.length||D.soloTpg.length)?'warn':'ok','Coinciden app y TPG · TPG: '+mtN(O.encontrados)+' + '+mtN(D.soloTpg.length)+' = '+mtN(O.encontrados+D.soloTpg.length)+' contenedores · App: '+mtN(O.encontrados)+' + '+mtN(D.soloApp.length)+' = '+mtN(O.encontrados+D.soloApp.length)+' viajes','target')}
+    ${DP?kk('Viajes que TPG cuenta doble',mtN(DP.dobles),DP.dobles?'warn':'ok',mtN(DP.dobles_app)+' son viajes de la app · '+mtN(DP.filas)+' filas − '+mtN(DP.extra)+' repetidas = '+mtN(DP.conts)+' viajes únicos','layers'):''}
   </div>
   <section class="card"><h2>Lo que TPG cobra, recalculado</h2><div class="est-nota">La app calcula horas con movimientos, penalización (mínimo ${2} movimientos por hora, ${usd(11.5)} por movimiento faltante) y pago con los movimientos del reporte. Compáralo con los totales que trae el reporte de TPG.</div>
     <div class="scroll"><table class="est-t"><thead><tr><th>Concepto</th><th>Valor</th></tr></thead><tbody>
