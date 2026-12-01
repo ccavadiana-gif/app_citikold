@@ -2289,7 +2289,7 @@ function renderOpsHero(){
   const dn=(n,c)=>`<span class="donut" style="--p:${n};--c:${c}"><span>${n}%</span></span>`;
   const tp=top?top.ms/60000:0,eTop=top?(tp>=60?'bad':tp>=30?'warn':'ok'):'';
   $('#opsMetrics').innerHTML=
-   estSc('Viajes en curso',String(act.length),'','Turno '+esc(cur.turno.toLowerCase()),'',null,'truck')+
+   estSc('Viajes en curso',String(act.length),'','Turno '+esc(cur.turno.toLowerCase())+(act.filter(v=>v.turno!==cur.turno).length?' · incluye '+act.filter(v=>v.turno!==cur.turno).length+' abierto'+(act.filter(v=>v.turno!==cur.turno).length===1?'':'s')+' de otro turno':''),'',null,'truck')+
    estSc('Viajes finalizados',String(fin.length),'',`Turno ${esc(cur.turno.toLowerCase())}${fin.length&&pl.length?' · '+(fin.length/pl.length).toFixed(1)+' por unidad':''}`,'',null,'target')+
    estSc('Carga y descarga · promedio',(avgC.n?fdur(avgC.ms):'—')+' / '+(avgD.n?fdur(avgD.ms):'—'),'',Math.max(avgC.n,avgD.n)?'Carga / descarga · de '+Math.max(avgC.n,avgD.n)+' viaje'+(Math.max(avgC.n,avgD.n)===1?'':'s')+' del turno':'Sin viajes finalizados','',null,'timer')+
    estSc('Mayor tiempo en estado',top?fdur(top.ms):'—','',top?esc(top.v.placa)+' · '+esc(ESTADOS[top.p]):'Sin viajes en curso',eTop,null,'clock');
