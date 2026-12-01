@@ -2321,7 +2321,7 @@ function renderOps(){
   const act=activos().filter(v=>(!S.fProy||v.proyecto===S.fProy)&&(!tsl||v.turno===tsl)&&(!FF||diaOp(v.creado,v.turno)===FF)).sort((a,b)=>(pab[b.placa]?1:0)-(pab[a.placa]?1:0)),box=$('#tbActivos');
   $('#tActTit').textContent=tsl?'Viajes en curso · turno '+tsl.toLowerCase():'Viajes en curso';
   const cur=turnoNow(),todos=activos(),multiPj=!S.fProy&&new Set(todos.map(v=>v.proyecto)).size>1;
-  const prg=(S.A.prog||[]).filter(x=>x.estado==='programado'&&(FF?x.fecha===FF:x.fecha<=cur.fecha)&&(!S.fProy||x.proyecto===S.fProy)&&(!tsl||x.turno===tsl)).sort((a,b)=>byText('turno')(a,b)||byText('placa')(a,b));
+  const prg=(S.A.prog||[]).filter(x=>x.estado==='programado'&&(FF?x.fecha===FF:x.fecha<=cur.fecha)&&(!S.fProy||x.proyecto===S.fProy)&&(!tsl||x.turno===tsl)).filter(x=>!todos.some(v=>v.chofer_id===x.chofer_id&&v.placa_id===x.placa_id&&(!v.turno||v.turno===x.turno))).sort((a,b)=>byText('turno')(a,b)||byText('placa')(a,b));
   if(!act.length&&!prg.length){
     const otros=(S.A.prog||[]).filter(x=>x.estado==='programado'&&(FF?x.fecha===FF:true)&&x.turno!==tsl).length,fl=FF?' del '+FF.split('-').reverse().join('/'):'';
     box.innerHTML=`<div class="empty">${tsl?'No hay viajes ni programación'+fl+' en el turno '+esc(tsl.toLowerCase())+'.':'No hay viajes en curso.'}${otros?' Hay '+otros+' programado'+(otros===1?'':'s')+' en el otro turno: cambia el filtro de turno.':''} ${FF?'':'Asigna una unidad y un chofer para empezar.'}</div>`;return}
