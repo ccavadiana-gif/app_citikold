@@ -2100,7 +2100,7 @@ async function ccLeer(file){
   if(!rows.length)throw new Error('«'+file.name+'» no parece un reporte de TPG: no encontré movimientos con contenedor y fecha.');
   const cnt={};rows.forEach(r=>{const l=ccLunes(r[2]);cnt[l]=(cnt[l]||0)+1});
   const lunes=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
-  const tipo=rows.some(r=>r[0]==='porteo')?'horas':'mov';
+  const tipo=rows.some(r=>/^[A-Z]{3}[0-9]{3,4}$/.test(r[3]))?'horas':'mov';
   return{tipo,lunes,rows:rows.filter(r=>ccLunes(r[2])===lunes).map(r=>tipo==='horas'?r:[r[0],r[1],r[2],r[3],'','']),name:file.name};
 }
 async function ccSubir(files){
