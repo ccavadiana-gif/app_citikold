@@ -2148,6 +2148,7 @@ function renderConc_(){
     ${kk('Viajes encontrados en TPG',mtN(O.encontrados)+' de '+mtN(O.viajes),!O.viajes?'':pct>=.95?'ok':pct>=.85?'warn':'bad',O.viajes?(pct*100).toFixed(1).replace('.',',')+' % por contenedor':'No hay viajes de la app en esta semana','target')}
     ${kk('Solo en la app',mtN(D.soloApp.length),D.soloApp.length?'warn':'ok',mtN(O.formatoMalo)+' con el contenedor mal escrito','filex')}
     ${kk('Solo en TPG',mtN(D.soloTpg.length),D.soloTpg.length?'warn':'ok','Contenedores que TPG cobra y la app no tiene','receipt')}
+    ${kk('Viajes consolidados',mtN(O.encontrados),!O.viajes?'':(D.soloApp.length||D.soloTpg.length)?'warn':'ok','Coinciden app y TPG · TPG: '+mtN(O.encontrados)+' + '+mtN(D.soloTpg.length)+' = '+mtN(O.encontrados+D.soloTpg.length)+' contenedores · App: '+mtN(O.encontrados)+' + '+mtN(D.soloApp.length)+' = '+mtN(O.encontrados+D.soloApp.length)+' viajes','target')}
   </div>
   <section class="card"><h2>Lo que TPG cobra, recalculado</h2><div class="est-nota">La app calcula horas con movimientos, penalización (mínimo ${2} movimientos por hora, ${usd(11.5)} por movimiento faltante) y pago con los movimientos del reporte. Compáralo con los totales que trae el reporte de TPG.</div>
     <div class="scroll"><table class="est-t"><thead><tr><th>Concepto</th><th>Valor</th></tr></thead><tbody>
