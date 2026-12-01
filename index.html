@@ -2147,19 +2147,19 @@ function renderConc_(){
     ${kk('Viajes en la app',mtN(O.viajes),'','Viajes finalizados de la semana','truck')}
     ${kk('Viajes encontrados en TPG',mtN(O.encontrados)+' de '+mtN(O.viajes),!O.viajes?'':pct>=.95?'ok':pct>=.85?'warn':'bad',O.viajes?(pct*100).toFixed(1).replace('.',',')+' % por contenedor':'No hay viajes de la app en esta semana','target')}
     ${kk('Solo en la app',mtN(D.soloApp.length),D.soloApp.length?'warn':'ok',mtN(O.formatoMalo)+' con el contenedor mal escrito','filex')}
-    ${kk('Solo en TPG',mtN(D.soloTpg.length),D.soloTpg.length?'warn':'ok','Contenedores que TPG cobra y la app no tiene','receipt')}
-    ${DP?kk('Viajes que TPG cuenta doble',mtN(DP.masTpgC),DP.masTpgC?'warn':'ok','TPG trae '+mtN(DP.masTpg)+' filas de más: 2 filas por 1 viaje de la app','layers'):''}
+    ${kk('Solo en TPG',mtN(D.soloTpg.length),D.soloTpg.length?'warn':'ok','Contenedores que TPG reporta y la app no tiene','receipt')}
+    ${DP?kk('Viajes que TPG cuenta doble',mtN(DP.masTpgC),DP.masTpgC?'warn':'ok','TPG reporta '+mtN(DP.masTpg)+' filas de más: 2 filas por 1 viaje tuyo','layers'):''}
   </div>
-  ${DP?`<section class="card"><h2>Cuadre: de tus viajes a las filas de TPG</h2><div class="est-nota">Suma y resta para llegar de los viajes de la app a las filas del reporte de TPG.</div>
+  ${DP?`<section class="card"><h2>Cuadre: de tus viajes a las filas del reporte de TPG</h2><div class="est-nota">Parte de tus viajes de la app y suma o resta hasta llegar a las filas que trae el reporte de TPG, que es lo que TPG usa para pagarnos.</div>
     <div class="scroll"><table class="est-t"><thead><tr><th>Concepto</th><th>Cantidad</th></tr></thead><tbody>
-    <tr><td style="text-align:left">Viajes en la app</td><td>${mtN(DP.app)}</td></tr>
-    <tr><td style="text-align:left">− Solo en la app (TPG no los tiene)</td><td>−${mtN(DP.soloApp)}</td></tr>
-    <tr class="tot"><td style="text-align:left">= Viajes que están en TPG</td><td>${mtN(DP.app-DP.soloApp)}</td></tr>
-    <tr><td style="text-align:left">+ Filas de más: TPG cuenta 2 donde la app tiene 1 viaje (${mtN(DP.masTpgC)} contenedores)</td><td>+${mtN(DP.masTpg)}</td></tr>
-    <tr><td style="text-align:left">− Contenedores repetidos en la app: TPG trae menos filas que viajes (${mtN(DP.masAppC)} contenedores)</td><td>−${mtN(DP.masApp)}</td></tr>
-    <tr><td style="text-align:left">+ Filas de los ${mtN(DP.soloTpgC)} contenedores que solo tiene TPG</td><td>+${mtN(DP.soloTpgF)}</td></tr>
+    <tr><td style="text-align:left">Tus viajes en la app</td><td>${mtN(DP.app)}</td></tr>
+    <tr><td style="text-align:left">− Viajes tuyos que TPG no reporta (hay que reclamarlos)</td><td>−${mtN(DP.soloApp)}</td></tr>
+    <tr class="tot"><td style="text-align:left">= Viajes tuyos que TPG sí reporta</td><td>${mtN(DP.app-DP.soloApp)}</td></tr>
+    <tr><td style="text-align:left">+ TPG reporta 2 filas por 1 viaje tuyo (${mtN(DP.masTpgC)} viajes)</td><td>+${mtN(DP.masTpg)}</td></tr>
+    <tr><td style="text-align:left">− Tienes 2 viajes con el mismo contenedor y TPG reporta solo 1 fila (${mtN(DP.masAppC)} casos)</td><td>−${mtN(DP.masApp)}</td></tr>
+    <tr><td style="text-align:left">+ Contenedores que solo reporta TPG (${mtN(DP.soloTpgC)} contenedores, algunos con 2 filas)</td><td>+${mtN(DP.soloTpgF)}</td></tr>
     <tr class="tot"><td style="text-align:left">= Filas del reporte de TPG</td><td>${mtN(DP.app-DP.soloApp+DP.masTpg-DP.masApp+DP.soloTpgF)}</td></tr></tbody></table></div></section>`:''}
-  <section class="card"><h2>Lo que TPG cobra, recalculado</h2><div class="est-nota">La app calcula horas con movimientos, penalización (mínimo ${2} movimientos por hora, ${usd(11.5)} por movimiento faltante) y pago con los movimientos del reporte. Compáralo con los totales que trae el reporte de TPG.</div>
+  <section class="card"><h2>Lo que TPG nos debe pagar, recalculado</h2><div class="est-nota">La app calcula horas con movimientos, penalización (mínimo ${2} movimientos por hora, ${usd(11.5)} por movimiento faltante) y pago con los movimientos del reporte. Compáralo con los totales que trae el reporte de TPG.</div>
     <div class="scroll"><table class="est-t"><thead><tr><th>Concepto</th><th>Valor</th></tr></thead><tbody>
     <tr><td style="text-align:left">Horas con movimientos</td><td>${mtN(T.horasConMov)}</td></tr>
     <tr><td style="text-align:left">Penalización (horas)</td>${cel(T.penH<0?'warn':'ok',mtN(T.penH,1))}</tr>
@@ -2169,10 +2169,10 @@ function renderConc_(){
   <section class="card"><h2>Por unidad</h2><div class="est-nota">Viajes de la app y filas de TPG de la misma placa. Una placa que TPG no tiene casi siempre es un error de digitación del chofer.</div>
     <div class="scroll"><table class="est-t"><thead><tr><th>Placa</th><th>Viajes en la app</th><th>Filas de TPG</th></tr></thead><tbody>${
     D.placas.map(u=>`<tr><td><b>${esc(u.placa)}</b>${u.tpg===0?' <span class="b off">no está en TPG</span>':u.app===0?' <span class="b off">sin viajes en la app</span>':''}</td><td>${mtN(u.app)}</td><td>${mtN(u.tpg)}</td></tr>`).join('')}</tbody></table></div></section>
-  <section class="card"><h2>Solo en la app · ${mtN(D.soloApp.length)}</h2><div class="est-nota">Viajes que registró el chofer y TPG no tiene: o el contenedor está mal escrito, o son para reclamar. Se muestran los primeros 40.</div>
+  <section class="card"><h2>Solo en la app · ${mtN(D.soloApp.length)}</h2><div class="est-nota">Viajes que registró el chofer y TPG no reporta: o el contenedor está mal escrito, o hay que reclamarle a TPG que los pague. Se muestran los primeros 40.</div>
     <div class="scroll"><table class="est-t"><thead><tr><th>Contenedor</th><th>Día</th><th>Placa</th><th>Chofer</th><th>Ruta</th><th>Motivo probable</th><th>Qué hacer</th></tr></thead><tbody>${
     D.soloApp.slice(0,40).map(x=>{const dt=`data-id="${esc(x.id)}" data-c0="${esc(x.c)}"`;return`<tr><td class="mono" style="text-align:left">${esc(x.c)}</td><td>${esc(fd(x.dia))}</td><td>${esc(x.placa)}</td><td style="text-align:left">${esc(x.chofer)}</td><td style="text-align:left">${esc(x.ruta)}</td>${x.sug?cel('warn','Posible error de tipeo: TPG tiene <b class="mono">'+esc(x.sug.c)+'</b> ('+esc(x.sug.placa||'—')+' · '+esc(fd(x.sug.dia))+')'):cel(x.malo||x.iso?'warn':'bad',x.malo?'Formato de contenedor inválido':x.iso?'El último dígito no cuadra: revisar':'No aparece en TPG: reclamar')}<td style="text-align:left;white-space:nowrap">${x.sug?`<button class="btn sm pri" data-cc2="appUsar" ${dt} data-c="${esc(x.sug.c)}">Usar el de TPG</button> `:''}<button class="btn sm" data-cc2="appFix" ${dt}>Corregir</button> <button class="btn sm danger" data-cc2="appAnular" ${dt}>Anular viaje</button></td></tr>`}).join('')||'<tr><td colspan="7" class="mute">Todos los viajes de la app aparecen en TPG.</td></tr>'}</tbody></table></div></section>
-  <section class="card"><h2>Solo en TPG · ${mtN(D.soloTpg.length)}</h2><div class="est-nota">Contenedores que TPG cobra y que no están en los viajes de la app: el chofer no marcó el viaje, o el contenedor se escribió distinto. Se muestran los primeros 60.</div>
+  <section class="card"><h2>Solo en TPG · ${mtN(D.soloTpg.length)}</h2><div class="est-nota">Contenedores que TPG reporta y que no están en los viajes de la app: el chofer no marcó el viaje, o el contenedor se escribió distinto. Se muestran los primeros 60.</div>
     <div class="scroll"><table class="est-t"><thead><tr><th>Contenedor</th><th>Día</th><th>Placa</th><th>Servicio</th><th>Qué hacer</th></tr></thead><tbody>${
     D.soloTpg.slice(0,60).map(x=>{const dt=`data-v="${esc(x.c)}"`;return`<tr><td class="mono" style="text-align:left">${esc(x.c)}${x.sug?'<div class="mute" style="font-size:11.5px;font-family:inherit">Parecido al de la app: <b class="mono">'+esc(x.sug.c)+'</b> ('+esc(x.sug.placa||'—')+' · '+esc(fd(x.sug.dia))+')</div>':''}</td><td>${esc(fd(x.dia))}</td><td>${esc(x.placa||'—')}</td><td style="text-align:left">${esc(x.serv)}</td><td style="text-align:left;white-space:nowrap">${x.sug?`<button class="btn sm pri" data-cc2="repUsar" ${dt} data-n="${esc(x.sug.c)}">Usar el de la app</button> `:''}<button class="btn sm" data-cc2="repFix" ${dt}>Corregir</button> <button class="btn sm danger" data-cc2="repQuitar" ${dt}>Quitar del reporte</button></td></tr>`}).join('')||'<tr><td colspan="5" class="mute">Todo lo que cobra TPG está en la app.</td></tr>'}</tbody></table></div></section>`;
 }
@@ -2218,7 +2218,7 @@ async function ccAccion(b){
       if(String(r.m||'').trim().length<3){toast('Escribe el motivo de la anulación');return}
       S.busy=true;await run('api_viajeAnular',S.pin,b.dataset.id,r.m);toast('Viaje anulado');
     }else if(a==='repQuitar'){
-      if(!await dlg({tono:'bad',icono:'lock',titulo:'¿Quitar este contenedor del reporte?',sub:sub,texto:'Se borran de esta semana todas las filas de este contenedor (horas y movimiento) y se recalcula lo que cobra TPG. Queda registrado en la auditoría. Si te equivocas, vuelve a subir el reporte de la semana.',si:'Sí, quitar'}))return;
+      if(!await dlg({tono:'bad',icono:'lock',titulo:'¿Quitar este contenedor del reporte?',sub:sub,texto:'Se borran de esta semana todas las filas de este contenedor (horas y movimiento) y se recalcula lo que TPG nos debe pagar. Queda registrado en la auditoría. Si te equivocas, vuelve a subir el reporte de la semana.',si:'Sí, quitar'}))return;
       S.busy=true;await run('api_conciliacionReporteQuitar',S.pin,lunes,sub);toast('Quitado del reporte');
     }
   }catch(e){S.busy=false;toast(msg(e));return}
