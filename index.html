@@ -982,6 +982,7 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
         <div class="row">
           <select id="hProy" style="width:auto"></select>
           <input id="qHist" placeholder="Buscar contenedor, ruta…" style="width:200px">
+          <button class="btn pri" id="btnXls">Descargar Excel</button>
           <button class="btn" id="btnCsv">Copiar CSV</button>
         </div>
       </div>
@@ -2575,16 +2576,17 @@ function incViaje(v){
 
 function pctCls(p){return p>=0.9?'free':p>=0.7?'busy':'off'}
 /* ---- Turnos: datos y piezas visuales (pantalla y PNG del cierre de turno) ---- */
-/* Despacho solo trae los ultimos viajes; si piden un turno mas antiguo, se piden mas para esa fecha */
-function turnoCargarAntiguo(fecha){
-  const V=(S.A&&S.A.viajes)||[];if(!V.length||!fecha)return;
-  const viejo=V.reduce((m,v)=>Math.min(m,refMs(v)||m),Infinity);
-  if(!isFinite(viejo)||fecha>diaOp(viejo,'Diurno'))return;   // la fecha ya esta cargada
+/* Despacho solo trae los ultimos viajes; si piden una fecha mas antigua, se piden mas viajes. Devuelve el dia mas antiguo que quedo cargado */
+const viejoCargado=()=>{const V=(S.A&&S.A.viajes)||[];if(!V.length)return'';const m=V.reduce((a,v)=>Math.min(a,refMs(v)||a),Infinity);return isFinite(m)?diaOp(m,'Diurno'):''};
+async function cargarViajesDesde(fecha){
+  if(!fecha||!S.A||!(S.A.viajes||[]).length)return viejoCargado();
+  if(fecha>viejoCargado())return viejoCargado();   // la fecha ya esta cargada
   const dias=Math.ceil((Date.now()-new Date(fecha+'T00:00:00-05:00').getTime())/864e5)+1;
   const n=Math.min(9000,Math.max(1500,dias*180+600));
-  if(n<=(S.limViajes||1500))return;   // ya se pidio todo lo que se puede
-  S.limViajes=n;toast('Cargando turnos anteriores…');loadAdmin()
+  if(n<=(S.limViajes||1500))return viejoCargado();   // ya se pidio todo lo que se puede
+  S.limViajes=n;toast('Cargando viajes anteriores…');await loadAdmin();return viejoCargado()
 }
+const turnoCargarAntiguo=f=>{cargarViajesDesde(f)};
 function turnoDatos(tt){
   const A=S.A;
   const rows=A.viajes.filter(v=>(v.estado==='finalizado'||v.estado==='activo')&&v.turno===tt.turno&&(!tt.proy||v.proyecto===tt.proy)&&diaOp(refMs(v),tt.turno)===tt.fecha);
@@ -2845,6 +2847,29 @@ async function editarViaje(id){
     toast('Viaje actualizado'+(res&&res.puente==='OK'?'. Si ya estaba en el dashboard, corrígelo también en la hoja del formulario':''));
   }catch(e){toast(String(e&&e.message?e.message:e))}finally{S.busy=false}
   await loadAdmin(true);
+}
+/* Descarga a Excel los viajes del Historial con los filtros aplicados (y el rango Desde/Hasta) */
+async function histDescargar(){
+  if(S.hDesc)return;S.hDesc=true;const b=$('#btnXls');if(b){b.disabled=true;b.textContent='Preparando…'}
+  try{
+    const d1=$('#hDesde').value||'',d2=$('#hHasta').value||'';
+    let aviso='';
+    if(d1){const v=await cargarViajesDesde(d1);if(v&&d1<v)aviso=' (solo hay viajes cargados desde el '+v.split('-').reverse().join('/')+')'}
+    const rows=histRows();
+    if(!rows.length){toast('No hay viajes con esos filtros');return}
+    const X=await ccXlsx(),fd=iso=>iso.split('-').reverse().join('/');
+    const cab=['Día operativo','Proyecto','Turno','Placa','Chofer','Operación','Origen','Destino','Contenedor','Medida','Observaciones','Estado','Llegada a carga','Cargando','Salida de carga','Llegada a descarga','Ingreso a descarga','Salida de descarga',...METRICAS.map(m=>m.k+' (min)'),'Incidencias'];
+    const filas=rows.map(v=>[fd(diaOp(v.creado,v.turno)),v.proyecto||'',v.turno||'',v.placa||'',v.chofer||'',v.operacion||'',v.origen||'',v.destino||'',v.contenedor||'',v.medida||'',v.observaciones||'',v.estado==='finalizado'?'Finalizado':'Liberado',...[1,2,3,4,5,6].map(i=>fEc(v['t'+i])),...METRICAS.map(m=>{const d=dur(v,m);return d==null?'':Math.round(d/6000)/10}),incViaje(v)]);
+    const ws=X.utils.aoa_to_sheet([cab].concat(filas));
+    ws['!cols']=cab.map((c,i)=>({wch:[12,12,10,10,32,14,18,18,14,8,24,11][i]||(i>=12&&i<18?17:13)}));ws['!autofilter']={ref:'A1:'+X.utils.encode_col(cab.length-1)+(filas.length+1)};
+    const fl=[];if(d1||d2)fl.push('Rango: '+(d1?fd(d1):'inicio')+' al '+(d2?fd(d2):'hoy'));
+    [['Chofer',$('#hChofer').value],['Placa',$('#hPlaca').value],['Búsqueda',$('#qHist').value],['Proyecto',S.hProy]].forEach(([k,v])=>{if(v)fl.push(k+': '+v)});
+    const res=X.utils.aoa_to_sheet([['Historial de viajes'],[],['Viajes',filas.length],['Filtros',fl.join(' · ')||'Ninguno'],['Generado',fEc(Date.now())]]);res['!cols']=[{wch:14},{wch:60}];
+    const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Viajes');X.utils.book_append_sheet(wb,res,'Filtros');
+    X.writeFile(wb,'Viajes_'+(d1||'inicio')+'_a_'+(d2||new Date().toISOString().slice(0,10))+'.xlsx');
+    toast('Descargado: '+filas.length+' viajes'+aviso);
+  }catch(e){toast(msg(e))}
+  finally{S.hDesc=false;const b2=$('#btnXls');if(b2){b2.disabled=false;b2.textContent='Descargar Excel'}}
 }
 function csv(){
   const rows=histRows(),head=['Fecha','Proyecto','Turno','Placa','Chofer','Operacion','Origen','Destino','Contenedor','Medida','Observaciones','Estado','Auto','t1_llegada_carga','t2_cargando','t3_salida_carga','t4_llegada_descarga','t5_ingreso_descarga','t6_salida_descarga',...METRICAS.map(m=>m.k+' (min)'),'Incidencias'];
@@ -3402,6 +3427,7 @@ document.addEventListener('click',e=>{
     const text=S.A.choferes.filter(c=>c.habilitada).sort(byText('nombre')).map(c=>`${c.nombre}\t${c.pin}`).join('\n'),ta=$('#pinOut');
     (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>toast('Lista copiada')).catch(()=>{ta.hidden=false;ta.value=text;ta.select();toast('Copia el texto manualmente')});
   }
+  else if(t.id==='btnXls'||t.closest('#btnXls')){histDescargar()}
   else if(t.id==='btnCsv'){
     const text=csv(),ta=$('#csvOut');
     (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>toast('CSV copiado')).catch(()=>{ta.hidden=false;ta.value=text;ta.select();toast('Copia el texto manualmente')});
@@ -3426,7 +3452,7 @@ $('#fFecha').addEventListener('change',e=>{let v=e.target.value||'';const m=e.ta
 $('#fFechaX').addEventListener('click',()=>{S.fFecha='';renderOps()});
 $('#hProy').addEventListener('change',e=>{S.hProy=e.target.value;renderHist()});
 ['hChofer','hPlaca'].forEach(i=>$('#'+i).addEventListener('input',()=>renderHist()));
-['hDesde','hHasta'].forEach(i=>$('#'+i).addEventListener('change',()=>renderHist()));
+['hDesde','hHasta'].forEach(i=>$('#'+i).addEventListener('change',()=>{renderHist();if(i==='hDesde')cargarViajesDesde($('#hDesde').value)}));
 $('#hLimpiar').addEventListener('click',()=>{['qHist','hChofer','hPlaca','hDesde','hHasta'].forEach(i=>$('#'+i).value='');S.hProy='';$('#hProy').value='';renderHist()});
 $('#qHist').addEventListener('input',()=>renderHist());
 $('#tbHist').addEventListener('click',e=>{const b=e.target.closest('[data-hed]');if(b)editarViaje(b.dataset.hed)});
