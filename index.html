@@ -729,6 +729,14 @@ table.est-t tr.tot td{font-weight:650;border-top:2px solid var(--line)}
  .navfil .btn:hover{background:rgba(255,255,255,.22);transform:scale(1.02)}
  .navfil .btn:active{transform:scale(.97)}
  .navfil .btn.pri{background:var(--orange);border-color:transparent}
+ /* filtros de Estadísticas: pequeños y solo al pasar el puntero por el botón (o al usarlos) */
+ body.adm nav .navfil{gap:5px 6px;padding:0 8px;margin-top:0;margin-bottom:0;border-radius:14px;max-height:0;opacity:0;overflow:hidden;border-width:0;pointer-events:none;transition:max-height .25s ease,opacity .18s ease,padding .2s ease,margin .2s ease}
+ body.adm nav button[data-tab="est"]:hover+.navfil,body.adm nav .navfil:hover,body.adm nav .navfil:focus-within{max-height:420px;opacity:1;padding:10px 8px 8px;margin-top:0;margin-bottom:6px;border-width:1px;pointer-events:auto}
+ body.adm nav .navfil label{font-size:10px;gap:2px}
+ body.adm nav .navfil input,body.adm nav .navfil select{padding:4px 6px;font-size:11px;border-radius:9px}
+ body.adm nav .navfil input[type=date]{font-size:10px;padding:4px 3px}
+ body.adm nav .navfil .btn{padding:4px 8px;font-size:11px;border-radius:10px}
+ @media(hover:none){body.adm nav .navfil{max-height:420px;opacity:1;padding:10px 8px 8px;margin-top:0;margin-bottom:6px;border-width:1px;pointer-events:auto}}
  body.adm .est-fil{display:none}
  body.adm.navcol .est-fil{display:flex}
 }
