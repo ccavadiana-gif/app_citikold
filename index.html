@@ -179,6 +179,27 @@ tbody tr:hover td{background:color-mix(in srgb,var(--acc) 6%,var(--card))}
 body.adm #upd{display:none}
 .b-lectura{font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;background:#e6eefb;color:#0b3975;white-space:nowrap}
 body.lectura [data-cc2],body.lectura [data-act="rform"],body.lectura .cc-drop{display:none!important}
+#filDrawer,#filFab,#filBg{display:none}
+@media(max-width:700px){
+ body.adm.lectura nav>button.sec{display:flex}
+ body.adm.lectura #navMas{display:none}
+ body.adm.lectura nav>button{font-size:10px}
+ body.lectura #estBox .est-fil{display:none}
+ body.lectura.en-est #filFab{display:inline-flex;align-items:center;gap:8px;position:fixed;right:16px;bottom:calc(98px + env(safe-area-inset-bottom));z-index:45;padding:11px 16px;border-radius:999px;border:0;background:var(--acc);color:#fff;font-weight:800;font-size:13.5px;box-shadow:0 10px 24px rgba(8,43,92,.35)}
+ body.lectura #filFab svg{width:18px;height:18px}
+ body.lectura #filBg{display:block;position:fixed;inset:0;z-index:70;background:rgba(8,20,45,.5);opacity:0;pointer-events:none;transition:opacity .22s}
+ body.lectura.fd-open #filBg{opacity:1;pointer-events:auto}
+ body.lectura #filDrawer{display:block;position:fixed;left:0;right:0;bottom:0;z-index:71;max-height:82vh;overflow-y:auto;background:var(--card);color:var(--ink);border-radius:24px 24px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -14px 40px rgba(8,20,45,.35);transform:translateY(105%);visibility:hidden;transition:transform .26s cubic-bezier(.2,.8,.2,1),visibility 0s .26s}
+ body.lectura.fd-open #filDrawer{transform:none;visibility:visible;transition:transform .26s cubic-bezier(.2,.8,.2,1),visibility 0s}
+ #filDrawer .fd-grip{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+ #filDrawer .fd-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+ #filDrawer .fd-top b{font-size:17px}
+ #filDrawer .fd-x{border:0;background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px}
+ #filDrawer .est-fil{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ #filDrawer .est-fil label{font-size:12.5px}
+ #filDrawer .est-fil input,#filDrawer .est-fil select{min-width:0;width:100%}
+ #filDrawer .est-fil .btn,#filDrawer .est-fil h3{grid-column:1/-1}
+}
 #opsInfo{display:none}
 .hstats{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-top:13px;position:relative;z-index:1}
 .hero .stats{gap:8px}
@@ -1245,7 +1266,7 @@ function show(v){
   if(adm||vis){btn.hidden=false;btn.textContent=adm&&(!S.rol||S.rol==='admin'||S.rol==='despacho')?'Salir de despacho':'Salir'}
   else if(v==='driver'){btn.hidden=false;btn.textContent='Despacho'}
   else btn.hidden=true;
-  document.body.classList.toggle('lectura',soloLeer());const bl=$('#badgeLectura');if(bl)bl.hidden=!soloLeer();
+  document.body.classList.toggle('lectura',soloLeer());document.body.classList.toggle('en-est',v==='est');S.fdOpen=false;document.body.classList.remove('fd-open');const bl=$('#badgeLectura');if(bl)bl.hidden=!soloLeer();
   renderNav();renderStats();
 }
 const ICO={desvio:'<path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/>',download:'<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',upload:'<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',anchor:'<path d="M12 22V8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/><circle cx="12" cy="5" r="3"/>',ship:'<path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M12 10v4"/><path d="M12 2v3"/>',wifioff:'<path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/>',fuel:'<path d="M14 11h1a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V9.83a2 2 0 0 0-.59-1.42L18 6"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M2 22h14"/><path d="M3 11h10"/>',cal:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',swap:'<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',loop:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',chart:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16v-5"/><path d="M12 16V7"/><path d="M17 16v-3"/>',dash:'<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
@@ -1276,7 +1297,17 @@ function navTop(){
   const t=S.navCol?'Expandir menú':'Contraer menú';
   return`<div class="navtop"><button class="circ" id="navCol" type="button" title="${t}" aria-label="${t}">${ico('chev')}</button><button class="circ" id="navOut" type="button" title="Salir" aria-label="Salir">${ico('out')}</button></div>`;
 }
-function pintaFiltrosEst(){const f=document.getElementById('navFil');if(f)setHtml(f,S.tab==='est'?(S.estFilHtml||''):'')}
+function pintaFiltrosEst(){
+  const f=document.getElementById('navFil');if(f)setHtml(f,S.tab==='est'?(S.estFilHtml||''):'');
+  const d=document.getElementById('fdBody');if(d)setHtml(d,S.tab==='est'?'<div class="est-fil">'+(S.estFilHtml||'').replace('<h3>FILTROS</h3>','')+'</div>':'')
+}
+function filDrawerCrear(){
+  if(!soloLeer()||document.getElementById('filDrawer'))return;
+  const bg=document.createElement('div');bg.id='filBg';document.body.appendChild(bg);
+  const fab=document.createElement('button');fab.id='filFab';fab.type='button';fab.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Filtros';document.body.appendChild(fab);
+  const d=document.createElement('div');d.id='filDrawer';d.setAttribute('role','dialog');d.setAttribute('aria-label','Filtros');d.innerHTML='<div class="fd-grip"></div><div class="fd-top"><b>Filtros</b><button type="button" class="fd-x" data-fd="x">Listo</button></div><div id="fdBody"></div>';document.body.appendChild(d);
+}
+function filDrawerSet(on){S.fdOpen=!!on;document.body.classList.toggle('fd-open',S.fdOpen)}
 function renderNav(){
   const nav=$('#nav');
   document.body.classList.toggle('adm',S.mode==='admin');
@@ -1284,7 +1315,7 @@ function renderNav(){
   setHtml($('#who'),S.mode==='admin'&&w?`<span class="av">${esc(w.charAt(0).toUpperCase())}</span><span>${esc(w.charAt(0).toUpperCase()+w.slice(1).toLowerCase())}</span>`:'');
   if(S.mode!=='admin'){setHtml(nav,'');return}
   setHtml(nav,navTop()+GRUPOS.map(gr=>gr.secciones.some(sc=>puede(sc.k))?`<div class="grp">${gr.titulo}</div>`+gr.secciones.filter(sc=>puede(sc.k)).map(sc=>{const n=sc.insignia?sc.insignia():0;return`<button data-tab="${sc.k}" title="${sc.etiqueta}" class="${S.tab===sc.k?'on':''}${MAS_K.includes(sc.k)?' sec':''}">${ico(sc.icono)}<span>${sc.etiqueta}</span>${n?`<b class="cnt">${n}</b>`:''}</button>`+(sc.k==='est'&&S.tab==='est'?'<div class="navfil" id="navFil"></div>':'')}).join(''):'').join(''));
-  pintaFiltrosEst();
+  filDrawerCrear();pintaFiltrosEst();
   let sh=document.getElementById('masSheet');if(!sh){sh=document.createElement('div');sh.id='masSheet';document.body.appendChild(sh)}
   sh.className='mas-sheet'+(S.masOpen?' open':'');
   setHtml(sh,MAS_K.filter(puede).map(k=>{const sc=SECCIONES[k];return`<button data-tab="${k}" class="${S.tab===k?'on':''}">${ico(sc.icono)}<span>${sc.etiqueta}</span></button>`}).join('')+`<button id="navSalir" class="salir"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span>Salir de despacho</span></button>`);
@@ -1706,7 +1737,7 @@ function renderEst_(){
   `;
   S.estFilHtml='<h3>FILTROS</h3>'+filInner;
   // enfocar de nuevo el campo que se estaba usando
-  const ae=document.activeElement,foco=ae&&(box.contains(ae)||(ae.closest&&ae.closest('#navFil')))?ae.dataset.f:null;
+  const ae=document.activeElement,foco=ae&&(box.contains(ae)||(ae.closest&&ae.closest('#navFil,#filDrawer')))?ae.dataset.f:null;
   box.innerHTML=`
   <div class="card est-head hb"><div class="row" style="justify-content:space-between;align-items:center;gap:12px">
     <div><h2 style="margin:0">Estadísticas</h2><div class="est-nota" style="margin:3px 0 0">Movimientos, ciclo y cumplimiento de meta${S.estBusy?' · actualizando…':''}</div></div>
@@ -1749,7 +1780,7 @@ ${filInner}  </div>
   ${rank}
   <p class="est-nota">${origen}El ciclo se mide del inicio de un viaje al inicio del siguiente de la misma unidad, en el mismo turno y sin paradas ni relevos en medio; el último viaje del turno no tiene ciclo. ${vivo?'El turno en curso se toma de la hora de Ecuador: diurno de 7:00 a 19:00 y nocturno de 19:00 a 7:00. ':'El día operativo más reciente (en curso) no entra en los viajes por hora ni en los faltantes. Con filtro de chofer, cada placa solo cuenta los viajes de ese chofer. '}${hist?'Modo histórico: junta todos los viajes y compara mes contra mes; ignora los filtros de fecha y de semana. ':''}El tipo de movimiento sale de origen y destino.</p>`;
   pintaFiltrosEst();
-  if(foco){const el=document.querySelector('#navFil [data-f="'+foco+'"]')||box.querySelector('[data-f="'+foco+'"]');if(el)el.focus()}
+  if(foco){const el=document.querySelector('#filDrawer [data-f="'+foco+'"]')||document.querySelector('#navFil [data-f="'+foco+'"]')||box.querySelector('[data-f="'+foco+'"]');if(el)el.focus()}
 }
 
 /* ---------- FACTURACIÓN (gerencia): lo que TPG nos paga, por semana y acumulado ---------- */
@@ -2034,6 +2065,7 @@ function renderFac_(){
     nv.addEventListener('mouseover',e=>{if(dentro(e.target)){clearTimeout(S._ft);document.body.classList.add('fil-open')}});
     nv.addEventListener('mouseout',e=>{if(dentro(e.target)&&!dentro(e.relatedTarget)){clearTimeout(S._ft);S._ft=setTimeout(()=>document.body.classList.remove('fil-open'),350)}});
     nv.addEventListener('change',e=>{if(e.target.closest('#navFil'))onChange(e)});nv.addEventListener('click',e=>{if(e.target.closest('#navFil'))onClick(e)})}
+  document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#filDrawer'))onChange(e)});document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#filDrawer'))onClick(e)})
   const mover=e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.hidden=true;return}
     tip.innerHTML=t.getAttribute('data-tip').split('\n').map((x,i)=>`<div${i?'':' class="h"'}>${esc(x)}</div>`).join('');tip.hidden=false;
     tip.style.left=Math.min(e.clientX+12,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-10)+'px'};
@@ -3272,6 +3304,8 @@ document.addEventListener('click',e=>{
   else if(t.id==='navCol'){S.navCol=!S.navCol;saveLocal('opsNavCol',S.navCol?'1':'0');renderNav()}
   else if(t.id==='navOut'){logout()}
   else if(t.id==='navMas'||t.closest('#navMas')){S.masOpen=!S.masOpen;renderNav()}
+  else if(t.closest&&t.closest('#filFab')){filDrawerSet(!S.fdOpen)}
+  else if(t.id==='filBg'||(t.closest&&t.closest('[data-fd="x"]'))){filDrawerSet(false)}
   else if(t.id==='opsM2'){S.progOpen=!S.progOpen;renderAdmin()}
   else if(t.id==='opsProgX'||t.id==='opsProgBg'){S.progOpen=false;renderAdmin()}
   else if(t.dataset.tab){if(!puede(t.dataset.tab))return;S.masOpen=false;S.tab=t.dataset.tab;show(S.tab);if((secPesada(S.tab)&&!S.big)||!S.A||Date.now()-(S.t0||0)>8000)setCarga(true,'Cargando '+secNombre(S.tab)+'…');loadAdmin();window.scrollTo(0,0)}
