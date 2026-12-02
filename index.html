@@ -897,6 +897,7 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
 
   <!-- CONCILIACIÓN -->
   <section id="v-conc" hidden><div id="ccBox"></div></section>
+  <section id="v-cmp" hidden><div id="cmpBox"></div></section>
 
   <!-- HISTORIAL -->
   <section id="v-hist" hidden>
@@ -1237,7 +1238,7 @@ const refMs=v=>v.estado==='finalizado'?(v.t6||v.creado):(v.t1||v.creado);
 function ingresoCls(){try{document.body.classList.toggle('ingreso',(S.view==='driver'&&!S.driverId)||S.view==='login')}catch(_){}}
 function show(v){
   S.view=v;ingresoCls();try{renderFab()}catch(_){}
-  for(const t of['login','ops','turno','relevos','jor','hist','res','est','fac','mant','conc','placas','choferes','driver','visor'])$('#v-'+t).hidden=(t!==v);
+  for(const t of['login','ops','turno','relevos','jor','hist','res','est','fac','mant','conc','cmp','placas','choferes','driver','visor'])$('#v-'+t).hidden=(t!==v);
   const btn=$('#btnRole'),adm=S.mode==='admin',vis=S.mode==='visor';$('#btnRefresh').hidden=!(adm||vis);if(!adm&&!vis){$('#upd').textContent='';$('#upd2').textContent=''}
   if(adm||vis){btn.hidden=false;btn.textContent=adm&&(!S.rol||S.rol==='admin'||S.rol==='despacho')?'Salir de despacho':'Salir'}
   else if(v==='driver'){btn.hidden=false;btn.textContent='Despacho'}
@@ -1264,7 +1265,7 @@ punto:'<circle cx="12" cy="12" r="4"/>'};
 const obsIco=o=>{o=String(o).toLowerCase();return/sin novedad/.test(o)?'check':/sobrecarg/.test(o)?'nosob':/gr[uú]a/.test(o)?'grua':/m[aá]quina|da[nñ]ad/.test(o)?'tools':/fila|ingreso|espera/.test(o)?'espera':/guardia/.test(o)?'users':/ruta/.test(o)?'desvio':/descarga/.test(o)?'download':/carga/.test(o)?'upload':/muelle/.test(o)?'anchor':/buque/.test(o)?'ship':/sistema/.test(o)?'wifioff':'check'};
 Object.assign(ICO,{money:'<circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>',chev:'<path d="m15 18-6-6 6-6"/>',refresh:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'});
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
-const MAS_K=['est','fac','res','mant','conc','placas','choferes'];
+const MAS_K=['est','cmp','fac','res','mant','conc','placas','choferes'];
 /* Barra lateral (escritorio): botones circulares de acción rápida + filtros de Estadísticas dentro del menú */
 function navTop(){
   if(S.navCol===undefined)S.navCol=loadLocal('opsNavCol')==='1';
@@ -1355,7 +1356,8 @@ const SEC_MANT=new Seccion({k:'mant',etiqueta:'Mantenimiento',icono:'wrench',nom
 const SEC_CONC=new Seccion({k:'conc',etiqueta:'Conciliación',icono:'swap',nombre:'la conciliación',render:()=>dibujarConc()});
 const SEC_PLACAS=new Seccion({k:'placas',etiqueta:'Placas',icono:'truck',nombre:'las placas',render:()=>{if(!editingCatalog())renderCatalog('placas')}});
 const SEC_CHOFERES=new Seccion({k:'choferes',etiqueta:'Choferes',icono:'user',nombre:'los choferes',render:()=>{if(!editingCatalog())renderCatalog('choferes')}});
-const GESTION=[SEC_OPS,SEC_TURNOS,SEC_RELEVOS,SEC_JORNADAS,SEC_HISTORIAL,SEC_EST,SEC_FAC,SEC_RES,SEC_MANT,SEC_CONC];
+const SEC_CMP=new Seccion({k:'cmp',etiqueta:'App vs TPG',icono:'swap',nombre:'la comparación con TPG',render:()=>dibujarCmp()});
+const GESTION=[SEC_OPS,SEC_TURNOS,SEC_RELEVOS,SEC_JORNADAS,SEC_HISTORIAL,SEC_EST,SEC_CMP,SEC_FAC,SEC_RES,SEC_MANT,SEC_CONC];
 const RECURSOS=[SEC_PLACAS,SEC_CHOFERES];
 const GRUPOS=[{titulo:'GESTIÓN',secciones:GESTION},{titulo:'RECURSOS',secciones:RECURSOS}];
 const SECCIONES={};GRUPOS.forEach(gr=>gr.secciones.forEach(s=>{SECCIONES[s.k]=s}));
@@ -1534,6 +1536,11 @@ async function loadEst(){
 }
 /* tras un error no se vuelve a pedir en cada actualización de 30 s: solo con «Actualizar»/«Reintentar» o pasado 1,5 min */
 function dibujarEst(){const falla=S.estFail&&Date.now()-S.estFail<90000;if((!S.est||Date.now()-S.est.t>300000)&&!falla)loadEst();else renderEst()}
+function renderCmp(){dibujoSeguro_('#cmpBox',()=>{const box=$('#cmpBox');if(!box||S.tab!=='cmp')return;setHtml(box,estCmpHtml())},'la comparación con TPG','data-act="cmpcarga"')}
+function dibujarCmp(){const falla=S.ccFail&&Date.now()-S.ccFail<90000;if(!S.cc&&!S.ccBusy&&!falla){ccCargar('').then(()=>renderCmp());renderCmp()}else renderCmp()}
+(function(){const box=$('#cmpBox');if(!box)return;
+  box.addEventListener('click',e=>{if(e.target.closest('[data-act="cmpcarga"]')){S.ccErr='';S.ccFail=0;ccCargar('').then(()=>renderCmp());renderCmp()}});
+  box.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.cmpsem!==undefined){ccCargar(t.value).then(()=>renderCmp());renderCmp()}})})();
 function estCmpHtml(){
   const D=S.cc,C=D&&D.cmp,fdd=iso=>iso?iso.slice(8)+'/'+iso.slice(5,7):'',mn=v=>estNum(v,0),pc=(a,b)=>b?estNum(a/b*100,1)+' %':'—';
   if(!C)return`<section class="card"><h2>App contra TPG</h2><div class="est-nota">Compara los viajes que marcaron los choferes con lo que TPG reporta y paga.</div><button class="btn sm pri" data-act="cmpcarga"${S.ccBusy?' disabled':''}>${S.ccBusy?'Cargando…':'Ver comparación con TPG'}</button>${S.ccErr?`<div class="est-nota">${esc(S.ccErr)}</div>`:''}</section>`;
@@ -1726,7 +1733,6 @@ ${filInner}  </div>
     <section class="card"><h2>Por turno</h2><div class="est-nota">Diurno frente a nocturno</div>${estTbl(['Turno','Viajes','Ciclo mediano','Con demora'],grupo('turno',(a,b)=>b.viajes-a.viajes),CG)}</section>
     ${hist?'':`<section class="card"><h2>Viajes por semana</h2><div class="est-nota">Por número de semana del año; la última puede estar en curso</div>${estTbl(['Semana','Viajes','Ciclo mediano','Con demora'],grupo('sl',(a,b)=>a.d<b.d?-1:1),CG)}</section>`}
   </div>`}
-  ${estCmpHtml()}
   <section class="card"><h2>Por chofer</h2><div class="est-nota">${vivo?'Ordenado por viajes, en el turno en curso':'Ordenado por viajes. Turnos, viajes por turno y faltantes cuentan solo turnos completos de cada chofer, contra la meta de 22'}</div>${estTbl(HC,choferes,CC)}</section>
   ${rank}
   <p class="est-nota">${origen}El ciclo se mide del inicio de un viaje al inicio del siguiente de la misma unidad, en el mismo turno y sin paradas ni relevos en medio; el último viaje del turno no tiene ciclo. ${vivo?'El turno en curso se toma de la hora de Ecuador: diurno de 7:00 a 19:00 y nocturno de 19:00 a 7:00. ':'El día operativo más reciente (en curso) no entra en los viajes por hora ni en los faltantes. Con filtro de chofer, cada placa solo cuenta los viajes de ese chofer. '}${hist?'Modo histórico: junta todos los viajes y compara mes contra mes; ignora los filtros de fecha y de semana. ':''}El tipo de movimiento sale de origen y destino.</p>`;
