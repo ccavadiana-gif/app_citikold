@@ -2087,20 +2087,27 @@ function ccHm(v){
   if(v instanceof Date){const t=new Date(v.getTime()+12*36e5);return z(t.getUTCHours())+':'+z(t.getUTCMinutes())}
   const m=/[ T](\d{1,2}):(\d{2})/.exec(String(v||''));return m?z(m[1])+':'+m[2]:'';
 }
+function ccHm2(f,t){
+  const fr=v=>typeof v==='number'&&isFinite(v)&&v-Math.floor(v)>1e-9;
+  if(typeof t==='number'&&isFinite(t))return ccHm(t-Math.floor(t));
+  if(t instanceof Date)return ccHm(t);
+  if(typeof t==='string'&&/\d:\d{2}/.test(t))return ccHm(' '+t.trim());
+  return fr(f)||typeof f==='string'||f instanceof Date?ccHm(f):'';
+}
 function ccLunes(iso){const d=new Date(iso+'T12:00:00Z'),w=(d.getUTCDay()+6)%7;return new Date(d.getTime()-w*864e5).toISOString().slice(0,10)}
 function ccHoraTxt(v){if(typeof v==='number')return '';return String(v||'').slice(0,8)}
 /* Lee un Excel de TPG y devuelve {tipo, lunes, rows:[servicio, contenedor, fecha, placa, día, hora]} */
 async function ccLeer(file){
   const X=await ccXlsx(),wb=X.read(await file.arrayBuffer(),{type:'array'}),rows=[];
   wb.SheetNames.forEach(n=>{
-    let ip=10,id=12,ih=13;
+    let ip=10,id=12,ih=13,it=-1;
     X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}).forEach(r=>{
       const serv=String(r[0]||'').trim().toLowerCase();
-      if(serv==='serv'){const h=r.map(x=>String(x||'').trim().toLowerCase()),a=h.indexOf('placa'),b=h.indexOf('dia'),c2=h.indexOf('hora');if(a>=0)ip=a;if(b>=0)id=b;if(c2>=0)ih=c2;return}
+      if(serv==='serv'){const h=r.map(x=>String(x||'').trim().toLowerCase()),a=h.indexOf('placa'),b=h.lastIndexOf('dia'),c2=h.lastIndexOf('hora');if(a>=0)ip=a;if(b>=0)id=b;if(c2>=0)ih=c2;it=h.indexOf('fecha')>=0?h.indexOf('fecha'):(h.indexOf('hora')<c2?h.indexOf('hora'):-1);return}
       if(CC_SERV.indexOf(serv)<0)return;
       const c=String(r[1]||'').toUpperCase().replace(/[^A-Z0-9]/g,''),f=ccFecha(r[6]);
       if(c.length<10||!f)return;
-      rows.push([serv,c,f,String(r[ip]||'').trim().toUpperCase(),r[id],r[ih],ccHm(r[6])]);
+      rows.push([serv,c,f,String(r[ip]||'').trim().toUpperCase(),r[id],r[ih],ccHm2(r[6],r[it])]);
     });
   });
   if(!rows.length)throw new Error('«'+file.name+'» no parece un reporte de TPG: no encontré movimientos con contenedor y fecha.');
