@@ -1274,7 +1274,7 @@ function navTop(){
   if(S.navCol===undefined)S.navCol=loadLocal('opsNavCol')==='1';
   document.body.classList.toggle('navcol',!!S.navCol);
   const t=S.navCol?'Expandir menú':'Contraer menú';
-  return`<div class="navtop"><button class="circ" id="navCol" type="button" title="${t}" aria-label="${t}">${ico('chev')}</button><button class="circ" id="navAct" type="button" title="Actualizar" aria-label="Actualizar">${ico('refresh')}</button><button class="circ" id="navOut" type="button" title="Salir" aria-label="Salir">${ico('out')}</button></div>`;
+  return`<div class="navtop"><button class="circ" id="navCol" type="button" title="${t}" aria-label="${t}">${ico('chev')}</button><button class="circ" id="navOut" type="button" title="Salir" aria-label="Salir">${ico('out')}</button></div>`;
 }
 function pintaFiltrosEst(){const f=document.getElementById('navFil');if(f)setHtml(f,S.tab==='est'?(S.estFilHtml||''):'')}
 function renderNav(){
@@ -3270,7 +3270,6 @@ document.addEventListener('click',e=>{
   else if(t.id==='btnLoginCancel')show('driver');
   else if(t.id==='navSalir'){S.masOpen=false;logout()}
   else if(t.id==='navCol'){S.navCol=!S.navCol;saveLocal('opsNavCol',S.navCol?'1':'0');renderNav()}
-  else if(t.id==='navAct'){S.forzar=true;loadAdmin()}
   else if(t.id==='navOut'){logout()}
   else if(t.id==='navMas'||t.closest('#navMas')){S.masOpen=!S.masOpen;renderNav()}
   else if(t.id==='opsM2'){S.progOpen=!S.progOpen;renderAdmin()}
