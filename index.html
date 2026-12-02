@@ -194,7 +194,10 @@ body.lectura [data-act="reload"],body.lectura [data-act="rreload"],body.lectura 
  #filDrawer .fd-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
  #filDrawer .fd-top b{font-size:17px}
  #filDrawer .fd-x{border:0;background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px}
- #filDrawer .est-fil{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ #filDrawer .est-fil{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+ #filDrawer .est-fil label{min-width:0}
+ #filDrawer .est-fil input[type=date]{display:block;min-width:0;width:100%;max-width:100%;box-sizing:border-box;height:46px;-webkit-appearance:none;appearance:none;text-align:left;padding:0 10px;overflow:hidden}
+ #filDrawer .est-fil input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
  #filDrawer .est-fil label{font-size:12.5px}
  #filDrawer .est-fil input,#filDrawer .est-fil select{min-width:0;width:100%}
  #filDrawer .est-fil .btn,#filDrawer .est-fil h3{grid-column:1/-1}
@@ -1658,7 +1661,7 @@ function renderEst_(){
       :cargaHtml('Cargando las estadísticas…');
     return;
   }
-  estP.vivo=null;estP.hist=null;
+  estP.vivo=null;estP.hist=null;if(soloLeer())estP.turno=null;   // jefatura ve datos generales: sin filtro de turno
   const all=S.est.movs,p=estP,vivo=!!p.vivo,hist=!vivo&&!!p.hist;
   const dias=all.map(r=>r.dia_op).sort(),ult=dias[dias.length-1]||'';
   const SH=vivo?estTurnoActual():null;
@@ -1779,7 +1782,7 @@ function renderEst_(){
     <label>Desde<input type="date" data-f="desde" value="${esc(p.desde||'')}"${vivo||hist?' disabled':''}></label>
     <label>Hasta<input type="date" data-f="hasta" value="${esc(p.hasta||'')}"${vivo||hist?' disabled':''}></label>
     <label>Semana${estSelect('semana','Todas',semOpts,p.semana,vivo||hist)}</label>
-    <label>Turno${estSelect('turno','Todos',uniq('turno'),p.turno,vivo)}</label>
+    ${soloLeer()?'':`<label>Turno${estSelect('turno','Todos',uniq('turno'),p.turno,vivo)}</label>`}
     <label>Placa${estSelect('placa','Todas',uniq('placa'),p.placa)}</label>
     <label>Chofer${estSelect('chofer','Todos',uniq('chofer'),p.chofer)}</label>
     <button class="btn sm" data-act="reset">Limpiar filtros</button>
