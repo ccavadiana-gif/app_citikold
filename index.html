@@ -730,8 +730,8 @@ table.est-t tr.tot td{font-weight:650;border-top:2px solid var(--line)}
  .navfil .btn:active{transform:scale(.97)}
  .navfil .btn.pri{background:var(--orange);border-color:transparent}
  /* filtros de Estadísticas: pequeños y solo al pasar el puntero por el botón (o al usarlos) */
- body.adm nav .navfil{gap:5px 6px;padding:0 8px;margin-top:0;margin-bottom:0;border-radius:14px;max-height:0;opacity:0;overflow:hidden;border-width:0;pointer-events:none;transition:max-height .25s ease,opacity .18s ease,padding .2s ease,margin .2s ease}
- body.adm nav button[data-tab="est"]:hover+.navfil,body.adm nav .navfil:hover,body.adm nav .navfil:focus-within{max-height:420px;opacity:1;padding:10px 8px 8px;margin-top:0;margin-bottom:6px;border-width:1px;pointer-events:auto}
+ body.adm nav .navfil{gap:5px 6px;padding:0 8px;margin-top:0;margin-bottom:0;border-radius:14px;max-height:0;opacity:0;overflow:hidden;border-width:0;pointer-events:none;transition:none;animation:none}
+ body.adm.fil-open nav .navfil,body.adm nav .navfil:focus-within{max-height:420px;opacity:1;padding:10px 8px 8px;margin-top:0;margin-bottom:6px;border-width:1px;pointer-events:auto}
  body.adm nav .navfil label{font-size:10px;gap:2px}
  body.adm nav .navfil input,body.adm nav .navfil select{padding:4px 6px;font-size:11px;border-radius:9px}
  body.adm nav .navfil input[type=date]{font-size:10px;padding:4px 3px}
@@ -1993,7 +1993,11 @@ function renderFac_(){
       else if(a==='facQuitar'){const sem=Number(b.dataset.s),c=b.dataset.c;if(!(await dlg({tono:'bad',titulo:'¿Quitar la factura?',texto:'Semana '+sem+' · '+FAC_CONC[c]+'. El reporte queda sin factura.',si:'Sí, quitar'})))return;
         try{await run('api_facFacturaEliminar',S.pin,sem,c);toast('Factura quitada');S.fac=null;S.facFail=0;loadFac()}catch(er){toast(msg(er))}}
     })}
-  const nv=$('#nav');if(nv){nv.addEventListener('change',e=>{if(e.target.closest('#navFil'))onChange(e)});nv.addEventListener('click',e=>{if(e.target.closest('#navFil'))onClick(e)})}
+  const nv=$('#nav');if(nv){
+    const dentro=el=>el&&el.closest&&el.closest('button[data-tab="est"],#navFil');
+    nv.addEventListener('mouseover',e=>{if(dentro(e.target)){clearTimeout(S._ft);document.body.classList.add('fil-open')}});
+    nv.addEventListener('mouseout',e=>{if(dentro(e.target)&&!dentro(e.relatedTarget)){clearTimeout(S._ft);S._ft=setTimeout(()=>document.body.classList.remove('fil-open'),350)}});
+    nv.addEventListener('change',e=>{if(e.target.closest('#navFil'))onChange(e)});nv.addEventListener('click',e=>{if(e.target.closest('#navFil'))onClick(e)})}
   const mover=e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.hidden=true;return}
     tip.innerHTML=t.getAttribute('data-tip').split('\n').map((x,i)=>`<div${i?'':' class="h"'}>${esc(x)}</div>`).join('');tip.hidden=false;
     tip.style.left=Math.min(e.clientX+12,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-10)+'px'};
