@@ -220,6 +220,12 @@ body.adm.lectura nav>button.on svg{color:#fff!important;stroke:#fff!important}
 body.adm.lectura select,body.adm.lectura input{border-radius:6px;border:1px solid #d6dbe6;background:#fff;color:#0d253d}
 body.adm.lectura select:focus,body.adm.lectura input:focus{outline:0;border-color:#533afd;box-shadow:0 0 0 3px rgba(83,58,253,.18)}
 body.adm.lectura .est-fil{background:#fff}
+body.adm.lectura .card.est-head.hb{border-radius:16px;box-shadow:none;border:1px solid rgba(255,255,255,.4)}
+body.adm.lectura .card.est-head.hb h2{color:#fff!important;font-weight:500;font-size:22px}
+body.adm.lectura .card.est-head.hb .est-nota,body.adm.lectura .card.est-head.hb label{color:rgba(255,255,255,.85)!important}
+body.adm.lectura .card.est-head.hb .btn{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);color:#fff}
+body.adm.lectura .card.est-head.hb select{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);color:#fff}
+body.adm.lectura .card.est-head.hb select option{color:#16253f}
 @media(min-width:901px){
  body.adm.lectura nav{margin:0;top:68px;height:calc(100vh - 68px);border-radius:0;background:#1c1e54!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;padding:20px 12px}
  body.adm.lectura nav>button{border-radius:8px;box-shadow:none;border:0;background:transparent;color:rgba(255,255,255,.72);font-weight:500}
@@ -1618,14 +1624,14 @@ function dibujarCmp(){const falla=S.ccFail&&Date.now()-S.ccFail<90000;if(!S.cc&&
   box.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.cmpsem!==undefined){ccCargar(t.value).then(()=>renderCmp());renderCmp()}})})();
 function estCmpHtml(){
   const D=S.cc,C=D&&D.cmp,fdd=iso=>iso?iso.slice(8)+'/'+iso.slice(5,7):'',mn=v=>estNum(v,0),pc=(a,b)=>b?estNum(a/b*100,1)+' %':'—';
-  if(!C)return`<section class="card"><h2>App contra TPG</h2><div class="est-nota">Compara los viajes que marcaron los choferes con lo que TPG reporta y paga.</div><button class="btn sm pri" data-act="cmpcarga"${S.ccBusy?' disabled':''}>${S.ccBusy?'Cargando…':'Ver comparación con TPG'}</button>${S.ccErr?`<div class="est-nota">${esc(S.ccErr)}</div>`:''}</section>`;
+  if(!C)return`<section class="card est-head hb"><h2>App contra TPG</h2><div class="est-nota">Compara los viajes que marcaron los choferes con lo que TPG reporta y paga.</div><button class="btn sm pri" data-act="cmpcarga"${S.ccBusy?' disabled':''}>${S.ccBusy?'Cargando…':'Ver comparación con TPG'}</button>${S.ccErr?`<div class="est-nota">${esc(S.ccErr)}</div>`:''}</section>`;
   const sem=(D.semanas||[]).map(w=>`<option value="${w.lunes}"${w.lunes===D.sel?' selected':''}>${fdd(w.lunes)} al ${fdd(w.fin)}</option>`).join('');
   const usd=C.solo*C.usdViaje,fil=r=>({k:r.k,app:r.app,ok:r.app-r.solo,solo:r.solo});
   const col=[['k',v=>v||'—'],['app',mn],['ok',mn],['solo',mn,r=>r.solo?'warn':'']];
   const dias=(C.dias||[]).map(r=>({...fil(r),k:fdd(r.k)})),pl=(C.placas||[]).map(fil),ch=(C.choferes||[]).slice(0,10).map(fil);
   const lst=C.lista||[],pct=C.app?C.enTpg/C.app:0;
   const tbl=(t,nota,head,rows)=>`<section class="card"><h2>${t}</h2><div class="est-nota">${nota}</div>${estTbl(head,rows,col)}</section>`;
-  return`<div class="card est-head"><div class="row" style="justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0">App contra TPG</h2><div class="est-nota" style="margin:2px 0 0">Los viajes que marcaron los choferes frente a lo que TPG reporta, contenedor por contenedor.</div></div><label class="cc-sem">Semana <select data-cmpsem>${sem}</select></label></div></div>
+  return`<div class="card est-head hb"><div class="row" style="justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0">App contra TPG</h2><div class="est-nota" style="margin:2px 0 0">Los viajes que marcaron los choferes frente a lo que TPG reporta, contenedor por contenedor.</div></div><label class="cc-sem">Semana <select data-cmpsem>${sem}</select></label></div></div>
   <div class="sc-grid s2">
     ${estSc('Viajes en la app',mn(C.app),'','Viajes finalizados de la semana','',null,'truck')}
     ${estSc('TPG sí los reporta',mn(C.enTpg),'',pc(C.enTpg,C.app)+' de tus viajes',!C.app?'':pct>=.95?'ok':pct>=.85?'warn':'bad',null,'target')}
@@ -2269,7 +2275,7 @@ function renderConc_(){
   const D=S.cc,fd=iso=>iso?iso.slice(8)+'/'+iso.slice(5,7):'';
   const sem=D&&D.semanas&&D.semanas.length?`<label class="cc-sem">Semana <select id="ccSem">${D.semanas.map(w=>`<option value="${w.lunes}"${w.lunes===D.sel?' selected':''}>${fd(w.lunes)} al ${fd(w.fin)}${w.horas&&w.mov?'':' · falta un reporte'}</option>`).join('')}</select></label>`:'';
   const desc=D&&D.sel?`<button class="btn sm" data-cc="descargar"${S.ccDesc?' disabled':''} style="align-self:flex-end">${S.ccDesc?'Preparando…':'Descargar viajes de la app (Excel)'}</button>`:'';
-  const drop=soloLeer()?`<div class="card est-head"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px"><div><h2 style="margin:0">Conciliación con TPG</h2><div class="est-nota" style="margin:2px 0 12px">Viajes de la app contra los reportes semanales de TPG.</div></div><div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">${sem}${desc}</div></div></div>`:`<div class="card est-head"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px"><div><h2 style="margin:0">Conciliación con TPG</h2><div class="est-nota" style="margin:2px 0 12px">Sube los dos reportes semanales de TPG (por horas y por movimiento). La app los guarda y los cruza con los viajes finalizados por número de contenedor y día. Si subes otra vez la misma semana, reemplaza lo anterior.</div></div><div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">${sem}${desc}</div></div>
+  const drop=soloLeer()?`<div class="card est-head hb"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px"><div><h2 style="margin:0">Conciliación con TPG</h2><div class="est-nota" style="margin:2px 0 12px">Viajes de la app contra los reportes semanales de TPG.</div></div><div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">${sem}${desc}</div></div></div>`:`<div class="card est-head"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px"><div><h2 style="margin:0">Conciliación con TPG</h2><div class="est-nota" style="margin:2px 0 12px">Sube los dos reportes semanales de TPG (por horas y por movimiento). La app los guarda y los cruza con los viajes finalizados por número de contenedor y día. Si subes otra vez la misma semana, reemplaza lo anterior.</div></div><div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">${sem}${desc}</div></div>
     <label class="cc-drop${S.ccBusy?' busy':''}"><input type="file" id="ccFile" accept=".xlsx,.xls" multiple hidden>${S.ccBusy?'<span class="spin" style="width:26px;height:26px;border-width:3px"></span>':''}<b>${S.ccBusy?'Procesando los reportes…':'Arrastra aquí los Excel de TPG'}</b><span>o toca para elegirlos · puedes elegir los dos a la vez</span></label>
     ${S.ccErr?`<div class="banner" style="margin:12px 0 0;border-color:var(--bad)">${esc(S.ccErr)}</div>`:''}</div>`;
   if(!D||!D.sel){box.innerHTML=drop+(S.ccBusy&&!D?cargaHtml('Cargando la conciliación…'):'<div class="card"><div class="empty">Aún no hay reportes de TPG cargados.</div></div>');return}
