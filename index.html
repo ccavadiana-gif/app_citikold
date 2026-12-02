@@ -199,6 +199,47 @@ body.lectura [data-act="reload"],body.lectura [data-act="rreload"],body.lectura 
  #filDrawer .est-fil input,#filDrawer .est-fil select{min-width:0;width:100%}
  #filDrawer .est-fil .btn,#filDrawer .est-fil h3{grid-column:1/-1}
 }
+/* Jefatura: estilo inspirado en Stripe (DESIGN.md de VoltAgent/awesome-design-md): lienzo claro, tarjetas con borde fino, indigo como unico acento, tipografia liviana */
+body.adm.lectura{--acc:#533afd;--orange:#533afd;--ink:#0d253d;--mute:#64748d;--line:#e3e8ee;--bg:#f6f9fc;--card:#fff;--navy:#1c1e54;background:#f6f9fc;font-weight:400}
+body.adm.lectura header{background:#fff;border-bottom:1px solid #e3e8ee;box-shadow:none}
+body.adm.lectura .card,body.adm.lectura section.card{background:#fff;border:1px solid #e3e8ee;border-radius:12px;box-shadow:rgba(0,55,112,.08) 0 1px 3px;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.adm.lectura .card h2,body.adm.lectura h2.sc-sec{font-weight:400;color:#0d253d;letter-spacing:-.01em}
+body.adm.lectura .sc-v,body.adm.lectura .est-k b{font-weight:300;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+body.adm.lectura .est-nota,body.adm.lectura .mute{color:#64748d}
+body.adm.lectura .est-t th{background:#f6f9fc;color:#64748d;font-weight:500;letter-spacing:.04em}
+body.adm.lectura .est-t td{border-color:#e3e8ee;font-variant-numeric:tabular-nums}
+body.adm.lectura .btn{border-radius:999px;font-weight:500;border:1px solid #d6dbe6;background:#fff;color:#273951;box-shadow:none}
+body.adm.lectura .btn.pri{background:#533afd;border-color:#533afd;color:#fff}
+body.adm.lectura :is(#estBox,#facBox,#resBox,#ccBox,#cmpBox) .sc{background:#fff!important;border:1px solid #e3e8ee!important;border-radius:12px!important;box-shadow:rgba(0,55,112,.08) 0 1px 3px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.adm.lectura :is(#estBox,#facBox,#resBox,#ccBox,#cmpBox) .sc .sc-v{font-weight:300!important;color:#0d253d!important;font-variant-numeric:tabular-nums}
+body.adm.lectura :is(#estBox,#facBox,#resBox,#ccBox,#cmpBox) .sc h3{font-weight:500;color:#64748d}
+body.adm.lectura :is(#estBox,#facBox,#resBox,#ccBox,#cmpBox) .sc:not(.ok):not(.warn):not(.bad) .sc-bar{background:#533afd!important}
+body.adm.lectura :is(#estBox,#facBox,#resBox,#ccBox,#cmpBox) .sc:not(.ok):not(.warn):not(.bad) .sc-i{background:#f0eefe!important;color:#533afd!important}
+body.adm.lectura :is(#estBox,#facBox,#resBox,#ccBox,#cmpBox) .sc-n{color:#64748d}
+body.adm.lectura nav>button.on svg{color:#fff!important;stroke:#fff!important}
+body.adm.lectura select,body.adm.lectura input{border-radius:6px;border:1px solid #d6dbe6;background:#fff;color:#0d253d}
+body.adm.lectura select:focus,body.adm.lectura input:focus{outline:0;border-color:#533afd;box-shadow:0 0 0 3px rgba(83,58,253,.18)}
+body.adm.lectura .est-fil{background:#fff}
+@media(min-width:901px){
+ body.adm.lectura nav{margin:0;top:68px;height:calc(100vh - 68px);border-radius:0;background:#1c1e54!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;padding:20px 12px}
+ body.adm.lectura nav>button{border-radius:8px;box-shadow:none;border:0;background:transparent;color:rgba(255,255,255,.72);font-weight:500}
+ body.adm.lectura nav button:hover{background:rgba(255,255,255,.08);color:#fff;transform:none}
+ body.adm.lectura nav>button.on{background:#533afd!important;color:#fff!important;box-shadow:none!important}
+ body.adm.lectura nav .grp{color:rgba(255,255,255,.45)}
+ body.adm.lectura nav .grp+button,body.adm.lectura nav .circ{box-shadow:none}
+ body.adm.lectura nav .circ{background:rgba(255,255,255,.08);border:0}
+}
+@media(max-width:700px){
+ body.adm.lectura nav{background:#fff!important;border:1px solid #e3e8ee!important;box-shadow:rgba(0,55,112,.12) 0 8px 24px,rgba(0,55,112,.06) 0 2px 6px!important}
+ body.adm.lectura nav>button{background:transparent;border:0}
+ body.adm.lectura nav>button{color:#64748d;font-weight:500}
+ body.adm.lectura nav>button.on{color:#533afd!important;background:rgba(83,58,253,.08)!important;box-shadow:none!important}
+ body.adm.lectura nav>button.on svg{color:#533afd!important;stroke:#533afd!important}
+ body.adm.lectura nav>button:not([data-tab="ops"]).on::after{background:#533afd}
+ body.lectura.en-est #filFab{background:#533afd;box-shadow:rgba(50,50,93,.25) 0 8px 24px -6px,rgba(0,0,0,.1) 0 4px 12px -4px}
+ body.lectura #filDrawer{border-radius:16px 16px 0 0;box-shadow:rgba(50,50,93,.3) 0 -12px 40px -12px}
+ body.lectura #filDrawer .fd-x{background:#f6f9fc;color:#533afd}
+}
 #opsInfo{display:none}
 .hstats{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-top:13px;position:relative;z-index:1}
 .hero .stats{gap:8px}
