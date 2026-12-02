@@ -1402,7 +1402,7 @@ async function loadAdmin(quiet){
   S.admLoading=Date.now();
   const pesada=secPesada(S.tab);
   try{
-    const r=await run('api_adminState',S.pin,pesada?1500:300);
+    const r=await run('api_adminState',S.pin,pesada?Math.max(1500,S.limViajes||0):300);
     S.big=pesada;S.t0=Date.now();
     if(!r||!r.viajes)throw new Error('La respuesta del servidor llegó vacía. Intenta de nuevo en unos segundos.');
     S.A=r;$('#banner').innerHTML='';$('#upd').textContent='Actualizado '+hora(Date.now());$('#upd2').textContent='Actualizado '+hora(Date.now());
@@ -2575,6 +2575,16 @@ function incViaje(v){
 
 function pctCls(p){return p>=0.9?'free':p>=0.7?'busy':'off'}
 /* ---- Turnos: datos y piezas visuales (pantalla y PNG del cierre de turno) ---- */
+/* Despacho solo trae los ultimos viajes; si piden un turno mas antiguo, se piden mas para esa fecha */
+function turnoCargarAntiguo(fecha){
+  const V=(S.A&&S.A.viajes)||[];if(!V.length||!fecha)return;
+  const viejo=V.reduce((m,v)=>Math.min(m,refMs(v)||m),Infinity);
+  if(!isFinite(viejo)||fecha>diaOp(viejo,'Diurno'))return;   // la fecha ya esta cargada
+  const dias=Math.ceil((Date.now()-new Date(fecha+'T00:00:00-05:00').getTime())/864e5)+1;
+  const n=Math.min(9000,Math.max(1500,dias*180+600));
+  if(n<=(S.limViajes||1500))return;   // ya se pidio todo lo que se puede
+  S.limViajes=n;toast('Cargando turnos anteriores…');loadAdmin()
+}
 function turnoDatos(tt){
   const A=S.A;
   const rows=A.viajes.filter(v=>(v.estado==='finalizado'||v.estado==='activo')&&v.turno===tt.turno&&(!tt.proy||v.proyecto===tt.proy)&&diaOp(refMs(v),tt.turno)===tt.fecha);
@@ -3504,7 +3514,7 @@ setInterval(()=>{
   ['pFecha','pTurno'].forEach(id=>$('#'+id).addEventListener('change',()=>{S.pt={fecha:$('#pFecha').value||turnoNow().fecha,turno:$('#pTurno').value};renderProg()}));
   ['rFecha','rTurno'].forEach(id=>$('#'+id).addEventListener('change',()=>{S.rt={fecha:$('#rFecha').value||turnoNow().fecha,turno:$('#rTurno').value};renderRelevos()}));
   ['jFecha','jTurno'].forEach(id=>$('#'+id).addEventListener('change',()=>{S.jt={fecha:$('#jFecha').value||turnoNow().fecha,turno:$('#jTurno').value};renderJor()}));
-  ['tFecha','tTurno','tProy'].forEach(id=>$('#'+id).addEventListener('change',()=>{S.tt={fecha:$('#tFecha').value||turnoNow().fecha,turno:$('#tTurno').value,proy:$('#tProy').value};renderTurnoTab()}));
+  ['tFecha','tTurno','tProy'].forEach(id=>$('#'+id).addEventListener('change',()=>{S.tt={fecha:$('#tFecha').value||turnoNow().fecha,turno:$('#tTurno').value,proy:$('#tProy').value};renderTurnoTab();turnoCargarAntiguo(S.tt.fecha)}));
   for(const n of['placas','choferes']){
     $('#p-'+n).innerHTML='<option value="">Todos los proyectos</option>'+selH.map(p=>`<option>${esc(p)}</option>`).join('')+'<option value="__none">Sin proyecto</option>';
     $('#add-'+n).elements.proyecto.innerHTML=opts(selP,'Proyecto');
