@@ -1001,6 +1001,15 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
           <button class="btn" id="btnCsv">Copiar CSV</button>
         </div>
       </div>
+      <div id="hcWrap" style="background:var(--bg);border-radius:12px;padding:10px 12px;margin-bottom:14px">
+        <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
+          <label class="hf">Buscar contenedor<input id="hcQ" placeholder="Ej. HLBU9843382" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:200px;text-transform:uppercase"></label>
+          <button class="btn pri" id="hcBuscar" type="button">Buscar</button>
+          <button class="btn" id="hcCerrar" type="button" hidden>Cerrar búsqueda</button>
+          <span class="mute" id="hcNota" style="font-size:12.5px"></span>
+        </div>
+        <div id="hcBox" style="margin-top:10px" hidden></div>
+      </div>
       <div class="row hfil" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px">
         <label class="hf">Chofer<input id="hChofer" list="dlHChofer" placeholder="Nombre…" autocomplete="off" style="width:210px"></label>
         <label class="hf">Placa<input id="hPlaca" list="dlHPlaca" placeholder="GBP…" autocomplete="off" style="width:120px;text-transform:uppercase"></label>
@@ -2823,6 +2832,46 @@ function histListas(){
   const nom=[...new Set((S.A.choferes||[]).map(c=>c.nombre).concat((S.A.viajes||[]).map(v=>v.chofer)).filter(Boolean))].sort(),pl=[...new Set((S.A.placas||[]).map(x=>x.placa).concat((S.A.viajes||[]).map(v=>v.placa)).filter(Boolean))].sort();
   dc.innerHTML=nom.map(n=>`<option value="${esc(n)}">`).join('');dp.innerHTML=pl.map(n=>`<option value="${esc(n)}">`).join('');
 }
+/* -------- Historial › Buscar contenedor (solo consulta) ----------- */
+/* Busca en el servidor en TODOS los viajes de la app (no solo los     */
+/* cargados en pantalla) y, para el administrador, también en el       */
+/* histórico del Forms. No cambia ninguna otra pantalla ni cálculo.    */
+function hcNota(){const n=$('#hcNota');if(n&&!S.hc&&!S.hcBusy)n.textContent=S.rol==='admin'?'Busca en todos los viajes de la app y en el Forms antes de la app (22/09 al 15/11).':'Busca en todos los viajes de la app.'}
+function hcBind(){
+  if(S.hcBound||!$('#hcQ'))return;S.hcBound=true;
+  $('#hcBuscar').addEventListener('click',()=>buscarContenedor());
+  $('#hcQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();buscarContenedor()}});
+  $('#hcCerrar').addEventListener('click',()=>{S.hc=null;S.hcErr='';$('#hcQ').value='';renderHc();hcNota()});
+}
+async function buscarContenedor(){
+  const q=($('#hcQ').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(q.length<4){S.hc=null;S.hcErr='Escribe al menos 4 letras o números del contenedor.';renderHc();return}
+  if(S.hcBusy)return;
+  S.hcBusy=true;S.hcErr='';S.hcQ=q;renderHc();
+  try{
+    const r=await conTopeRun(TOPE_PESADA,'api_buscarContenedor',S.pin,q);
+    if(!r||!Array.isArray(r.filas))throw new Error('La respuesta del servidor llegó vacía.');
+    if(S.hcQ===q)S.hc=r;
+  }catch(e){
+    if(/PIN/.test(msg(e))){S.hcBusy=false;logout();toast('PIN incorrecto');return}
+    S.hc=null;S.hcErr=/no encontrada/.test(msg(e))?'Falta activar la búsqueda en la base de datos (13-buscar-contenedor.sql).':msg(e);
+  }finally{S.hcBusy=false;renderHc()}
+}
+function renderHc(){
+  const box=$('#hcBox'),nota=$('#hcNota'),cer=$('#hcCerrar');if(!box)return;
+  const R=S.hc;cer.hidden=!(R||S.hcErr);
+  if(S.hcBusy){box.hidden=false;nota.textContent='';box.innerHTML='<div class="mute" style="font-size:13px">Buscando '+esc(S.hcQ||'')+'…</div>';return}
+  if(S.hcErr){box.hidden=false;nota.textContent='';box.innerHTML=`<div class="banner">${esc(S.hcErr)}</div>`;return}
+  if(!R){box.hidden=true;box.innerHTML='';return}
+  box.hidden=false;
+  const f=R.filas,nApp=f.filter(x=>x.fuente==='App').length,nFo=f.length-nApp;
+  nota.textContent='';
+  if(!f.length){box.innerHTML=`<div class="empty" style="padding:14px">No hay movimientos del contenedor <b class="mono">${esc(R.q)}</b>${R.forms?' en la app ni en el Forms':' en la app'}.</div>`;return}
+  const conts=[...new Set(f.map(x=>String(x.contenedor||'').toUpperCase()))];
+  const res=`<b>${f.length}</b> movimiento${f.length===1?'':'s'} de <b class="mono">${esc(R.q)}</b>`+(R.forms?` · ${nApp} en la app · ${nFo} en el Forms`:'')+(conts.length>1?` · <span class="b off">${conts.length} contenedores distintos coinciden</span>`:'')+(R.total>f.length?` · se muestran los ${f.length} primeros, escribe el número completo`:'');
+  box.innerHTML=`<div style="font-size:13.5px;margin-bottom:8px">${res}</div><div class="scroll"><table><thead><tr><th>Origen</th><th>Inicio</th><th>Fin</th><th>Turno</th><th>Placa</th><th>Chofer</th><th>Ruta</th><th>Contenedor</th><th>Estado</th><th>Observación</th></tr></thead><tbody>`+
+    f.map(v=>`<tr><td><span class="b ${v.fuente==='App'?'free':'busy'}" title="${v.fuente==='App'?'Registrado en la app':'Registrado en el Google Forms antes de la app'}">${v.fuente==='App'?'App':'Forms'}</span></td><td class="mono">${fEc(v.fecha)||'—'}</td><td class="mono">${fEc(v.fin)||'—'}</td><td>${esc(v.turno)||'—'}</td><td><b>${esc(v.placa)||'—'}</b></td><td>${esc(v.chofer)||'—'}</td><td>${(v.origen||v.destino)?esc(v.origen)+' → '+esc(v.destino):'—'}</td><td class="mono">${esc(v.contenedor)}${v.medida?' · '+esc(v.medida):''}${v.rep?' <span class="b off" title="Mismo contenedor enviado otra vez en menos de 1 hora">repetido</span>':''}</td><td>${v.estado==='activo'?'<span class="b busy">En curso</span>':'<span class="b free">Finalizado</span>'}</td><td>${esc(v.obs)||'—'}</td></tr>`).join('')+'</tbody></table></div>';
+}
 /* ================================================================== */
 /* GESTIÓN › Histórico Forms (solo administrador, solo consulta)      */
 /* Viajes del Google Forms antes de la app. Tabla aparte              */
@@ -2879,6 +2928,7 @@ function renderHfo_(){
   <div class="scroll"><table><thead><tr><th>Fin descarga</th><th>Turno</th><th>Chofer</th><th>Placa</th><th>Ruta</th><th>Contenedor</th><th>Inicio carga</th><th>Observación</th></tr></thead><tbody>${filas.map(v=>`<tr><td class="mono">${fEc(v.fecha)}</td><td>${esc(v.turno)||'—'}</td><td>${esc(v.chofer)}</td><td><b>${esc(v.placa)}</b></td><td>${esc(v.origen)} → ${esc(v.destino)}</td><td class="mono">${esc(v.contenedor)}${v.medida?' · '+esc(v.medida):''}${v.rep?' <span class="b off" title="Mismo contenedor enviado otra vez en menos de 1 hora">repetido</span>':''}</td><td class="mono">${v.t2?fEc(v.t2):'—'}</td><td>${esc(v.obs)||'—'}</td></tr>`).join('')}</tbody></table></div>`);
 }
 function renderHist(){
+  hcBind();hcNota();
   const rows=histRows(),box=$('#tbHist');histListas();
   const hc=$('#hCuenta');if(hc)hc.textContent=rows.length+(rows.length===1?' viaje':' viajes');
   if(!rows.length){const fl=['qHist','hChofer','hPlaca','hDesde','hHasta'].some(i=>($('#'+i).value||'')!==''||S.hProy);box.innerHTML=`<div class="empty">${fl?'No hay viajes con esos filtros.':'Aún no hay viajes finalizados.'}</div>`;return}
@@ -3427,7 +3477,7 @@ function renderVisor(){
 
 /* ====================== EVENTOS ====================== */
 function driverLogout(){S.driverId=null;S.dpin=null;S.ds=null;S.edit=null;saveLocal('opsDriver',null);pickKey='';renderDriverMain(true)}
-function logout(){S.facDraft=null;S.facEdit=null;S.fac=null;setCarga(false);S.bellOpen=false;S.rol='';S.mode='driver';S.pin=null;S.A=null;S.V=null;show('driver');renderDriverMain(true)}
+function logout(){S.hc=null;S.hcErr='';S.hcQ='';try{$('#hcQ').value='';renderHc()}catch(_){}S.facDraft=null;S.facEdit=null;S.fac=null;setCarga(false);S.bellOpen=false;S.rol='';S.mode='driver';S.pin=null;S.A=null;S.V=null;show('driver');renderDriverMain(true)}
 document.addEventListener('click',e=>{if(S.bellOpen&&e.target.closest&&!e.target.closest('#alertas')&&!e.target.closest('#bell')){S.bellOpen=false;const b=$('#alertas');if(b)b.hidden=true}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.bellOpen){S.bellOpen=false;const b=$('#alertas');if(b)b.hidden=true}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.progOpen&&S.mode==='admin'){S.progOpen=false;renderAdmin()}});
