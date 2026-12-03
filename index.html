@@ -964,6 +964,21 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
   <section id="v-est" hidden><div id="estBox"></div></section>
 
   <!-- FACTURACIÓN (gerencia) -->
+  <section id="v-hfo" hidden>
+    <div class="card">
+      <h2 style="margin:0 0 4px">Histórico del Forms</h2>
+      <p class="mute" style="margin:0 0 12px;font-size:13px">Viajes que los choferes registraron en el Google Forms antes de usar la app (22/09 al 15/11/2026). Solo consulta: no se suma a Historial, Estadísticas, Facturación ni Conciliación.</p>
+      <div class="row hfil" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px">
+        <label class="hf">Desde<input id="hfDesde" type="date" style="width:auto"></label>
+        <label class="hf">Hasta<input id="hfHasta" type="date" style="width:auto"></label>
+        <label class="hf">Placa<select id="hfPlaca" style="width:auto"><option value="">Todas</option></select></label>
+        <label class="hf">Chofer<input id="hfChofer" placeholder="Nombre…" autocomplete="off" style="width:190px"></label>
+        <button class="btn pri" id="hfBuscar" type="button">Buscar</button>
+        <button class="btn" id="hfLimpiar" type="button">Limpiar filtros</button>
+      </div>
+      <div id="hfoBox"></div>
+    </div>
+  </section>
   <section id="v-res" hidden><div id="resBox"></div></section>
   <section id="v-fac" hidden><div id="facBox"></div></section>
 
@@ -1314,7 +1329,7 @@ const refMs=v=>v.estado==='finalizado'?(v.t6||v.creado):(v.t1||v.creado);
 function ingresoCls(){try{document.body.classList.toggle('ingreso',(S.view==='driver'&&!S.driverId)||S.view==='login')}catch(_){}}
 function show(v){
   S.view=v;ingresoCls();try{renderFab()}catch(_){}
-  for(const t of['login','ops','turno','relevos','jor','hist','res','est','fac','mant','conc','cmp','placas','choferes','driver','visor'])$('#v-'+t).hidden=(t!==v);
+  for(const t of['login','ops','turno','relevos','jor','hist','hfo','res','est','fac','mant','conc','cmp','placas','choferes','driver','visor'])$('#v-'+t).hidden=(t!==v);
   const btn=$('#btnRole'),adm=S.mode==='admin',vis=S.mode==='visor';$('#btnRefresh').hidden=!(adm||vis);if(!adm&&!vis){$('#upd').textContent='';$('#upd2').textContent=''}
   if(adm||vis){btn.hidden=false;btn.textContent=adm&&(!S.rol||S.rol==='admin'||S.rol==='despacho')?'Salir de despacho':'Salir'}
   else if(v==='driver'){btn.hidden=false;btn.textContent='Despacho'}
@@ -1342,7 +1357,7 @@ punto:'<circle cx="12" cy="12" r="4"/>'};
 const obsIco=o=>{o=String(o).toLowerCase();return/sin novedad/.test(o)?'check':/sobrecarg/.test(o)?'nosob':/gr[uú]a/.test(o)?'grua':/m[aá]quina|da[nñ]ad/.test(o)?'tools':/fila|ingreso|espera/.test(o)?'espera':/guardia/.test(o)?'users':/ruta/.test(o)?'desvio':/descarga/.test(o)?'download':/carga/.test(o)?'upload':/muelle/.test(o)?'anchor':/buque/.test(o)?'ship':/sistema/.test(o)?'wifioff':'check'};
 Object.assign(ICO,{money:'<circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>',chev:'<path d="m15 18-6-6 6-6"/>',refresh:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'});
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
-const MAS_K=['est','fac','conc','cmp','res','mant','placas','choferes'];
+const MAS_K=['est','fac','conc','cmp','res','hfo','mant','placas','choferes'];
 /* Barra lateral (escritorio): botones circulares de acción rápida + filtros de Estadísticas dentro del menú */
 function navTop(){
   if(S.navCol===undefined)S.navCol=loadLocal('opsNavCol')==='1';
@@ -1443,8 +1458,9 @@ const SEC_MANT=new Seccion({k:'mant',etiqueta:'Mantenimiento',icono:'wrench',nom
 const SEC_CONC=new Seccion({k:'conc',etiqueta:'Conciliación',icono:'swap',nombre:'la conciliación',render:()=>dibujarConc()});
 const SEC_PLACAS=new Seccion({k:'placas',etiqueta:'Placas',icono:'truck',nombre:'las placas',render:()=>{if(!editingCatalog())renderCatalog('placas')}});
 const SEC_CHOFERES=new Seccion({k:'choferes',etiqueta:'Choferes',icono:'user',nombre:'los choferes',render:()=>{if(!editingCatalog())renderCatalog('choferes')}});
+const SEC_HFO=new Seccion({k:'hfo',etiqueta:'Histórico Forms',icono:'hist',nombre:'el histórico del Forms',render:()=>dibujarHfo()});   // solo administrador (no está en PERM_TABS)
 const SEC_CMP=new Seccion({k:'cmp',etiqueta:'App vs TPG',icono:'swap',nombre:'la comparación con TPG',render:()=>dibujarCmp()});
-const GESTION=[SEC_OPS,SEC_TURNOS,SEC_RELEVOS,SEC_JORNADAS,SEC_HISTORIAL,SEC_EST,SEC_FAC,SEC_CONC,SEC_CMP,SEC_RES,SEC_MANT];
+const GESTION=[SEC_OPS,SEC_TURNOS,SEC_RELEVOS,SEC_JORNADAS,SEC_HISTORIAL,SEC_EST,SEC_FAC,SEC_CONC,SEC_CMP,SEC_RES,SEC_HFO,SEC_MANT];
 const RECURSOS=[SEC_PLACAS,SEC_CHOFERES];
 const GRUPOS=[{titulo:'GESTIÓN',secciones:GESTION},{titulo:'RECURSOS',secciones:RECURSOS}];
 const SECCIONES={};GRUPOS.forEach(gr=>gr.secciones.forEach(s=>{SECCIONES[s.k]=s}));
@@ -2806,6 +2822,61 @@ function histListas(){
   const dc=$('#dlHChofer'),dp=$('#dlHPlaca');if(!dc||!dp||!S.A)return;
   const nom=[...new Set((S.A.choferes||[]).map(c=>c.nombre).concat((S.A.viajes||[]).map(v=>v.chofer)).filter(Boolean))].sort(),pl=[...new Set((S.A.placas||[]).map(x=>x.placa).concat((S.A.viajes||[]).map(v=>v.placa)).filter(Boolean))].sort();
   dc.innerHTML=nom.map(n=>`<option value="${esc(n)}">`).join('');dp.innerHTML=pl.map(n=>`<option value="${esc(n)}">`).join('');
+}
+/* ================================================================== */
+/* GESTIÓN › Histórico Forms (solo administrador, solo consulta)      */
+/* Viajes del Google Forms antes de la app. Tabla aparte              */
+/* (historico_forms): no alimenta ninguna otra pantalla ni cálculo.   */
+/* ================================================================== */
+const hfoFil=()=>({desde:$('#hfDesde').value||'',hasta:$('#hfHasta').value||'',placa:$('#hfPlaca').value||'',chofer:($('#hfChofer').value||'').trim()});
+const hfoDia=d=>{const a=String(d).split('-');return a.length===3?a[2]+'/'+a[1]:String(d)};
+function hfoRangos(lista){   // ['2026-11-01','2026-11-02','2026-11-05'] → "01/11-02/11, 05/11"
+  const ds=(lista||[]).slice().sort(),out=[];let i=0;
+  while(i<ds.length){let j=i;while(j+1<ds.length&&shiftDay(ds[j],1)===ds[j+1])j++;out.push(i===j?hfoDia(ds[i]):hfoDia(ds[i])+' a '+hfoDia(ds[j]));i=j+1}
+  return out.join(', ')
+}
+function hfoBind(){
+  if(S.hfoBound)return;S.hfoBound=true;
+  const go=()=>loadHfo();
+  ['hfDesde','hfHasta','hfPlaca'].forEach(id=>$('#'+id).addEventListener('change',go));
+  $('#hfChofer').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+  $('#hfBuscar').addEventListener('click',go);
+  $('#hfLimpiar').addEventListener('click',()=>{['hfDesde','hfHasta','hfPlaca','hfChofer'].forEach(id=>{$('#'+id).value=''});go()});
+  $('#hfoBox').addEventListener('click',e=>{if(e.target.closest('[data-act="hforeload"]')){S.hfoErr='';loadHfo()}});
+}
+async function loadHfo(){
+  if(S.hfoBusy){S.hfoOtra=true;return}
+  S.hfoBusy=true;S.hfoErr='';renderHfo();
+  try{
+    const r=await conTopeRun(TOPE_PESADA,'api_historicoForms',S.pin,hfoFil());
+    if(!r||!r.tot)throw new Error('La respuesta del servidor llegó vacía.');
+    S.hfo=r;
+  }catch(e){
+    if(/PIN/.test(msg(e))){S.hfoBusy=false;logout();toast('PIN incorrecto');return}
+    S.hfoErr=msg(e)==='__TOPE__'?'El servidor tardó demasiado. Intenta de nuevo.':msg(e);
+  }finally{S.hfoBusy=false;renderHfo();if(S.hfoOtra){S.hfoOtra=false;loadHfo()}}
+}
+function dibujarHfo(){hfoBind();if(!S.hfo&&!S.hfoBusy&&!S.hfoErr)loadHfo();else renderHfo()}
+function renderHfo(){dibujoSeguro_('#hfoBox',renderHfo_,'el histórico del Forms','data-act="hforeload"')}
+function renderHfo_(){
+  const box=$('#hfoBox');if(!box||S.tab!=='hfo')return;
+  const R=S.hfo;
+  if(!R){setHtml(box,S.hfoErr?`<div class="empty">No se pudo cargar el histórico.<br><span class="mono">${esc(S.hfoErr)}</span><br><button class="btn pri" data-act="hforeload" style="margin-top:12px">Reintentar</button></div>`:cargaHtml('Cargando el histórico del Forms…'));return}
+  const sel=$('#hfPlaca');if(sel&&sel.options.length<=1&&(R.placas||[]).length){const v=sel.value;sel.innerHTML='<option value="">Todas</option>'+R.placas.map(p=>`<option>${esc(p)}</option>`).join('');sel.value=v}
+  if(R.rango&&R.rango.min){['hfDesde','hfHasta'].forEach(id=>{const i=$('#'+id);i.min=R.rango.min;i.max=R.rango.max})}
+  const T=R.tot,n=x=>estNum(x||0,0);
+  const tile=(t,v,s)=>`<div style="background:var(--bg);border-radius:12px;padding:10px 12px"><div class="mute" style="font-size:12px;font-weight:700">${t}</div><div style="font-size:24px;font-weight:800">${v}</div>${s?`<div class="mute" style="font-size:12px">${s}</div>`:''}</div>`;
+  const aviso=S.hfoBusy?`<div class="mute" style="font-size:13px;margin-bottom:8px">Actualizando…</div>`:S.hfoErr?`<div class="banner">No se pudo actualizar: ${esc(S.hfoErr)}</div>`:'';
+  if(!T.viajes){setHtml(box,aviso+'<div class="empty">No hay viajes del Forms con esos filtros.</div>');return}
+  const filas=R.filas||[];
+  setHtml(box,aviso+`<div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:16px">
+    ${tile('Viajes',n(T.viajes),`${n(T.diurno)} diurno · ${n(T.nocturno)} nocturno`)}${tile('Unidades',n(T.unidades),'placas distintas')}${tile('Choferes',n(T.choferes),'')}${tile('Días con viajes',n(T.dias),'')}${T.repetidos?tile('Posibles repetidos',n(T.repetidos),'mismo contenedor en menos de 1 h'):''}</div>
+  <h3 style="margin:0 0 6px;font-size:15px">Por unidad</h3>
+  <div class="scroll" style="margin-bottom:16px"><table><thead><tr><th>Placa</th><th>Viajes</th><th>Días</th><th>Días con viajes</th></tr></thead><tbody>${(R.porPlaca||[]).map(x=>`<tr><td><b>${esc(x.placa)}</b></td><td class="mono">${n(x.viajes)}</td><td class="mono">${n(x.dias)}</td><td style="white-space:normal">${esc(hfoRangos(x.lista))}</td></tr>`).join('')}</tbody></table></div>
+  <h3 style="margin:0 0 6px;font-size:15px">Por chofer</h3>
+  <div class="scroll" style="margin-bottom:16px"><table><thead><tr><th>Chofer</th><th>Viajes</th><th>Días</th><th>Unidades</th></tr></thead><tbody>${(R.porChofer||[]).map(x=>`<tr><td>${esc(x.chofer)}</td><td class="mono">${n(x.viajes)}</td><td class="mono">${n(x.dias)}</td><td class="mono">${n(x.unidades)}</td></tr>`).join('')}</tbody></table></div>
+  <h3 style="margin:0 0 6px;font-size:15px">Viajes${filas.length<T.viajes?` <span class="mute" style="font-weight:400;font-size:13px">(los ${n(filas.length)} más recientes; usa los filtros para ver otros)</span>`:''}</h3>
+  <div class="scroll"><table><thead><tr><th>Fin descarga</th><th>Turno</th><th>Chofer</th><th>Placa</th><th>Ruta</th><th>Contenedor</th><th>Inicio carga</th><th>Observación</th></tr></thead><tbody>${filas.map(v=>`<tr><td class="mono">${fEc(v.fecha)}</td><td>${esc(v.turno)||'—'}</td><td>${esc(v.chofer)}</td><td><b>${esc(v.placa)}</b></td><td>${esc(v.origen)} → ${esc(v.destino)}</td><td class="mono">${esc(v.contenedor)}${v.medida?' · '+esc(v.medida):''}${v.rep?' <span class="b off" title="Mismo contenedor enviado otra vez en menos de 1 hora">repetido</span>':''}</td><td class="mono">${v.t2?fEc(v.t2):'—'}</td><td>${esc(v.obs)||'—'}</td></tr>`).join('')}</tbody></table></div>`);
 }
 function renderHist(){
   const rows=histRows(),box=$('#tbHist');histListas();
