@@ -967,14 +967,16 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
   <section id="v-hfo" hidden>
     <div class="card">
       <h2 style="margin:0 0 4px">Histórico del Forms</h2>
-      <p class="mute" style="margin:0 0 12px;font-size:13px">Viajes que los choferes registraron en el Google Forms antes de usar la app (22/09 al 15/11/2026). Solo consulta: no se suma a Historial, Estadísticas, Facturación ni Conciliación.</p>
+      <p class="mute" style="margin:0 0 12px;font-size:13px">Resumen de los viajes que los choferes registraron en el Google Forms antes de usar la app (22/09 al 15/11/2026). Solo consulta: no se suma a Historial, Estadísticas, Facturación ni Conciliación.</p>
       <div class="row hfil" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px">
         <label class="hf">Desde<input id="hfDesde" type="date" style="width:auto"></label>
         <label class="hf">Hasta<input id="hfHasta" type="date" style="width:auto"></label>
         <label class="hf">Placa<select id="hfPlaca" style="width:auto"><option value="">Todas</option></select></label>
         <label class="hf">Chofer<input id="hfChofer" placeholder="Nombre…" autocomplete="off" style="width:190px"></label>
+        <label class="hf">Contenedor<input id="hfCont" placeholder="Ej. MEDU467…" autocomplete="off" spellcheck="false" style="width:150px;text-transform:uppercase"></label>
         <button class="btn pri" id="hfBuscar" type="button">Buscar</button>
         <button class="btn" id="hfLimpiar" type="button">Limpiar filtros</button>
+        <button class="btn" id="hfXls" type="button" title="Resumen y detalle de viajes con los filtros aplicados">Descargar Excel</button>
       </div>
       <div id="hfoBox"></div>
     </div>
@@ -997,7 +999,7 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
         <div class="row">
           <select id="hProy" style="width:auto"></select>
           <input id="qHist" placeholder="Buscar contenedor, ruta…" style="width:200px">
-          <button class="btn pri" id="btnXls">Descargar Excel</button>
+          <button class="btn pri" id="btnXls" title="Resumen y detalle de viajes con los filtros aplicados">Descargar Excel</button>
           <button class="btn" id="btnCsv">Copiar CSV</button>
         </div>
       </div>
@@ -1020,6 +1022,7 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
         <datalist id="dlHChofer"></datalist><datalist id="dlHPlaca"></datalist>
       </div>
       <textarea id="csvOut" rows="6" hidden style="width:100%"></textarea>
+      <div id="hResBox"></div>
       <div class="scroll" id="tbHist"></div>
     </div>
   </section>
@@ -2832,6 +2835,54 @@ function histListas(){
   const nom=[...new Set((S.A.choferes||[]).map(c=>c.nombre).concat((S.A.viajes||[]).map(v=>v.chofer)).filter(Boolean))].sort(),pl=[...new Set((S.A.placas||[]).map(x=>x.placa).concat((S.A.viajes||[]).map(v=>v.placa)).filter(Boolean))].sort();
   dc.innerHTML=nom.map(n=>`<option value="${esc(n)}">`).join('');dp.innerHTML=pl.map(n=>`<option value="${esc(n)}">`).join('');
 }
+/* -------- Resumen de viajes (Historial e Histórico Forms) -------- */
+/* Solo de consulta. Turno trabajado = día + turno + unidad con al     */
+/* menos un viaje (por unidad y por chofer: día + turno).              */
+const rsFd=iso=>iso?String(iso).split('-').reverse().join('/'):'—';
+const RS_DSEM=['dom','lun','mar','mié','jue','vie','sáb'];
+const rsDsem=iso=>{const d=new Date(String(iso)+'T12:00:00Z');return isNaN(d)?'':RS_DSEM[d.getUTCDay()]};
+function rsCalc(items){   // items: [{dia:'2026-11-24',turno,placa,chofer}] → mismo formato que devuelve el servidor
+  const T=new Set(),TD=new Set(),TN=new Set(),D=new Set(),U=new Set(),C=new Set(),pp={},pc={},pd={};
+  const nuevo=(o,k,base)=>o[k]||(o[k]=Object.assign({viajes:0,t:new Set(),d:new Set(),u:new Set()},base));
+  for(const v of items){
+    const pl=v.placa||'—',chf=v.chofer||'—',kt=v.dia+'|'+v.turno+'|'+pl;
+    T.add(kt);if(v.turno==='Diurno')TD.add(kt);else if(v.turno==='Nocturno')TN.add(kt);D.add(v.dia);U.add(pl);C.add(chf);
+    for(const g of[nuevo(pp,pl,{placa:pl}),nuevo(pc,chf,{chofer:chf})]){g.viajes++;g.t.add(v.dia+'|'+v.turno);g.d.add(v.dia);g.u.add(pl)}
+    const d=nuevo(pd,v.dia,{dia:v.dia});d.viajes++;d.t.add(v.turno+'|'+pl);d.u.add(pl);
+  }
+  const fin=g=>{const l=[...g.d].sort(),o=Object.assign({},g,{turnos:g.t.size,dias:l.length,unidades:g.u.size,primero:l[0],ultimo:l[l.length-1],lista:l});delete o.t;delete o.d;delete o.u;return o};
+  const dl=[...D].sort();
+  return{tot:{viajes:items.length,turnos:T.size,turnosD:TD.size,turnosN:TN.size,dias:D.size,unidades:U.size,choferes:C.size,primero:dl[0],ultimo:dl[dl.length-1]},
+    porPlaca:Object.values(pp).map(fin).sort((a,b)=>b.viajes-a.viajes),porChofer:Object.values(pc).map(fin).sort((a,b)=>b.viajes-a.viajes),
+    porDia:Object.values(pd).map(g=>({dia:g.dia,viajes:g.viajes,unidades:g.u.size,turnos:g.t.size})).sort((a,b)=>a.dia<b.dia?-1:1)};
+}
+function rsHtml(R,pre,extra){   // pre: 'h' (Historial) o 'hf' (Histórico Forms)
+  const T=R.tot,n=x=>estNum(x||0,0),modo=S[pre+'Modo']||'placa';
+  const tile=(t,v,sub)=>`<div style="background:var(--bg);border-radius:12px;padding:10px 12px"><div class="mute" style="font-size:12px;font-weight:700">${t}</div><div style="font-size:24px;font-weight:800">${v}</div>${sub?`<div class="mute" style="font-size:12px">${sub}</div>`:''}</div>`;
+  const pd=R.porDia||[],maxD=Math.max(1,...pd.map(d=>d.viajes));
+  const lista=modo==='chofer'?(R.porChofer||[]):(R.porPlaca||[]);
+  return`<div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:16px">
+    ${tile('Viajes',n(T.viajes),'')}${tile('Turnos trabajados',n(T.turnos),`${n(T.turnosD)} diurnos · ${n(T.turnosN)} nocturnos`)}${tile('Días trabajados',n(T.dias),T.primero?(T.primero===T.ultimo?rsFd(T.primero):rsFd(T.primero)+' al '+rsFd(T.ultimo)):'')}${tile('Unidades',n(T.unidades),'placas distintas')}${tile('Choferes',n(T.choferes),'')}${extra||''}</div>
+  <div class="row" style="gap:8px;align-items:center;margin:0 0 6px"><h3 style="margin:0;font-size:15px">Resumen por</h3>
+    <button class="btn sm${modo==='placa'?' pri':''}" type="button" data-rsmodo="placa" data-rspre="${pre}">Unidad</button><button class="btn sm${modo==='chofer'?' pri':''}" type="button" data-rsmodo="chofer" data-rspre="${pre}">Chofer</button></div>
+  <div class="scroll" style="margin-bottom:16px"><table><thead><tr><th>${modo==='chofer'?'Chofer':'Placa'}</th><th>Viajes</th><th>Turnos</th><th>Días</th>${modo==='chofer'?'<th>Unidades</th>':''}<th>Primer día</th><th>Último día</th><th>Días trabajados</th></tr></thead><tbody>${lista.map(x=>`<tr><td>${modo==='chofer'?esc(x.chofer):`<b>${esc(x.placa)}</b>`}</td><td class="mono">${n(x.viajes)}</td><td class="mono">${n(x.turnos)}</td><td class="mono">${n(x.dias)}</td>${modo==='chofer'?`<td class="mono">${n(x.unidades)}</td>`:''}<td class="mono">${rsFd(x.primero)}</td><td class="mono">${rsFd(x.ultimo)}</td><td style="white-space:normal;font-size:12.5px">${esc(hfoRangos(x.lista))}</td></tr>`).join('')}</tbody></table></div>
+  <h3 style="margin:0 0 6px;font-size:15px">Viajes por día</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">${pd.map(d=>`<span title="${n(d.viajes)} viajes · ${n(d.turnos)} turnos · ${n(d.unidades)} unidades" style="display:inline-flex;gap:6px;align-items:center;background:var(--bg);border-radius:8px;padding:4px 8px;font-size:12.5px;border-left:3px solid rgba(240,120,40,${(0.25+0.75*d.viajes/maxD).toFixed(2)})"><span class="mute">${rsDsem(d.dia)} ${hfoDia(d.dia)}</span><b class="mono">${n(d.viajes)}</b></span>`).join('')}</div>`;
+}
+function rsVerBtn(pre,ver,nv,cargando){return`<button class="btn" type="button" data-rsver="${pre}"${cargando?' disabled':''}>${cargando?'Cargando viajes…':ver?'Ocultar viajes':'Ver viajes ('+estNum(nv||0,0)+')'}</button>`}
+function rsHojas(X,wb,R,titulo,filtros){   // Excel: Resumen, Por unidad, Por chofer, Por día
+  const T=R.tot,fd=rsFd;
+  const res=X.utils.aoa_to_sheet([[titulo],[],['Filtros',filtros||'Ninguno'],['Generado',fEc(Date.now())],[],['Viajes',T.viajes],['Turnos trabajados',T.turnos],['  Diurnos',T.turnosD],['  Nocturnos',T.turnosN],['Días trabajados',T.dias],['Primer día',fd(T.primero)],['Último día',fd(T.ultimo)],['Unidades',T.unidades],['Choferes',T.choferes],[],['Turno trabajado = día + turno + unidad con al menos un viaje.']]);res['!cols']=[{wch:20},{wch:60}];
+  const hoja=(cab,filas,an)=>{const w=X.utils.aoa_to_sheet([cab].concat(filas));w['!cols']=an.map(x=>({wch:x}));return w};
+  X.utils.book_append_sheet(wb,res,'Resumen');
+  X.utils.book_append_sheet(wb,hoja(['Placa','Viajes','Turnos','Días','Primer día','Último día','Días trabajados'],(R.porPlaca||[]).map(x=>[x.placa,x.viajes,x.turnos,x.dias,fd(x.primero),fd(x.ultimo),hfoRangos(x.lista)]),[10,8,8,8,12,12,60]),'Por unidad');
+  X.utils.book_append_sheet(wb,hoja(['Chofer','Viajes','Turnos','Días','Unidades','Primer día','Último día','Días trabajados'],(R.porChofer||[]).map(x=>[x.chofer,x.viajes,x.turnos,x.dias,x.unidades,fd(x.primero),fd(x.ultimo),hfoRangos(x.lista)]),[34,8,8,8,9,12,12,60]),'Por chofer');
+  X.utils.book_append_sheet(wb,hoja(['Día','Día de la semana','Viajes','Turnos','Unidades'],(R.porDia||[]).map(x=>[fd(x.dia),rsDsem(x.dia),x.viajes,x.turnos,x.unidades]),[12,10,8,8,9]),'Por día');
+}
+document.addEventListener('click',e=>{
+  const m=e.target.closest('[data-rsmodo]');if(m){S[m.dataset.rspre+'Modo']=m.dataset.rsmodo;m.dataset.rspre==='h'?renderHist():renderHfo();return}
+  const v=e.target.closest('[data-rsver]');if(v){if(v.dataset.rsver==='h'){S.hVer=!S.hVer;renderHist()}else hfoVer()}
+});
 /* -------- Historial › Buscar contenedor (solo consulta) ----------- */
 /* Busca en el servidor en TODOS los viajes de la app (no solo los     */
 /* cargados en pantalla) y, para el administrador, también en el       */
@@ -2877,7 +2928,7 @@ function renderHc(){
 /* Viajes del Google Forms antes de la app. Tabla aparte              */
 /* (historico_forms): no alimenta ninguna otra pantalla ni cálculo.   */
 /* ================================================================== */
-const hfoFil=()=>({desde:$('#hfDesde').value||'',hasta:$('#hfHasta').value||'',placa:$('#hfPlaca').value||'',chofer:($('#hfChofer').value||'').trim()});
+const hfoFil=()=>({desde:$('#hfDesde').value||'',hasta:$('#hfHasta').value||'',placa:$('#hfPlaca').value||'',chofer:($('#hfChofer').value||'').trim(),contenedor:($('#hfCont').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'')});
 const hfoDia=d=>{const a=String(d).split('-');return a.length===3?a[2]+'/'+a[1]:String(d)};
 function hfoRangos(lista){   // ['2026-11-01','2026-11-02','2026-11-05'] → "01/11-02/11, 05/11"
   const ds=(lista||[]).slice().sort(),out=[];let i=0;
@@ -2888,22 +2939,59 @@ function hfoBind(){
   if(S.hfoBound)return;S.hfoBound=true;
   const go=()=>loadHfo();
   ['hfDesde','hfHasta','hfPlaca'].forEach(id=>$('#'+id).addEventListener('change',go));
-  $('#hfChofer').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+  ['hfChofer','hfCont'].forEach(id=>$('#'+id).addEventListener('keydown',e=>{if(e.key==='Enter')go()}));
   $('#hfBuscar').addEventListener('click',go);
-  $('#hfLimpiar').addEventListener('click',()=>{['hfDesde','hfHasta','hfPlaca','hfChofer'].forEach(id=>{$('#'+id).value=''});go()});
+  $('#hfLimpiar').addEventListener('click',()=>{['hfDesde','hfHasta','hfPlaca','hfChofer','hfCont'].forEach(id=>{$('#'+id).value=''});go()});
+  $('#hfXls').addEventListener('click',()=>hfoDescargar());
   $('#hfoBox').addEventListener('click',e=>{if(e.target.closest('[data-act="hforeload"]')){S.hfoErr='';loadHfo()}});
 }
 async function loadHfo(){
   if(S.hfoBusy){S.hfoOtra=true;return}
   S.hfoBusy=true;S.hfoErr='';renderHfo();
+  const fil=hfoFil(),key=JSON.stringify(fil);
   try{
-    const r=await conTopeRun(TOPE_PESADA,'api_historicoForms',S.pin,hfoFil());
+    const r=await conTopeRun(TOPE_PESADA,'api_historicoForms',S.pin,Object.assign({detalle:false},fil));
     if(!r||!r.tot)throw new Error('La respuesta del servidor llegó vacía.');
-    S.hfo=r;
+    S.hfo=r;S.hfoKey=key;
+    if(S.hfoDetKey!==key){S.hfoDet=null;S.hfoDetKey=''}
+    if(S.hfoVerOn&&!S.hfoDet)hfoDetalle().then(()=>renderHfo(),()=>{});
   }catch(e){
     if(/PIN/.test(msg(e))){S.hfoBusy=false;logout();toast('PIN incorrecto');return}
-    S.hfoErr=msg(e)==='__TOPE__'?'El servidor tardó demasiado. Intenta de nuevo.':msg(e);
+    S.hfoErr=msg(e);
   }finally{S.hfoBusy=false;renderHfo();if(S.hfoOtra){S.hfoOtra=false;loadHfo()}}
+}
+async function hfoDetalle(){   // viajes uno por uno con los mismos filtros (solo se pide al ver o descargar)
+  const fil=hfoFil(),key=JSON.stringify(fil);
+  if(S.hfoDet&&S.hfoDetKey===key)return S.hfoDet;
+  S.hfoDetBusy=true;renderHfo();
+  try{
+    const r=await conTopeRun(TOPE_PESADA,'api_historicoForms',S.pin,Object.assign({detalle:true},fil));
+    if(!r||!Array.isArray(r.filas))throw new Error('La respuesta del servidor llegó vacía.');
+    if(JSON.stringify(hfoFil())===key){S.hfoDet=r;S.hfoDetKey=key}
+    return r;
+  }finally{S.hfoDetBusy=false}
+}
+function hfoVer(){
+  S.hfoVerOn=!S.hfoVerOn;renderHfo();
+  if(S.hfoVerOn&&!(S.hfoDet&&S.hfoDetKey===JSON.stringify(hfoFil())))hfoDetalle().then(()=>renderHfo(),e=>{S.hfoVerOn=false;renderHfo();toast(msg(e))});
+}
+async function hfoDescargar(){
+  if(S.hfoDesc)return;S.hfoDesc=true;const b=$('#hfXls');if(b){b.disabled=true;b.textContent='Preparando…'}
+  try{
+    const r=await hfoDetalle();renderHfo();
+    if(!r.tot||!r.tot.viajes){toast('No hay viajes con esos filtros');return}
+    const X=await ccXlsx(),f=hfoFil(),fl=[];
+    if(f.desde||f.hasta)fl.push('Rango: '+(f.desde?rsFd(f.desde):'inicio')+' al '+(f.hasta?rsFd(f.hasta):'fin'));
+    [['Placa',f.placa],['Chofer',f.chofer],['Contenedor',f.contenedor]].forEach(([k,v])=>{if(v)fl.push(k+': '+v)});
+    const wb=X.utils.book_new();rsHojas(X,wb,r,'Histórico del Forms (antes de la app)',fl.join(' · '));
+    const cab=['Día','Turno','Placa','Chofer','Origen','Destino','Contenedor','Medida','Inicio carga','Fin descarga','Observación','Posible repetido'];
+    const ws=X.utils.aoa_to_sheet([cab].concat(r.filas.map(v=>[rsFd(v.dia),v.turno||'',v.placa||'',v.chofer||'',v.origen||'',v.destino||'',v.contenedor||'',v.medida||'',fEc(v.t2),fEc(v.t6||v.fecha),v.obs||'',v.rep?'Sí':''])));
+    ws['!cols']=[12,10,10,32,14,14,14,8,17,17,28,10].map(x=>({wch:x}));ws['!autofilter']={ref:'A1:L'+(r.filas.length+1)};
+    X.utils.book_append_sheet(wb,ws,'Viajes');
+    X.writeFile(wb,'Historico_Forms_'+(f.desde||'inicio')+'_a_'+(f.hasta||'fin')+'.xlsx');
+    toast('Descargado: '+r.filas.length+' viajes');
+  }catch(e){toast(msg(e))}
+  finally{S.hfoDesc=false;const b2=$('#hfXls');if(b2){b2.disabled=false;b2.textContent='Descargar Excel'}}
 }
 function dibujarHfo(){hfoBind();if(!S.hfo&&!S.hfoBusy&&!S.hfoErr)loadHfo();else renderHfo()}
 function renderHfo(){dibujoSeguro_('#hfoBox',renderHfo_,'el histórico del Forms','data-act="hforeload"')}
@@ -2914,24 +3002,24 @@ function renderHfo_(){
   const sel=$('#hfPlaca');if(sel&&sel.options.length<=1&&(R.placas||[]).length){const v=sel.value;sel.innerHTML='<option value="">Todas</option>'+R.placas.map(p=>`<option>${esc(p)}</option>`).join('');sel.value=v}
   if(R.rango&&R.rango.min){['hfDesde','hfHasta'].forEach(id=>{const i=$('#'+id);i.min=R.rango.min;i.max=R.rango.max})}
   const T=R.tot,n=x=>estNum(x||0,0);
-  const tile=(t,v,s)=>`<div style="background:var(--bg);border-radius:12px;padding:10px 12px"><div class="mute" style="font-size:12px;font-weight:700">${t}</div><div style="font-size:24px;font-weight:800">${v}</div>${s?`<div class="mute" style="font-size:12px">${s}</div>`:''}</div>`;
   const aviso=S.hfoBusy?`<div class="mute" style="font-size:13px;margin-bottom:8px">Actualizando…</div>`:S.hfoErr?`<div class="banner">No se pudo actualizar: ${esc(S.hfoErr)}</div>`:'';
   if(!T.viajes){setHtml(box,aviso+'<div class="empty">No hay viajes del Forms con esos filtros.</div>');return}
-  const filas=R.filas||[];
-  setHtml(box,aviso+`<div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:16px">
-    ${tile('Viajes',n(T.viajes),`${n(T.diurno)} diurno · ${n(T.nocturno)} nocturno`)}${tile('Unidades',n(T.unidades),'placas distintas')}${tile('Choferes',n(T.choferes),'')}${tile('Días con viajes',n(T.dias),'')}${T.repetidos?tile('Posibles repetidos',n(T.repetidos),'mismo contenedor en menos de 1 h'):''}</div>
-  <h3 style="margin:0 0 6px;font-size:15px">Por unidad</h3>
-  <div class="scroll" style="margin-bottom:16px"><table><thead><tr><th>Placa</th><th>Viajes</th><th>Días</th><th>Días con viajes</th></tr></thead><tbody>${(R.porPlaca||[]).map(x=>`<tr><td><b>${esc(x.placa)}</b></td><td class="mono">${n(x.viajes)}</td><td class="mono">${n(x.dias)}</td><td style="white-space:normal">${esc(hfoRangos(x.lista))}</td></tr>`).join('')}</tbody></table></div>
-  <h3 style="margin:0 0 6px;font-size:15px">Por chofer</h3>
-  <div class="scroll" style="margin-bottom:16px"><table><thead><tr><th>Chofer</th><th>Viajes</th><th>Días</th><th>Unidades</th></tr></thead><tbody>${(R.porChofer||[]).map(x=>`<tr><td>${esc(x.chofer)}</td><td class="mono">${n(x.viajes)}</td><td class="mono">${n(x.dias)}</td><td class="mono">${n(x.unidades)}</td></tr>`).join('')}</tbody></table></div>
-  <h3 style="margin:0 0 6px;font-size:15px">Viajes${filas.length<T.viajes?` <span class="mute" style="font-weight:400;font-size:13px">(los ${n(filas.length)} más recientes; usa los filtros para ver otros)</span>`:''}</h3>
-  <div class="scroll"><table><thead><tr><th>Fin descarga</th><th>Turno</th><th>Chofer</th><th>Placa</th><th>Ruta</th><th>Contenedor</th><th>Inicio carga</th><th>Observación</th></tr></thead><tbody>${filas.map(v=>`<tr><td class="mono">${fEc(v.fecha)}</td><td>${esc(v.turno)||'—'}</td><td>${esc(v.chofer)}</td><td><b>${esc(v.placa)}</b></td><td>${esc(v.origen)} → ${esc(v.destino)}</td><td class="mono">${esc(v.contenedor)}${v.medida?' · '+esc(v.medida):''}${v.rep?' <span class="b off" title="Mismo contenedor enviado otra vez en menos de 1 hora">repetido</span>':''}</td><td class="mono">${v.t2?fEc(v.t2):'—'}</td><td>${esc(v.obs)||'—'}</td></tr>`).join('')}</tbody></table></div>`);
+  const extra=T.repetidos?`<div style="background:var(--bg);border-radius:12px;padding:10px 12px"><div class="mute" style="font-size:12px;font-weight:700">Posibles repetidos</div><div style="font-size:24px;font-weight:800">${n(T.repetidos)}</div><div class="mute" style="font-size:12px">mismo contenedor en menos de 1 h</div></div>`:'';
+  const D=S.hfoDet&&S.hfoDetKey===S.hfoKey?S.hfoDet:null,ver=S.hfoVerOn&&D,filas=ver?D.filas:[];
+  setHtml(box,aviso+rsHtml(R,'hf',extra)+`<div style="margin-bottom:12px">${rsVerBtn('hf',ver,T.viajes,S.hfoVerOn&&!D)}</div>`+(ver?`
+  <h3 style="margin:0 0 6px;font-size:15px">Viajes <span class="mute" style="font-weight:400;font-size:13px">(${n(filas.length)}, del más reciente al más antiguo)</span></h3>
+  <div class="scroll"><table><thead><tr><th>Fin descarga</th><th>Turno</th><th>Chofer</th><th>Placa</th><th>Ruta</th><th>Contenedor</th><th>Inicio carga</th><th>Observación</th></tr></thead><tbody>${filas.map(v=>`<tr><td class="mono">${fEc(v.t6||v.fecha)}</td><td>${esc(v.turno)||'—'}</td><td>${esc(v.chofer)}</td><td><b>${esc(v.placa)}</b></td><td>${esc(v.origen)} → ${esc(v.destino)}</td><td class="mono">${esc(v.contenedor)}${v.medida?' · '+esc(v.medida):''}${v.rep?' <span class="b off" title="Mismo contenedor enviado otra vez en menos de 1 hora">repetido</span>':''}</td><td class="mono">${v.t2?fEc(v.t2):'—'}</td><td>${esc(v.obs)||'—'}</td></tr>`).join('')}</tbody></table></div>`:''));
 }
 function renderHist(){
   hcBind();hcNota();
   const rows=histRows(),box=$('#tbHist');histListas();
   const hc=$('#hCuenta');if(hc)hc.textContent=rows.length+(rows.length===1?' viaje':' viajes');
-  if(!rows.length){const fl=['qHist','hChofer','hPlaca','hDesde','hHasta'].some(i=>($('#'+i).value||'')!==''||S.hProy);box.innerHTML=`<div class="empty">${fl?'No hay viajes con esos filtros.':'Aún no hay viajes finalizados.'}</div>`;return}
+  const rb=$('#hResBox');
+  if(!rows.length){const fl=['qHist','hChofer','hPlaca','hDesde','hHasta'].some(i=>($('#'+i).value||'')!==''||S.hProy);if(rb)rb.innerHTML='';box.innerHTML=`<div class="empty">${fl?'No hay viajes con esos filtros.':'Aún no hay viajes finalizados.'}</div>`;return}
+  if(rb){const R=rsCalc(rows.map(v=>({dia:diaOp(v.creado,v.turno),turno:v.turno,placa:v.placa,chofer:v.chofer})));
+    const d1=$('#hDesde').value||'',ini=R.tot.primero,nota=!d1&&ini?`<div class="mute" style="font-size:12.5px;margin:-8px 0 12px">Viajes cargados desde el ${rsFd(ini)}. Elige «Desde» para ver un rango más antiguo.</div>`:'';
+    rb.innerHTML=rsHtml(R,'h')+nota+`<div style="margin-bottom:12px">${rsVerBtn('h',S.hVer,rows.length)}</div>`}
+  if(!S.hVer){box.innerHTML='';return}
   const fin=rows.filter(v=>v.estado==='finalizado');
   const avg=METRICAS.map(m=>{const d=fin.map(v=>dur(v,m)).filter(x=>x!=null);return d.length?d.reduce((a,b)=>a+b,0)/d.length:null});
   box.innerHTML=`<table><thead><tr><th>Fecha</th><th>Proyecto</th><th>Turno</th><th>Chofer</th><th>Placa</th><th>Ruta</th><th>Contenedor</th><th>Observaciones</th><th>Estado</th><th>Hora de cada paso</th>${METRICAS.map(m=>`<th>${m.k}</th>`).join('')}<th>Incidencias</th>${S.rol==='admin'?'<th></th>':''}</tr></thead><tbody>
@@ -2985,8 +3073,8 @@ async function histDescargar(){
     ws['!cols']=cab.map((c,i)=>({wch:[12,12,10,10,32,14,18,18,14,8,24,11][i]||(i>=12&&i<18?17:13)}));ws['!autofilter']={ref:'A1:'+X.utils.encode_col(cab.length-1)+(filas.length+1)};
     const fl=[];if(d1||d2)fl.push('Rango: '+(d1?fd(d1):'inicio')+' al '+(d2?fd(d2):'hoy'));
     [['Chofer',$('#hChofer').value],['Placa',$('#hPlaca').value],['Búsqueda',$('#qHist').value],['Proyecto',S.hProy]].forEach(([k,v])=>{if(v)fl.push(k+': '+v)});
-    const res=X.utils.aoa_to_sheet([['Historial de viajes'],[],['Viajes',filas.length],['Filtros',fl.join(' · ')||'Ninguno'],['Generado',fEc(Date.now())]]);res['!cols']=[{wch:14},{wch:60}];
-    const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Viajes');X.utils.book_append_sheet(wb,res,'Filtros');
+    const R=rsCalc(rows.map(v=>({dia:diaOp(v.creado,v.turno),turno:v.turno,placa:v.placa,chofer:v.chofer})));
+    const wb=X.utils.book_new();rsHojas(X,wb,R,'Historial de viajes (app)',fl.join(' · '));X.utils.book_append_sheet(wb,ws,'Viajes');
     X.writeFile(wb,'Viajes_'+(d1||'inicio')+'_a_'+(d2||new Date().toISOString().slice(0,10))+'.xlsx');
     toast('Descargado: '+filas.length+' viajes'+aviso);
   }catch(e){toast(msg(e))}
