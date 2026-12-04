@@ -51,42 +51,85 @@ body.dentro header{padding:6px 14px}
 body.dentro .brand img{height:28px}
 body.dentro footer{display:none}
 #vViajes{--z:1;font-size:calc(13.5px * var(--z))}
-.barra{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:0 0 8px}
-.barra h2{font-size:1.15em;margin:0;font-weight:800}
-.kpis{display:flex;gap:6px;flex-wrap:wrap}
-.kpis span{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:1px 8px;font-size:.88em;color:var(--mute)}
-.kpis b{color:var(--ink);margin-right:3px}
-#upd{font-size:.85em;margin-left:auto}
-.cols{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:10px;align-items:start}
+/* Diseño "Viajes en curso" de Lovable: cabecera azul con 3 tarjetas, chips por estado, filas con semáforo y panel de finalizados */
+.hero{position:relative;overflow:hidden;background:var(--navy);color:#fff;border-radius:16px;padding:calc(12px * var(--z)) 16px calc(14px * var(--z));margin:0 0 calc(10px * var(--z));box-shadow:0 6px 20px rgba(8,43,92,.18)}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--orange)}
+.hh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
+.ey{margin:0;font-size:.8em;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.75;display:flex;align-items:center;gap:6px}
+.ey svg{width:1.1em;height:1.1em}
+.hero h2{margin:2px 0 0;font-size:1.6em;font-weight:800;line-height:1.15}
+.vivo{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:4px 12px;font-size:.85em;font-weight:700;white-space:nowrap}
+.vivo i{position:relative;width:8px;height:8px;border-radius:50%;background:#4cc27f}
+.vivo i::after{content:"";position:absolute;inset:0;border-radius:50%;background:#4cc27f;animation:ping 1.6s cubic-bezier(0,0,.2,1) infinite}
+@keyframes ping{75%,100%{transform:scale(2.4);opacity:0}}
+.vivo small{font-weight:500;opacity:.75}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:calc(12px * var(--z))}
+.kp>div{background:rgba(255,255,255,.1);border-radius:12px;padding:calc(9px * var(--z)) 12px;min-width:0}
+.kp p{margin:0;display:flex;align-items:center;gap:6px;font-size:.82em;font-weight:600;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kp svg{width:1.05em;height:1.05em;flex:none}
+.kp b{display:block;margin-top:2px;font-size:2.1em;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kp small{display:block;font-size:.8em;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kp .mal{background:#b42318}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 calc(8px * var(--z))}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 10px;font-size:.85em;font-weight:700;background:var(--blbg);color:var(--blink)}
+.chip b{background:color-mix(in srgb,var(--card) 75%,transparent);color:var(--navy);border-radius:999px;padding:0 6px;font-size:.92em}
+.chip.c2{background:var(--navy);color:#fff}.chip.c3{background:var(--okbg);color:var(--ok)}.chip.c4,.chip.c5{background:var(--warnbg);color:var(--warn)}
+.chip.al{background:var(--badbg);color:var(--bad)}.chip.al svg{width:1em;height:1em}
+@media(prefers-color-scheme:dark){.chip b{color:var(--ink)}.chip.c2{background:#1d3f73}}
+#upd{font-size:.8em;opacity:.75}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start}
+/* pantallas anchas: las filas en dos columnas para que quepan sin achicar la letra */
+@media(min-width:1200px){#tAct{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}#tAct .empty{grid-column:1/-1}.fila.fa:nth-last-child(2):nth-child(odd){border-bottom:0}}
 .col{padding:6px 10px;margin:0;border-radius:12px}
-.ch{font-weight:800;font-size:.92em;padding:4px 2px 5px;border-bottom:1px solid var(--line)}
+.ch{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:.95em;color:var(--navy);padding:5px 2px 6px;border-bottom:1px solid var(--line)}
+@media(prefers-color-scheme:dark){.ch{color:var(--ink)}}
 .ch b{display:inline-block;min-width:1.7em;text-align:center;background:var(--bg);border-radius:999px;padding:0 6px;margin-left:4px;font-size:.95em}
-.fila{display:grid;align-items:center;gap:0 10px;padding:calc(5px * var(--z)) 2px;border-bottom:1px solid var(--line);line-height:1.25;min-width:0}
+.fila{display:grid;align-items:center;gap:0 10px;padding:calc(5px * var(--z)) 4px calc(5px * var(--z)) 10px;border-bottom:1px solid var(--line);line-height:1.25;min-width:0;position:relative}
 .fila:last-child{border-bottom:0}
-.fila>*{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fa{grid-template-columns:5.6em minmax(0,1.5fr) minmax(0,1.3fr) 12.5em 5.4em 4.6em}
-.ff{grid-template-columns:5.6em minmax(0,1fr) 3.4em 4.6em}
-.pl{font-weight:800}
-.ch2{font-weight:600}.ch2 small{color:var(--mute);font-weight:500;margin-left:4px}
-.rt{color:var(--ink)}.rt small{color:var(--mute);margin-left:5px}
-.b{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.88em;font-weight:700;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
-.b.bl{background:var(--blbg);color:var(--blink)}.b.free{background:var(--okbg);color:var(--ok)}.b.busy{background:var(--warnbg);color:var(--warn)}
-.seg{display:flex;gap:2px;width:100%}.seg i{flex:1;height:6px;border-radius:3px;background:var(--seg)}.seg i.f{background:var(--acc)}
-.tmx{font-weight:800;font-variant-numeric:tabular-nums}.tmx.r{color:var(--bad)}.tmx.a{color:var(--warn)}.tmx.o{color:var(--ok)}
+.fila>*{min-width:0}
+.fila .x{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fa::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:3px;border-radius:3px;background:var(--ok)}
+.fa.a::before{background:var(--warn)}.fa.r::before{background:var(--bad)}
+.fa{grid-template-columns:2.4em minmax(0,1.25fr) minmax(0,1.5fr) 6.5em 5.4em}
+.ff{grid-template-columns:5.6em minmax(0,1fr) 2.6em;padding-left:2px}
+.ff .nm{color:var(--ink);font-weight:600;font-size:.92em}.nv{font-size:.8em;font-weight:700;color:var(--blink)}.nv small{font-weight:500;color:var(--mute);font-size:1em}
+.vj.vm{display:none!important}
+.vj{display:inline-block;width:fit-content;margin-top:1px;font-size:.8em;font-weight:800;color:var(--blink);background:var(--blbg);border-radius:6px;padding:0 7px}
+.cnt{justify-self:end;min-width:1.9em;text-align:center;background:var(--blbg);color:var(--blink);border-radius:999px;padding:1px 6px;font-size:.95em;font-variant-numeric:tabular-nums}
+.av{display:grid;place-items:center;width:2.3em;height:2.3em;border-radius:50%;font-size:.82em;font-weight:800;background:var(--okbg);color:var(--ok)}
+.fa.a .av{background:var(--warnbg);color:var(--warn)}.fa.r .av{background:var(--badbg);color:var(--bad)}
+.uc,.er{display:flex;flex-direction:column;gap:1px}
+.pl{font-weight:800;color:var(--navy)}
+@media(prefers-color-scheme:dark){.pl{color:var(--ink)}}
+.nm{font-size:.88em;color:var(--mute);text-transform:capitalize}.nm small{margin-left:4px}
+.rt{font-size:.85em;color:var(--mute)}.rt b{color:var(--ink);font-weight:700}
+.b{display:inline-block;width:fit-content;border-radius:999px;padding:1px 9px;font-size:.85em;font-weight:700;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.b.e0,.b.e1{background:var(--blbg);color:var(--blink)}.b.e2{background:var(--navy);color:#fff}.b.e3{background:var(--okbg);color:var(--ok)}.b.e4,.b.e5{background:var(--warnbg);color:var(--warn)}
+@media(prefers-color-scheme:dark){.b.e2{background:#1d3f73}}
+.seg{display:flex;gap:3px;width:100%}.seg i{flex:1;height:5px;border-radius:3px;background:var(--seg)}.seg i.f{background:var(--navy)}
+@media(prefers-color-scheme:dark){.seg i.f{background:var(--acc)}}
+.tm{text-align:right;white-space:nowrap}
+.tmx{font-weight:800;font-size:1.08em;font-variant-numeric:tabular-nums}.tmx.r{color:var(--bad)}.tmx.a{color:var(--warn)}.tmx.o{color:var(--ok)}
+.tmx.r::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--bad);margin-right:6px;vertical-align:middle;animation:late 1.4s ease-in-out infinite}
+@keyframes late{50%{opacity:.3}}
 .hr{color:var(--mute);font-variant-numeric:tabular-nums}
+.vacio{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0 4px;padding:calc(18px * var(--z)) 12px;border:1px dashed var(--line);border-radius:10px;text-align:center}
+.vacio span{display:grid;place-items:center;width:2.6em;height:2.6em;border-radius:50%;background:var(--okbg);color:var(--ok)}.vacio svg{width:1.4em;height:1.4em}
+.vacio b{font-size:.95em}.vacio small{color:var(--mute);font-size:.85em}
+.nota{display:flex;align-items:center;gap:6px;margin:8px 2px 2px;font-size:.78em;color:var(--mute)}
 .verfin{display:none;font:inherit;font-size:.9em;font-weight:700;color:var(--acc);background:none;border:0;padding:0 0 0 8px;cursor:pointer}
 .mas{margin-top:8px;text-align:center;font-size:12.5px;color:var(--warn);background:var(--warnbg);border-radius:8px;padding:6px}
 @media(max-width:900px){
   .cols{grid-template-columns:1fr;gap:8px}
-  .fa{row-gap:2px}
-  .fa{grid-template-areas:"pl ch tm" "es es rt"}
-  .fa .pl{grid-area:pl}.fa .ch2{grid-area:ch}.fa .tm{grid-area:tm;text-align:right}.fa .es{grid-area:es}.fa .rt{grid-area:rt;text-align:right}.fa .sg{display:none}
-  .fa{grid-template-columns:5.4em minmax(0,1fr) minmax(0,1fr) 4.9em;grid-template-areas:"pl ch ch tm" "es es rt rt"}
+  .hero{padding:10px 12px 12px;border-radius:14px}
+  .hero h2{font-size:1.3em}
+  .kp{gap:6px}.kp>div{padding:7px 8px}.kp b{font-size:1.55em}.kp p{font-size:.74em;white-space:normal;line-height:1.15}.kp small{font-size:.72em;white-space:normal}
+  .fa{grid-template-columns:2.3em minmax(0,1fr) auto;grid-template-areas:"av uc tm" "av er er";row-gap:3px}
+  .uc .vj{display:none}.vj.vm{display:inline-block!important}
+  .fa .av{grid-area:av;align-self:start}.fa .uc{grid-area:uc}.fa .tm{grid-area:tm}.fa .er{grid-area:er;flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 8px}.fa .sg{display:none}
   body.dentro header{padding:5px 12px}body.dentro main{padding:8px 10px 4px}
   .verfin{display:inline-block}
-  .colfin.cerrada #tFin{display:none}
-  .ff{grid-template-columns:5.2em minmax(0,1fr) 3.2em 4.4em}
-  #upd{margin-left:0;width:100%}
+  .ff{grid-template-columns:5.2em minmax(0,1fr) 2.4em}
   .brand small{display:none}
 }
 </style>
@@ -114,10 +157,13 @@ body.dentro footer{display:none}
 
   <section id="vViajes" hidden>
     <div id="banner"></div>
-    <div class="barra"><h2 id="tit">Turno en curso</h2><div class="kpis" id="kpi"></div><span class="mute" id="upd"></span></div>
+    <div class="hero">
+      <div class="hh"><div><p class="ey" id="tit">Turno en curso</p><h2>Viajes en curso</h2></div><span class="vivo"><i></i>En vivo <small id="upd"></small></span></div>
+      <div class="kp" id="kpi"></div>
+    </div>
+    <div class="chips" id="chips" aria-label="Unidades por estado"></div>
     <div class="cols">
-      <div class="card col"><div class="ch">En curso <b id="nAct">0</b></div><div id="tAct"></div></div>
-      <div class="card col colfin cerrada" id="colFin"><div class="ch">Finalizados en este turno <b id="nFin">0</b><button type="button" class="verfin" id="verFin">Ver</button></div><div id="tFin"></div></div>
+      <div class="card col"><div class="ch"><span>Unidades en curso</span><b id="nAct">0</b></div><div id="tAct"></div></div>
     </div>
     <div class="mas" id="mas" hidden>Hay más viajes de los que caben en la pantalla: desliza hacia abajo para verlos.</div>
   </section>
@@ -178,7 +224,7 @@ async function cargar(quiet){
   try{
     const r=await rpc();
     D=r;skew=r.now-Date.now();$('#banner').innerHTML='';
-    $('#upd').textContent='Actualizado '+hora(Date.now()+skew)+' · se actualiza solo';
+    $('#upd').textContent='· '+hora(Date.now()+skew);
     render();
   }catch(e){
     if(!ses||e.status===401){aLogin('Tu sesión venció. Vuelve a iniciar sesión.');return}
@@ -188,23 +234,46 @@ async function cargar(quiet){
 }
 function since(v){const p=v.paso||0;return(p?v['t'+p]:0)||v.creado}
 const ESTCORTO=['En camino a carga','En punto de carga','Cargando','En ruta a descarga','En punto de descarga','Descargando','Finalizado'];
+const ICO={truck:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+  ok:'<path d="M21.8 10A10 10 0 1 1 17 3.3"/><path d="m9 11 3 3L22 4"/>',
+  cyc:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+  sol:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+  luna:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  al:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>'};
+const ico=(k,c)=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${c?` class="${c}"`:''}>${ICO[k]}</svg>`;
+const META_CICLO=30*60000;
+const tono=m=>m>=60?'r':m>=30?'a':'o';
+/* iniciales: nombre + primer apellido (los nombres vienen APELLIDOS NOMBRES) */
+const ini=n=>{const w=String(n||'').trim().split(/\s+/);return((w.length>=3?w[2][0]+w[0][0]:(w[0]||'?')[0]+((w[1]||'')[0]||''))).toUpperCase()};
+/* Ciclo de los movimientos: del inicio (paso 1) de un viaje al inicio del siguiente de la misma unidad con el mismo chofer, en este turno; se descartan los de más de 4 h */
+function ciclos(V){
+  const g={};V.filter(v=>v.t1).forEach(v=>(g[v.placa]=g[v.placa]||[]).push(v));
+  const out=[];Object.values(g).forEach(a=>{a.sort((x,y)=>x.t1-y.t1);for(let i=0;i+1<a.length;i++){if(a[i].estado!=='finalizado'||a[i].chofer!==a[i+1].chofer)continue;const d=a[i+1].t1-a[i].t1;if(d>0&&d<=4*3600e3)out.push(d)}});
+  return out;
+}
 function render(){
   if(!D)return;
   const ahora=Date.now()+skew,act=D.viajes.filter(v=>v.estado==='activo'),fin=D.viajes.filter(v=>v.estado==='finalizado').sort((a,b)=>b.t6-a.t6);
   $('#quien').textContent=(D.nombre||(ses&&ses.email||'').split('@')[0])+(D.cliente?' · '+D.cliente:'');
-  $('#tit').textContent='Turno '+String(D.turno||'').toLowerCase()+' · '+fmtD.format(new Date(D.ini));
-  const ciclos=fin.filter(v=>v.t1&&v.t6).map(v=>v.t6-v.t1),prom=ciclos.length?ciclos.reduce((a,b)=>a+b,0)/ciclos.length:null;
-  $('#kpi').innerHTML=`<span><b>${new Set(D.viajes.map(v=>v.placa)).size}</b>unidades</span><span><b>${fdur(prom)}</b>duración promedio</span>`;
-  $('#nAct').textContent=act.length;$('#nFin').textContent=fin.length;
-  const rc=v=>{const r=(v.origen||v.destino)?`${esc(v.origen)||'—'} → ${esc(v.destino)||'—'}`:'<span class="mute">Ruta pendiente</span>';return r+(v.contenedor?`<small>${esc(v.contenedor)}${v.medida?' · '+esc(v.medida):''}</small>`:'')};
-  const tt=v=>`${esc(v.chofer)}${(v.viaje_no||1)>1?`<small>#${v.viaje_no}</small>`:''}`;
+  const noct=String(D.turno||'').toLowerCase()==='nocturno';
+  $('#tit').innerHTML=ico(noct?'luna':'sol')+'Turno '+esc(String(D.turno||'').toLowerCase())+' · '+esc(fmtD.format(new Date(D.ini)));
+  const unid=new Set(act.map(v=>v.placa)).size,unF=new Set(fin.map(v=>v.placa)).size;
+  const cc=ciclos(D.viajes),prom=cc.length?cc.reduce((a,b)=>a+b,0)/cc.length:null,dif=prom==null?0:Math.round((prom-META_CICLO)/60000);
+  $('#kpi').innerHTML=
+    `<div><p>${ico('truck')}Unidades asignadas</p><b>${unid}</b><small>${act.length} viaje${act.length===1?'':'s'} en curso</small></div>`+
+    `<div><p>${ico('ok')}Viajes finalizados</p><b>${fin.length}</b><small>${fin.length&&unF?(fin.length/unF).toFixed(1).replace('.',',')+' por unidad':'en este turno'}</small></div>`+
+    `<div${prom!=null&&prom>META_CICLO?' class="mal"':''}><p>${ico('cyc')}Ciclo promedio de los movimientos</p><b>${prom==null?'—':fdur(prom)}</b><small>${prom==null?'Meta 30 min · aún sin ciclos completos':'Meta 30 min · '+(dif>0?'+'+dif+' min':'dentro de la meta')}</small></div>`;
+  $('#nAct').textContent=act.length;
   // en curso: los que llevan más tiempo en su paso, primero
-  const lst=act.map(v=>({v,s:since(v)})).sort((a,b)=>a.s-b.s);
-  $('#tAct').innerHTML=lst.length?lst.map(({v,s})=>{const p=v.paso||0,m=(ahora-s)/60000;
-      return`<div class="fila fa"><span class="pl">${esc(v.placa)}</span><span class="ch2" title="${esc(v.chofer)}">${tt(v)}</span><span class="rt">${rc(v)}</span><span class="es"><span class="b ${['bl','bl','bl','free','busy','busy'][p]||'busy'}" title="${esc(ESTADOS[p]||'')}">${esc(ESTCORTO[p]||'')}</span></span><span class="tm"><span class="tmx ${m>=60?'r':m>=30?'a':'o'}" data-since="${s}">${fdur(ahora-s)}</span></span><span class="sg"><span class="seg">${[1,2,3,4,5,6].map(i=>`<i class="${i<=p?'f':''}"></i>`).join('')}</span></span></div>`}).join('')
+  const lst=act.map(v=>({v,s:since(v)})).sort((a,b)=>a.s-b.s),malos=lst.filter(x=>(ahora-x.s)/60000>=60).length;
+  const pc=[0,0,0,0,0,0];lst.forEach(({v})=>pc[Math.min(5,v.paso||0)]++);
+  const ETQ=['En camino a carga','En punto de carga','Cargando','En ruta a descarga','En punto de descarga','Descargando'];
+  $('#chips').innerHTML=pc.map((n,i)=>n?`<span class="chip c${i}">${ETQ[i]}<b>${n}</b></span>`:'').join('')+(malos?`<span class="chip al">${ico('al')}${malos} requiere${malos===1?'':'n'} atención · 60 min o más</span>`:'');
+  const rc=v=>{const r=(v.origen||v.destino)?`<b>${esc(v.origen)||'—'} → ${esc(v.destino)||'—'}</b>`:'Ruta pendiente';return r+(v.contenedor?` · ${esc(v.contenedor)}${v.medida?' · '+esc(v.medida):''}`:'')};
+  const nm=v=>esc(String(v.chofer||'').toLowerCase());
+  $('#tAct').innerHTML=lst.length?lst.map(({v,s})=>{const p=v.paso||0,t=tono((ahora-s)/60000);
+      return`<div class="fila fa ${t}"><span class="av">${esc(ini(v.chofer))}</span><span class="uc"><span class="pl x">${esc(v.placa)}</span><span class="nm x" title="${esc(v.chofer)}">${nm(v)}</span><span class="vj">Viaje ${v.viaje_no||1}</span></span><span class="er"><span class="vj vm">Viaje ${v.viaje_no||1}</span><span class="b e${p}" title="${esc(ESTADOS[p]||'')}">${esc(ESTCORTO[p]||'')}</span><span class="rt x">${rc(v)}</span></span><span class="sg"><span class="seg" aria-label="Paso ${p} de 6">${[1,2,3,4,5,6].map(i=>`<i class="${i<=p?'f':''}"></i>`).join('')}</span></span><span class="tm"><span class="tmx ${t}" data-since="${s}">${fdur(ahora-s)}</span></span></div>`}).join('')
     :'<div class="empty">No hay viajes en curso en este momento.</div>';
-  $('#tFin').innerHTML=fin.length?fin.map(v=>`<div class="fila ff"><span class="pl">${esc(v.placa)}</span><span class="ch2" title="${esc(v.chofer)}">${tt(v)}</span><span class="hr">${hora(v.t6)}</span><span class="hr">${v.t1&&v.t6?fdur(v.t6-v.t1):'—'}</span></div>`).join('')
-    :'<div class="empty">Todavía no hay viajes finalizados.</div>';
   fit();
 }
 /* Achica letra y filas hasta que todo quepa en la pantalla; si aun así no cabe, avisa que hay que deslizar. */
@@ -215,10 +284,9 @@ function fit(){
   while(!cabe()&&z>min){z=Math.max(min,+(z-.04).toFixed(2));el.style.setProperty('--z',z)}
   $('#mas').hidden=cabe();
 }
-$('#verFin').addEventListener('click',()=>{const c=$('#colFin'),cer=c.classList.toggle('cerrada');$('#verFin').textContent=cer?'Ver':'Ocultar';fit()});
 addEventListener('resize',()=>{clearTimeout(fit.t);fit.t=setTimeout(fit,150)});
-function tic(){const a=Date.now()+skew;document.querySelectorAll('[data-since]').forEach(el=>{const s=+el.dataset.since,m=(a-s)/60000;el.textContent=fdur(a-s);el.className='tmx '+(m>=60?'r':m>=30?'a':'o')})}
-function iniciar(){vista('viajes');$('#tAct').innerHTML='<div class="empty">Cargando…</div>';$('#tFin').innerHTML='';cargar();clearInterval(timer);let n=0;timer=setInterval(()=>{tic();if(++n%30===0&&!document.hidden)cargar(true)},1000)}
+function tic(){const a=Date.now()+skew;document.querySelectorAll('[data-since]').forEach(el=>{const s=+el.dataset.since,m=(a-s)/60000;el.textContent=fdur(a-s);const t=tono(m);if(!el.classList.contains(t)){el.className='tmx '+t;const f=el.closest('.fa');if(f)f.className='fila fa '+t}})}
+function iniciar(){vista('viajes');$('#tAct').innerHTML='<div class="empty">Cargando…</div>';cargar();clearInterval(timer);let n=0;timer=setInterval(()=>{tic();if(++n%30===0&&!document.hidden)cargar(true)},1000)}
 async function cerrar(silencio){const s=ses;guardar(null);if(s){try{await authPost('logout',{},s.at)}catch(_){}}if(!silencio)aLogin('')}
 
 $('#fLogin').addEventListener('submit',async e=>{
