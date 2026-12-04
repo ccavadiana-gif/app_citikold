@@ -38,6 +38,9 @@ input:focus{outline:2px solid color-mix(in srgb,var(--acc) 45%,transparent);bord
 .btn:disabled{opacity:.6;cursor:wait}
 .login{max-width:380px;margin:8vh auto 0}
 .login h2{font-size:18px;margin-bottom:4px}
+.pw{position:relative}.pw input{padding-right:46px}
+.ojo{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--mute);width:38px;height:38px;border-radius:8px;cursor:pointer;display:grid;place-items:center}
+.ojo:hover{color:var(--ink)}.ojo svg{width:20px;height:20px}
 .err{background:var(--badbg);color:var(--bad);border-radius:8px;padding:9px 12px;margin-top:14px;font-size:14px}
 .banner{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:14px}
 .scroll{overflow-x:auto}
@@ -78,7 +81,7 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding:8px 16px 24px}
         <label for="correo">Usuario</label>
         <input type="text" id="correo" name="username" autocomplete="username" required autocapitalize="off" autocorrect="off" spellcheck="false">
         <label for="clave">Contraseña</label>
-        <input type="password" id="clave" name="password" autocomplete="current-password" required>
+        <div class="pw"><input type="password" id="clave" name="password" autocomplete="current-password" required><button type="button" class="ojo" id="ojo" aria-label="Mostrar contraseña" title="Mostrar contraseña"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="tacha" d="M4 4l16 16" hidden/></svg></button></div>
         <button class="btn pri" type="submit" id="entrar">Entrar</button>
         <div class="err" id="lErr" hidden></div>
       </form>
@@ -190,13 +193,14 @@ $('#fLogin').addEventListener('submit',async e=>{
   e.preventDefault();const b=$('#entrar'),er=$('#lErr');er.hidden=true;b.disabled=true;b.textContent='Entrando…';
   try{
     guardar(sesDe(await authPost('token?grant_type=password',{email:correoDe($('#correo').value),password:$('#clave').value})));
-    $('#clave').value='';iniciar();
+    $('#clave').value='';$('#clave').type='password';$('.tacha').setAttribute('hidden','');iniciar();
   }catch(x){
     er.hidden=false;
     er.textContent=x.status===400||x.code==='invalid_credentials'||x.code==='invalid_grant'?'Usuario o contraseña incorrectos.':x.status===429?'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.':/confirm/i.test(x.message)?'Tu usuario aún no está activado. Escribe a Citikold.':'No se pudo iniciar sesión: '+x.message;
   }finally{b.disabled=false;b.textContent='Entrar'}
 });
 $('#salir').addEventListener('click',()=>cerrar(false));
+$('#ojo').addEventListener('click',()=>{const i=$('#clave'),ver=i.type==='password',b=$('#ojo'),t=ver?'Ocultar contraseña':'Mostrar contraseña';i.type=ver?'text':'password';b.querySelector('.tacha').toggleAttribute('hidden',!ver);b.setAttribute('aria-label',t);b.title=t;i.focus()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ses&&timer)cargar(true)});
 if(ses)iniciar();else aLogin('');
 </script>
