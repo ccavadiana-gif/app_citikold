@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="iconos/icon-32.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="iconos/icon-180.png?v=2">
+<meta name="theme-color" content="#082b5c">
+<title>Citikold · Viajes en curso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#082b5c;--orange:#f36f21;--bg:#f2f6fb;--card:#fff;--ink:#162037;--mute:#6b7689;--line:#e1e7f0;--acc:#1769c2;--accink:#fff;--ok:#157a43;--warn:#9a6700;--bad:#b42318;--okbg:#e4f4ea;--warnbg:#fdf1d6;--badbg:#fbe8e5;--seg:#d5dae1;--blbg:#edf4ff;--blink:#2661b7}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#121a2b;--ink:#e8ecf4;--mute:#93a0b5;--line:#233049;--acc:#4c9aff;--accink:#06101c;--ok:#4cc27f;--warn:#e0a84a;--bad:#f0806f;--okbg:#12281b;--warnbg:#2a2211;--badbg:#2d1714;--seg:#2c3440;--blbg:#16233a;--blink:#8fbcff}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45;-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 3px 16px rgba(8,43,92,.06)}
+header::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--navy) 0 70%,var(--orange) 70%)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand img{height:34px;width:auto;display:block;background:#fff;border-radius:6px;padding:2px 4px}
+.brand h1{font-size:16px;margin:0;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;color:var(--mute);font-size:12px;font-weight:500}
+main{padding:16px;max-width:1200px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.card h2{font-size:15px;margin:0;font-weight:750}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.mute{color:var(--mute)}.mono{font-variant-numeric:tabular-nums}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:13px;color:var(--mute)}
+.stat b{color:var(--ink);font-size:15px;margin-right:4px}
+label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px;font-weight:600}
+input{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+input:focus{outline:2px solid color-mix(in srgb,var(--acc) 45%,transparent);border-color:var(--acc)}
+.btn{font:inherit;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer}
+.btn.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);width:100%;padding:11px 14px;margin-top:18px}
+.btn.sm{padding:5px 12px;font-size:13px}
+.btn:disabled{opacity:.6;cursor:wait}
+.login{max-width:380px;margin:8vh auto 0}
+.login h2{font-size:18px;margin-bottom:4px}
+.err{background:var(--badbg);color:var(--bad);border-radius:8px;padding:9px 12px;margin-top:14px;font-size:14px}
+.banner{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{text-align:left;font-weight:700;color:var(--mute);font-size:11.5px;letter-spacing:.4px;text-transform:uppercase;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.b{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.b.bl{background:var(--blbg);color:var(--blink)}.b.free{background:var(--okbg);color:var(--ok)}.b.busy{background:var(--warnbg);color:var(--warn)}
+.seg{display:flex;gap:3px;width:120px;margin-top:6px}.seg i{flex:1;height:7px;border-radius:3px;background:var(--seg)}.seg i.f{background:var(--acc)}
+.tmx{font-weight:800;font-size:14px}.tmx.r{color:var(--bad)}.tmx.a{color:var(--warn)}.tmx.o{color:var(--ok)}
+.sub{font-size:12px;color:var(--mute);margin-top:2px}
+.empty{padding:26px 12px;text-align:center;color:var(--mute)}
+footer{text-align:center;color:var(--mute);font-size:12px;padding:8px 16px 24px}
+@media(max-width:640px){
+  main{padding:12px}
+  thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tr{border-bottom:1px solid var(--line);padding:10px 0}
+  tr:last-child{border-bottom:0}
+  td{border:0;padding:2px 0}
+  td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.4px;margin-top:6px}
+  .brand small{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="iconos/logo.png" alt="Citikold"><div><h1>Viajes en curso</h1><small id="quien">Acceso para clientes</small></div></div>
+  <button class="btn sm" id="salir" hidden>Salir</button>
+</header>
+<main>
+  <section id="vLogin" hidden>
+    <div class="card login">
+      <h2>Iniciar sesión</h2>
+      <div class="mute" style="font-size:14px">Ingresa con el correo y la contraseña que te entregó Citikold.</div>
+      <form id="fLogin" autocomplete="on">
+        <label for="correo">Correo</label>
+        <input type="email" id="correo" name="email" autocomplete="username" required inputmode="email" autocapitalize="off" spellcheck="false">
+        <label for="clave">Contraseña</label>
+        <input type="password" id="clave" name="password" autocomplete="current-password" required>
+        <button class="btn pri" type="submit" id="entrar">Entrar</button>
+        <div class="err" id="lErr" hidden></div>
+      </form>
+    </div>
+  </section>
+
+  <section id="vViajes" hidden>
+    <div id="banner"></div>
+    <div class="card">
+      <div class="top"><h2 id="tit">Viajes en curso</h2><span class="mute" id="upd" style="font-size:12.5px"></span></div>
+      <div class="stats" id="kpi"></div>
+      <div class="scroll" id="tAct"></div>
+    </div>
+    <div class="card">
+      <div class="top"><h2>Viajes finalizados en este turno</h2></div>
+      <div class="scroll" id="tFin"></div>
+    </div>
+  </section>
+</main>
+<footer>Citikold · Información de solo consulta. Se actualiza sola cada 30 segundos.</footer>
+
+<script>
+'use strict';
+const SUPA_URL='https://enmeztklllzkvruiluxw.supabase.co';
+const SUPA_KEY='sb_publishable_aHmjv34f0KsV9FzK2NxUIA_5fgQxzB1';  // clave pública; los datos los protege la base (solo cliente_viajes y solo con sesión de cliente)
+const KS='citikoldCliente';
+const ESTADOS=['Asignado, en camino a carga','En punto de carga','Cargando','En ruta a descarga','En punto de descarga','Descargando','Finalizado'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const fdur=ms=>{if(ms==null||isNaN(ms))return'—';const s=Math.max(0,Math.round(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${pad(m)}m`:`${m}m ${pad(s%60)}s`};
+const fmtH=new Intl.DateTimeFormat('es-EC',{timeZone:'America/Guayaquil',hour:'2-digit',minute:'2-digit',hour12:false});
+const fmtD=new Intl.DateTimeFormat('es-EC',{timeZone:'America/Guayaquil',day:'2-digit',month:'2-digit',year:'numeric'});
+const hora=ms=>ms?fmtH.format(new Date(ms)):'—';
+
+let ses=null,D=null,skew=0,timer=null,cargando=false;
+function guardar(s){ses=s;try{s?localStorage.setItem(KS,JSON.stringify(s)):localStorage.removeItem(KS)}catch(_){}}
+try{ses=JSON.parse(localStorage.getItem(KS)||'null')}catch(_){ses=null}
+
+async function authPost(path,body,token){
+  const r=await fetch(SUPA_URL+'/auth/v1/'+path,{method:'POST',headers:Object.assign({'apikey':SUPA_KEY,'Content-Type':'application/json'},token?{'Authorization':'Bearer '+token}:{}),body:JSON.stringify(body||{})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(j.msg||j.error_description||j.message||j.error||('Error '+r.status));e.status=r.status;e.code=j.error_code||j.error||'';throw e}
+  return j;
+}
+const sesDe=j=>({at:j.access_token,rt:j.refresh_token,exp:(j.expires_at?j.expires_at*1000:Date.now()+(j.expires_in||3600)*1000),email:(j.user&&j.user.email)||(ses&&ses.email)||''});
+async function token(){
+  if(!ses)throw Object.assign(new Error('Sesión cerrada'),{status:401});
+  if(Date.now()>ses.exp-60000){
+    try{guardar(sesDe(await authPost('token?grant_type=refresh_token',{refresh_token:ses.rt})))}
+    catch(e){if(e.status>=400&&e.status<500){guardar(null)}throw e}
+  }
+  return ses.at;
+}
+async function rpc(){
+  for(let i=0;i<2;i++){
+    const t=await token();
+    const r=await fetch(SUPA_URL+'/rest/v1/rpc/cliente_viajes',{method:'POST',headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+t,'Content-Type':'application/json'},body:'{}'});
+    const j=await r.json().catch(()=>null);
+    if(r.ok)return j;
+    if(r.status===401&&i===0){ses.exp=0;continue}   // token vencido: renovar una vez
+    const e=new Error((j&&j.message)||('Error '+r.status));e.status=r.status;e.code=j&&j.code;throw e;
+  }
+}
+
+function vista(v){$('#vLogin').hidden=v!=='login';$('#vViajes').hidden=v!=='viajes';$('#salir').hidden=v!=='viajes'}
+function aLogin(msgTxt){clearInterval(timer);timer=null;D=null;vista('login');$('#quien').textContent='Acceso para clientes';const e=$('#lErr');e.hidden=!msgTxt;e.textContent=msgTxt||'';setTimeout(()=>$('#correo').focus(),50)}
+
+async function cargar(quiet){
+  if(cargando)return;cargando=true;
+  try{
+    const r=await rpc();
+    D=r;skew=r.now-Date.now();$('#banner').innerHTML='';
+    $('#upd').textContent='Actualizado '+hora(Date.now()+skew);
+    render();
+  }catch(e){
+    if(!ses||e.status===401){aLogin('Tu sesión venció. Vuelve a iniciar sesión.');return}
+    if(e.code==='42501'){await cerrar(true);aLogin(e.message);return}
+    $('#banner').innerHTML=`<div class="banner">No se pudo actualizar: ${esc(e.message||'sin conexión')}. Se reintentará en unos segundos.</div>`;
+  }finally{cargando=false}
+}
+function since(v){const p=v.paso||0;return(p?v['t'+p]:0)||v.creado}
+function ruta(v){return(v.origen||v.destino)?`${esc(v.origen)||'—'} → ${esc(v.destino)||'—'}`:'<span class="mute">Pendiente del chofer</span>'}
+function cont(v){return v.contenedor?`<span class="mono">${esc(v.contenedor)}${v.medida?' · '+esc(v.medida):''}</span>`:'<span class="mute">Sin contenedor</span>'}
+function render(){
+  if(!D)return;
+  const ahora=Date.now()+skew,act=D.viajes.filter(v=>v.estado==='activo'),fin=D.viajes.filter(v=>v.estado==='finalizado').sort((a,b)=>b.t6-a.t6);
+  $('#quien').textContent=(D.nombre||(ses&&ses.email)||'')+(D.cliente?' · '+D.cliente:'');
+  $('#tit').textContent='Viajes en curso · turno '+String(D.turno||'').toLowerCase()+' del '+fmtD.format(new Date(D.ini));
+  const ciclos=fin.filter(v=>v.t1&&v.t6).map(v=>v.t6-v.t1),prom=ciclos.length?ciclos.reduce((a,b)=>a+b,0)/ciclos.length:null;
+  $('#kpi').innerHTML=`<span class="stat"><b>${act.length}</b>en curso</span><span class="stat"><b>${fin.length}</b>finalizados</span><span class="stat"><b>${new Set(D.viajes.map(v=>v.placa)).size}</b>unidades</span><span class="stat"><b>${fdur(prom)}</b>duración promedio del viaje</span>`;
+  $('#tAct').innerHTML=act.length?`<table><thead><tr><th>Chofer</th><th>Placa</th><th>Ruta y contenedor</th><th>Estado</th></tr></thead><tbody>`+
+    act.map(v=>{const p=v.paso||0,s=since(v),m=(ahora-s)/60000;
+      return`<tr><td data-l="Chofer"><b>${esc(v.chofer)}</b><div class="sub">Viaje #${v.viaje_no||1}</div></td><td data-l="Placa"><b>${esc(v.placa)}</b></td>
+      <td data-l="Ruta y contenedor">${ruta(v)}<div class="sub">${cont(v)}</div></td>
+      <td data-l="Estado"><span class="b ${['bl','bl','bl','free','busy','busy'][p]||'busy'}">${esc(ESTADOS[p]||'')}</span><div class="mono" style="font-size:12px;margin-top:3px"><span class="tmx ${m>=60?'r':m>=30?'a':'o'}" data-since="${s}">${fdur(ahora-s)}</span> <span class="mute">desde ${hora(s)}</span></div><div class="seg">${[1,2,3,4,5,6].map(i=>`<i class="${i<=p?'f':''}"></i>`).join('')}</div></td></tr>`}).join('')+'</tbody></table>'
+    :'<div class="empty">No hay viajes en curso en este momento.</div>';
+  $('#tFin').innerHTML=fin.length?`<table><thead><tr><th>Chofer</th><th>Placa</th><th>Ruta y contenedor</th><th>Llegó a carga</th><th>Terminó</th><th>Duración</th></tr></thead><tbody>`+
+    fin.map(v=>`<tr><td data-l="Chofer"><b>${esc(v.chofer)}</b><div class="sub">Viaje #${v.viaje_no||1}</div></td><td data-l="Placa"><b>${esc(v.placa)}</b></td><td data-l="Ruta y contenedor">${ruta(v)}<div class="sub">${cont(v)}</div></td><td data-l="Llegó a carga" class="mono">${hora(v.t1)}</td><td data-l="Terminó" class="mono">${hora(v.t6)}</td><td data-l="Duración" class="mono">${v.t1&&v.t6?fdur(v.t6-v.t1):'—'}</td></tr>`).join('')+'</tbody></table>'
+    :'<div class="empty">Todavía no hay viajes finalizados en este turno.</div>';
+}
+function tic(){const a=Date.now()+skew;document.querySelectorAll('[data-since]').forEach(el=>{const s=+el.dataset.since,m=(a-s)/60000;el.textContent=fdur(a-s);el.className='tmx '+(m>=60?'r':m>=30?'a':'o')})}
+function iniciar(){vista('viajes');$('#tAct').innerHTML='<div class="empty">Cargando…</div>';cargar();clearInterval(timer);let n=0;timer=setInterval(()=>{tic();if(++n%30===0&&!document.hidden)cargar(true)},1000)}
+async function cerrar(silencio){const s=ses;guardar(null);if(s){try{await authPost('logout',{},s.at)}catch(_){}}if(!silencio)aLogin('')}
+
+$('#fLogin').addEventListener('submit',async e=>{
+  e.preventDefault();const b=$('#entrar'),er=$('#lErr');er.hidden=true;b.disabled=true;b.textContent='Entrando…';
+  try{
+    guardar(sesDe(await authPost('token?grant_type=password',{email:$('#correo').value.trim().toLowerCase(),password:$('#clave').value})));
+    $('#clave').value='';iniciar();
+  }catch(x){
+    er.hidden=false;
+    er.textContent=x.status===400||x.code==='invalid_credentials'||x.code==='invalid_grant'?'Correo o contraseña incorrectos.':x.status===429?'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.':/confirm/i.test(x.message)?'Tu correo aún no está confirmado. Escribe a Citikold.':'No se pudo iniciar sesión: '+x.message;
+  }finally{b.disabled=false;b.textContent='Entrar'}
+});
+$('#salir').addEventListener('click',()=>cerrar(false));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ses&&timer)cargar(true)});
+if(ses)iniciar();else aLogin('');
+</script>
+</body>
+</html>
