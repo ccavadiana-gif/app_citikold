@@ -89,7 +89,10 @@ body.dentro footer{display:none}
 .fa::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:3px;border-radius:3px;background:var(--ok)}
 .fa.a::before{background:var(--warn)}.fa.r::before{background:var(--bad)}
 .fa{grid-template-columns:2.4em minmax(0,1.25fr) minmax(0,1.5fr) 6.5em 5.4em}
-.ff{grid-template-columns:5.6em minmax(0,1fr) 3.4em 4.6em;padding-left:2px}
+.ff{grid-template-columns:5.6em minmax(0,1fr) 2.6em;padding-left:2px}
+.ff .nm{color:var(--ink);font-weight:600;font-size:.92em}.nv{font-size:.8em;font-weight:700;color:var(--blink)}.nv small{font-weight:500;color:var(--mute);font-size:1em}
+.fa .nm small{font-weight:700;color:var(--blink)}
+.cnt{justify-self:end;min-width:1.9em;text-align:center;background:var(--blbg);color:var(--blink);border-radius:999px;padding:1px 6px;font-size:.95em;font-variant-numeric:tabular-nums}
 .av{display:grid;place-items:center;width:2.3em;height:2.3em;border-radius:50%;font-size:.82em;font-weight:800;background:var(--okbg);color:var(--ok)}
 .fa.a .av{background:var(--warnbg);color:var(--warn)}.fa.r .av{background:var(--badbg);color:var(--bad)}
 .uc,.er{display:flex;flex-direction:column;gap:1px}
@@ -124,7 +127,7 @@ body.dentro footer{display:none}
   body.dentro header{padding:5px 12px}body.dentro main{padding:8px 10px 4px}
   .verfin{display:inline-block}
   .colfin.cerrada #tFin,.colfin.cerrada .nota{display:none}
-  .ff{grid-template-columns:5.2em minmax(0,1fr) 3.2em 4.4em}
+  .ff{grid-template-columns:5.2em minmax(0,1fr) 2.4em}
   .brand small{display:none}
 }
 </style>
@@ -270,7 +273,10 @@ function render(){
   $('#tAct').innerHTML=lst.length?lst.map(({v,s})=>{const p=v.paso||0,t=tono((ahora-s)/60000);
       return`<div class="fila fa ${t}"><span class="av">${esc(ini(v.chofer))}</span><span class="uc"><span class="pl x">${esc(v.placa)}</span><span class="nm x" title="${esc(v.chofer)}">${nm(v)}</span></span><span class="er"><span class="b e${p}" title="${esc(ESTADOS[p]||'')}">${esc(ESTCORTO[p]||'')}</span><span class="rt x">${rc(v)}</span></span><span class="sg"><span class="seg" aria-label="Paso ${p} de 6">${[1,2,3,4,5,6].map(i=>`<i class="${i<=p?'f':''}"></i>`).join('')}</span></span><span class="tm"><span class="tmx ${t}" data-since="${s}">${fdur(ahora-s)}</span></span></div>`}).join('')
     :'<div class="empty">No hay viajes en curso en este momento.</div>';
-  $('#tFin').innerHTML=fin.length?fin.map(v=>`<div class="fila ff"><span class="pl x">${esc(v.placa)}</span><span class="nm x" title="${esc(v.chofer)}">${nm(v)}</span><span class="hr">${hora(v.t6)}</span><span class="hr">${v.t1&&v.t6?fdur(v.t6-v.t1):'—'}</span></div>`).join('')
+  /* Finalizados: una fila por chofer; debajo del nombre, cuántos viajes lleva finalizados en el turno */
+  const gF={};fin.forEach(v=>{const k=v.chofer||v.placa;const x=gF[k]=gF[k]||{chofer:v.chofer,placa:v.placa,n:0,ult:0};x.n++;if(v.t6>x.ult){x.ult=v.t6;x.placa=v.placa}});
+  const lf=Object.values(gF).sort((a,b)=>b.n-a.n||b.ult-a.ult);
+  $('#tFin').innerHTML=lf.length?lf.map(x=>`<div class="fila ff"><span class="pl x">${esc(x.placa)}</span><span class="uc"><span class="nm x" title="${esc(x.chofer)}">${esc(String(x.chofer||'').toLowerCase())}</span><span class="nv">${x.n} viaje${x.n===1?'':'s'} finalizado${x.n===1?'':'s'}<small> · último ${hora(x.ult)}</small></span></span><b class="cnt">${x.n}</b></div>`).join('')
     :`<div class="vacio"><span>${ico('ok')}</span><b>Todavía no hay viajes finalizados</b><small>Aparecerán aquí al cerrar cada descarga.</small></div>`;
   fit();
 }
