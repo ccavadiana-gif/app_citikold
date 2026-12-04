@@ -94,6 +94,7 @@ body.dentro footer{display:none}
 .ff{grid-template-columns:5.6em minmax(0,1fr) 2.6em;padding-left:2px}
 .ff .nm{color:var(--ink);font-weight:600;font-size:.92em}.nv{font-size:.8em;font-weight:700;color:var(--blink)}.nv small{font-weight:500;color:var(--mute);font-size:1em}
 .vj.vm{display:none!important}
+.ta{display:inline-block;width:fit-content;font-size:.78em;font-weight:800;color:var(--warn);background:var(--warnbg);border-radius:6px;padding:0 7px;margin-left:6px;white-space:nowrap}
 .vj{display:inline-block;width:fit-content;margin-top:1px;font-size:.8em;font-weight:800;color:var(--blink);background:var(--blbg);border-radius:6px;padding:0 7px}
 .cnt{justify-self:end;min-width:1.9em;text-align:center;background:var(--blbg);color:var(--blink);border-radius:999px;padding:1px 6px;font-size:.95em;font-variant-numeric:tabular-nums}
 .av{display:grid;place-items:center;width:2.3em;height:2.3em;border-radius:50%;font-size:.82em;font-weight:800;background:var(--okbg);color:var(--ok)}
@@ -272,7 +273,7 @@ function render(){
   const rc=v=>{const r=(v.origen||v.destino)?`<b>${esc(v.origen)||'—'} → ${esc(v.destino)||'—'}</b>`:'Ruta pendiente';return r+(v.contenedor?` · ${esc(v.contenedor)}${v.medida?' · '+esc(v.medida):''}`:'')};
   const nm=v=>esc(String(v.chofer||'').toLowerCase());
   $('#tAct').innerHTML=lst.length?lst.map(({v,s})=>{const p=v.paso||0,t=tono((ahora-s)/60000);
-      return`<div class="fila fa ${t}"><span class="av">${esc(ini(v.chofer))}</span><span class="uc"><span class="pl x">${esc(v.placa)}</span><span class="nm x" title="${esc(v.chofer)}">${nm(v)}</span><span class="vj">Viaje ${v.viaje_no||1}</span></span><span class="er"><span class="vj vm">Viaje ${v.viaje_no||1}</span><span class="b e${p}" title="${esc(ESTADOS[p]||'')}">${esc(ESTCORTO[p]||'')}</span><span class="rt x">${rc(v)}</span></span><span class="sg"><span class="seg" aria-label="Paso ${p} de 6">${[1,2,3,4,5,6].map(i=>`<i class="${i<=p?'f':''}"></i>`).join('')}</span></span><span class="tm"><span class="tmx ${t}" data-since="${s}">${fdur(ahora-s)}</span></span></div>`}).join('')
+      return`<div class="fila fa ${t}"><span class="av">${esc(ini(v.chofer))}</span><span class="uc"><span class="pl x">${esc(v.placa)}</span><span class="nm x" title="${esc(v.chofer)}">${nm(v)}</span><span class="vj">Viaje ${v.viaje_no||1}</span></span><span class="er"><span class="vj vm">Viaje ${v.viaje_no||1}</span><span class="b e${p}" title="${esc(ESTADOS[p]||'')}">${esc(ESTCORTO[p]||'')}</span>${v.turno&&D.turno&&v.turno!==D.turno?`<span class="ta" title="Viaje asignado en el turno ${esc(v.turno.toLowerCase())} que sigue abierto">Turno ${esc(v.turno.toLowerCase())}</span>`:''}<span class="rt x">${rc(v)}</span></span><span class="sg"><span class="seg" aria-label="Paso ${p} de 6">${[1,2,3,4,5,6].map(i=>`<i class="${i<=p?'f':''}"></i>`).join('')}</span></span><span class="tm"><span class="tmx ${t}" data-since="${s}">${fdur(ahora-s)}</span></span></div>`}).join('')
     :'<div class="empty">No hay viajes en curso en este momento.</div>';
   fit();
 }
