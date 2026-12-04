@@ -77,7 +77,9 @@ body.dentro footer{display:none}
 .chip.al{background:var(--badbg);color:var(--bad)}.chip.al svg{width:1em;height:1em}
 @media(prefers-color-scheme:dark){.chip b{color:var(--ink)}.chip.c2{background:#1d3f73}}
 #upd{font-size:.8em;opacity:.75}
-.cols{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:10px;align-items:start}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start}
+/* pantallas anchas: las filas en dos columnas para que quepan sin achicar la letra */
+@media(min-width:1200px){#tAct{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}#tAct .empty{grid-column:1/-1}.fila.fa:nth-last-child(2):nth-child(odd){border-bottom:0}}
 .col{padding:6px 10px;margin:0;border-radius:12px}
 .ch{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:.95em;color:var(--navy);padding:5px 2px 6px;border-bottom:1px solid var(--line)}
 @media(prefers-color-scheme:dark){.ch{color:var(--ink)}}
@@ -91,7 +93,8 @@ body.dentro footer{display:none}
 .fa{grid-template-columns:2.4em minmax(0,1.25fr) minmax(0,1.5fr) 6.5em 5.4em}
 .ff{grid-template-columns:5.6em minmax(0,1fr) 2.6em;padding-left:2px}
 .ff .nm{color:var(--ink);font-weight:600;font-size:.92em}.nv{font-size:.8em;font-weight:700;color:var(--blink)}.nv small{font-weight:500;color:var(--mute);font-size:1em}
-.fa .nm small{font-weight:700;color:var(--blink)}
+.vj.vm{display:none!important}
+.vj{display:inline-block;width:fit-content;margin-top:1px;font-size:.8em;font-weight:800;color:var(--blink);background:var(--blbg);border-radius:6px;padding:0 7px}
 .cnt{justify-self:end;min-width:1.9em;text-align:center;background:var(--blbg);color:var(--blink);border-radius:999px;padding:1px 6px;font-size:.95em;font-variant-numeric:tabular-nums}
 .av{display:grid;place-items:center;width:2.3em;height:2.3em;border-radius:50%;font-size:.82em;font-weight:800;background:var(--okbg);color:var(--ok)}
 .fa.a .av{background:var(--warnbg);color:var(--warn)}.fa.r .av{background:var(--badbg);color:var(--bad)}
@@ -110,7 +113,6 @@ body.dentro footer{display:none}
 .tmx.r::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--bad);margin-right:6px;vertical-align:middle;animation:late 1.4s ease-in-out infinite}
 @keyframes late{50%{opacity:.3}}
 .hr{color:var(--mute);font-variant-numeric:tabular-nums}
-#tFin{overflow-y:auto;overscroll-behavior:contain}
 .vacio{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0 4px;padding:calc(18px * var(--z)) 12px;border:1px dashed var(--line);border-radius:10px;text-align:center}
 .vacio span{display:grid;place-items:center;width:2.6em;height:2.6em;border-radius:50%;background:var(--okbg);color:var(--ok)}.vacio svg{width:1.4em;height:1.4em}
 .vacio b{font-size:.95em}.vacio small{color:var(--mute);font-size:.85em}
@@ -123,10 +125,10 @@ body.dentro footer{display:none}
   .hero h2{font-size:1.3em}
   .kp{gap:6px}.kp>div{padding:7px 8px}.kp b{font-size:1.55em}.kp p{font-size:.74em;white-space:normal;line-height:1.15}.kp small{font-size:.72em;white-space:normal}
   .fa{grid-template-columns:2.3em minmax(0,1fr) auto;grid-template-areas:"av uc tm" "av er er";row-gap:3px}
+  .uc .vj{display:none}.vj.vm{display:inline-block!important}
   .fa .av{grid-area:av;align-self:start}.fa .uc{grid-area:uc}.fa .tm{grid-area:tm}.fa .er{grid-area:er;flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 8px}.fa .sg{display:none}
   body.dentro header{padding:5px 12px}body.dentro main{padding:8px 10px 4px}
   .verfin{display:inline-block}
-  .colfin.cerrada #tFin,.colfin.cerrada .nota{display:none}
   .ff{grid-template-columns:5.2em minmax(0,1fr) 2.4em}
   .brand small{display:none}
 }
@@ -162,7 +164,6 @@ body.dentro footer{display:none}
     <div class="chips" id="chips" aria-label="Unidades por estado"></div>
     <div class="cols">
       <div class="card col"><div class="ch"><span>Unidades en curso</span><b id="nAct">0</b></div><div id="tAct"></div></div>
-      <div class="card col colfin cerrada" id="colFin"><div class="ch"><span>Finalizados en este turno<button type="button" class="verfin" id="verFin">Ver</button></span><b id="nFin">0</b></div><div id="tFin"></div><p class="nota"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>El tiempo corre cada segundo; los datos se actualizan cada 30 segundos.</p></div>
     </div>
     <div class="mas" id="mas" hidden>Hay más viajes de los que caben en la pantalla: desliza hacia abajo para verlos.</div>
   </section>
@@ -262,38 +263,30 @@ function render(){
     `<div><p>${ico('truck')}Unidades asignadas</p><b>${unid}</b><small>${act.length} viaje${act.length===1?'':'s'} en curso</small></div>`+
     `<div><p>${ico('ok')}Viajes finalizados</p><b>${fin.length}</b><small>${fin.length&&unF?(fin.length/unF).toFixed(1).replace('.',',')+' por unidad':'en este turno'}</small></div>`+
     `<div${prom!=null&&prom>META_CICLO?' class="mal"':''}><p>${ico('cyc')}Ciclo promedio de los movimientos</p><b>${prom==null?'—':fdur(prom)}</b><small>${prom==null?'Meta 30 min · aún sin ciclos completos':'Meta 30 min · '+(dif>0?'+'+dif+' min':'dentro de la meta')}</small></div>`;
-  $('#nAct').textContent=act.length;$('#nFin').textContent=fin.length;
+  $('#nAct').textContent=act.length;
   // en curso: los que llevan más tiempo en su paso, primero
   const lst=act.map(v=>({v,s:since(v)})).sort((a,b)=>a.s-b.s),malos=lst.filter(x=>(ahora-x.s)/60000>=60).length;
   const pc=[0,0,0,0,0,0];lst.forEach(({v})=>pc[Math.min(5,v.paso||0)]++);
   const ETQ=['En camino a carga','En punto de carga','Cargando','En ruta a descarga','En punto de descarga','Descargando'];
   $('#chips').innerHTML=pc.map((n,i)=>n?`<span class="chip c${i}">${ETQ[i]}<b>${n}</b></span>`:'').join('')+(malos?`<span class="chip al">${ico('al')}${malos} requiere${malos===1?'':'n'} atención · 60 min o más</span>`:'');
   const rc=v=>{const r=(v.origen||v.destino)?`<b>${esc(v.origen)||'—'} → ${esc(v.destino)||'—'}</b>`:'Ruta pendiente';return r+(v.contenedor?` · ${esc(v.contenedor)}${v.medida?' · '+esc(v.medida):''}`:'')};
-  const nm=v=>`${esc(String(v.chofer||'').toLowerCase())}${(v.viaje_no||1)>1?`<small>· viaje ${v.viaje_no}</small>`:''}`;
+  const nm=v=>esc(String(v.chofer||'').toLowerCase());
   $('#tAct').innerHTML=lst.length?lst.map(({v,s})=>{const p=v.paso||0,t=tono((ahora-s)/60000);
-      return`<div class="fila fa ${t}"><span class="av">${esc(ini(v.chofer))}</span><span class="uc"><span class="pl x">${esc(v.placa)}</span><span class="nm x" title="${esc(v.chofer)}">${nm(v)}</span></span><span class="er"><span class="b e${p}" title="${esc(ESTADOS[p]||'')}">${esc(ESTCORTO[p]||'')}</span><span class="rt x">${rc(v)}</span></span><span class="sg"><span class="seg" aria-label="Paso ${p} de 6">${[1,2,3,4,5,6].map(i=>`<i class="${i<=p?'f':''}"></i>`).join('')}</span></span><span class="tm"><span class="tmx ${t}" data-since="${s}">${fdur(ahora-s)}</span></span></div>`}).join('')
+      return`<div class="fila fa ${t}"><span class="av">${esc(ini(v.chofer))}</span><span class="uc"><span class="pl x">${esc(v.placa)}</span><span class="nm x" title="${esc(v.chofer)}">${nm(v)}</span><span class="vj">Viaje ${v.viaje_no||1}</span></span><span class="er"><span class="vj vm">Viaje ${v.viaje_no||1}</span><span class="b e${p}" title="${esc(ESTADOS[p]||'')}">${esc(ESTCORTO[p]||'')}</span><span class="rt x">${rc(v)}</span></span><span class="sg"><span class="seg" aria-label="Paso ${p} de 6">${[1,2,3,4,5,6].map(i=>`<i class="${i<=p?'f':''}"></i>`).join('')}</span></span><span class="tm"><span class="tmx ${t}" data-since="${s}">${fdur(ahora-s)}</span></span></div>`}).join('')
     :'<div class="empty">No hay viajes en curso en este momento.</div>';
-  /* Finalizados: una fila por chofer; debajo del nombre, cuántos viajes lleva finalizados en el turno */
-  const gF={};fin.forEach(v=>{const k=v.chofer||v.placa;const x=gF[k]=gF[k]||{chofer:v.chofer,placa:v.placa,n:0,ult:0};x.n++;if(v.t6>x.ult){x.ult=v.t6;x.placa=v.placa}});
-  const lf=Object.values(gF).sort((a,b)=>b.n-a.n||b.ult-a.ult);
-  $('#tFin').innerHTML=lf.length?lf.map(x=>`<div class="fila ff"><span class="pl x">${esc(x.placa)}</span><span class="uc"><span class="nm x" title="${esc(x.chofer)}">${esc(String(x.chofer||'').toLowerCase())}</span><span class="nv">${x.n} viaje${x.n===1?'':'s'} finalizado${x.n===1?'':'s'}<small> · último ${hora(x.ult)}</small></span></span><b class="cnt">${x.n}</b></div>`).join('')
-    :`<div class="vacio"><span>${ico('ok')}</span><b>Todavía no hay viajes finalizados</b><small>Aparecerán aquí al cerrar cada descarga.</small></div>`;
   fit();
 }
 /* Achica letra y filas hasta que todo quepa en la pantalla; si aun así no cabe, avisa que hay que deslizar. */
 function fit(){
   const el=$('#vViajes');if(el.hidden)return;
   const min=innerWidth<=900?.76:.66,cabe=()=>document.documentElement.scrollHeight<=innerHeight+1;
-  /* en computador la lista de finalizados se desliza dentro de su recuadro, para que no empuje la pantalla */
-  const tf=$('#tFin'),lim=()=>{tf.style.maxHeight='';if(innerWidth<=900)return;const nt=$('#colFin .nota'),r=tf.getBoundingClientRect().top+scrollY;tf.style.maxHeight=Math.max(140,innerHeight-r-(nt?nt.offsetHeight+10:0)-26)+'px'};
-  let z=1;el.style.setProperty('--z',z);$('#mas').hidden=true;lim();
-  while(!cabe()&&z>min){z=Math.max(min,+(z-.04).toFixed(2));el.style.setProperty('--z',z);lim()}
+  let z=1;el.style.setProperty('--z',z);$('#mas').hidden=true;
+  while(!cabe()&&z>min){z=Math.max(min,+(z-.04).toFixed(2));el.style.setProperty('--z',z)}
   $('#mas').hidden=cabe();
 }
-$('#verFin').addEventListener('click',()=>{const c=$('#colFin'),cer=c.classList.toggle('cerrada');$('#verFin').textContent=cer?'Ver':'Ocultar';fit()});
 addEventListener('resize',()=>{clearTimeout(fit.t);fit.t=setTimeout(fit,150)});
 function tic(){const a=Date.now()+skew;document.querySelectorAll('[data-since]').forEach(el=>{const s=+el.dataset.since,m=(a-s)/60000;el.textContent=fdur(a-s);const t=tono(m);if(!el.classList.contains(t)){el.className='tmx '+t;const f=el.closest('.fa');if(f)f.className='fila fa '+t}})}
-function iniciar(){vista('viajes');$('#tAct').innerHTML='<div class="empty">Cargando…</div>';$('#tFin').innerHTML='';cargar();clearInterval(timer);let n=0;timer=setInterval(()=>{tic();if(++n%30===0&&!document.hidden)cargar(true)},1000)}
+function iniciar(){vista('viajes');$('#tAct').innerHTML='<div class="empty">Cargando…</div>';cargar();clearInterval(timer);let n=0;timer=setInterval(()=>{tic();if(++n%30===0&&!document.hidden)cargar(true)},1000)}
 async function cerrar(silencio){const s=ses;guardar(null);if(s){try{await authPost('logout',{},s.at)}catch(_){}}if(!silencio)aLogin('')}
 
 $('#fLogin').addEventListener('submit',async e=>{
