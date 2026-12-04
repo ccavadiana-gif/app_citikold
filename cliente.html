@@ -43,26 +43,50 @@ input:focus{outline:2px solid color-mix(in srgb,var(--acc) 45%,transparent);bord
 .ojo:hover{color:var(--ink)}.ojo svg{width:20px;height:20px}
 .err{background:var(--badbg);color:var(--bad);border-radius:8px;padding:9px 12px;margin-top:14px;font-size:14px}
 .banner{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:14px}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:13.5px}
-th{text-align:left;font-weight:700;color:var(--mute);font-size:11.5px;letter-spacing:.4px;text-transform:uppercase;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
-tr:last-child td{border-bottom:0}
-.b{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap}
-.b.bl{background:var(--blbg);color:var(--blink)}.b.free{background:var(--okbg);color:var(--ok)}.b.busy{background:var(--warnbg);color:var(--warn)}
-.seg{display:flex;gap:3px;width:120px;margin-top:6px}.seg i{flex:1;height:7px;border-radius:3px;background:var(--seg)}.seg i.f{background:var(--acc)}
-.tmx{font-weight:800;font-size:14px}.tmx.r{color:var(--bad)}.tmx.a{color:var(--warn)}.tmx.o{color:var(--ok)}
-.sub{font-size:12px;color:var(--mute);margin-top:2px}
-.empty{padding:26px 12px;text-align:center;color:var(--mute)}
+.empty{padding:18px 8px;text-align:center;color:var(--mute);font-size:13px}
 footer{text-align:center;color:var(--mute);font-size:12px;padding:8px 16px 24px}
-@media(max-width:640px){
-  main{padding:12px}
-  thead{display:none}
-  table,tbody,tr,td{display:block;width:100%}
-  tr{border-bottom:1px solid var(--line);padding:10px 0}
-  tr:last-child{border-bottom:0}
-  td{border:0;padding:2px 0}
-  td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.4px;margin-top:6px}
+/* Vista de viajes: compacta y se ajusta al alto de la pantalla (--z la baja fit()) */
+body.dentro main{max-width:none;padding:10px 14px 6px}
+body.dentro header{padding:6px 14px}
+body.dentro .brand img{height:28px}
+body.dentro footer{display:none}
+#vViajes{--z:1;font-size:calc(13.5px * var(--z))}
+.barra{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:0 0 8px}
+.barra h2{font-size:1.15em;margin:0;font-weight:800}
+.kpis{display:flex;gap:6px;flex-wrap:wrap}
+.kpis span{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:1px 8px;font-size:.88em;color:var(--mute)}
+.kpis b{color:var(--ink);margin-right:3px}
+#upd{font-size:.85em;margin-left:auto}
+.cols{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:10px;align-items:start}
+.col{padding:6px 10px;margin:0;border-radius:12px}
+.ch{font-weight:800;font-size:.92em;padding:4px 2px 5px;border-bottom:1px solid var(--line)}
+.ch b{display:inline-block;min-width:1.7em;text-align:center;background:var(--bg);border-radius:999px;padding:0 6px;margin-left:4px;font-size:.95em}
+.fila{display:grid;align-items:center;gap:0 10px;padding:calc(5px * var(--z)) 2px;border-bottom:1px solid var(--line);line-height:1.25;min-width:0}
+.fila:last-child{border-bottom:0}
+.fila>*{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fa{grid-template-columns:5.6em minmax(0,1.5fr) minmax(0,1.3fr) 12.5em 5.4em 4.6em}
+.ff{grid-template-columns:5.6em minmax(0,1fr) 3.4em 4.6em}
+.pl{font-weight:800}
+.ch2{font-weight:600}.ch2 small{color:var(--mute);font-weight:500;margin-left:4px}
+.rt{color:var(--ink)}.rt small{color:var(--mute);margin-left:5px}
+.b{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.88em;font-weight:700;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.b.bl{background:var(--blbg);color:var(--blink)}.b.free{background:var(--okbg);color:var(--ok)}.b.busy{background:var(--warnbg);color:var(--warn)}
+.seg{display:flex;gap:2px;width:100%}.seg i{flex:1;height:6px;border-radius:3px;background:var(--seg)}.seg i.f{background:var(--acc)}
+.tmx{font-weight:800;font-variant-numeric:tabular-nums}.tmx.r{color:var(--bad)}.tmx.a{color:var(--warn)}.tmx.o{color:var(--ok)}
+.hr{color:var(--mute);font-variant-numeric:tabular-nums}
+.verfin{display:none;font:inherit;font-size:.9em;font-weight:700;color:var(--acc);background:none;border:0;padding:0 0 0 8px;cursor:pointer}
+.mas{margin-top:8px;text-align:center;font-size:12.5px;color:var(--warn);background:var(--warnbg);border-radius:8px;padding:6px}
+@media(max-width:900px){
+  .cols{grid-template-columns:1fr;gap:8px}
+  .fa{row-gap:2px}
+  .fa{grid-template-areas:"pl ch tm" "es es rt"}
+  .fa .pl{grid-area:pl}.fa .ch2{grid-area:ch}.fa .tm{grid-area:tm;text-align:right}.fa .es{grid-area:es}.fa .rt{grid-area:rt;text-align:right}.fa .sg{display:none}
+  .fa{grid-template-columns:5.4em minmax(0,1fr) minmax(0,1fr) 4.9em;grid-template-areas:"pl ch ch tm" "es es rt rt"}
+  body.dentro header{padding:5px 12px}body.dentro main{padding:8px 10px 4px}
+  .verfin{display:inline-block}
+  .colfin.cerrada #tFin{display:none}
+  .ff{grid-template-columns:5.2em minmax(0,1fr) 3.2em 4.4em}
+  #upd{margin-left:0;width:100%}
   .brand small{display:none}
 }
 </style>
@@ -90,18 +114,15 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding:8px 16px 24px}
 
   <section id="vViajes" hidden>
     <div id="banner"></div>
-    <div class="card">
-      <div class="top"><h2 id="tit">Viajes en curso</h2><span class="mute" id="upd" style="font-size:12.5px"></span></div>
-      <div class="stats" id="kpi"></div>
-      <div class="scroll" id="tAct"></div>
+    <div class="barra"><h2 id="tit">Turno en curso</h2><div class="kpis" id="kpi"></div><span class="mute" id="upd"></span></div>
+    <div class="cols">
+      <div class="card col"><div class="ch">En curso <b id="nAct">0</b></div><div id="tAct"></div></div>
+      <div class="card col colfin cerrada" id="colFin"><div class="ch">Finalizados en este turno <b id="nFin">0</b><button type="button" class="verfin" id="verFin">Ver</button></div><div id="tFin"></div></div>
     </div>
-    <div class="card">
-      <div class="top"><h2>Viajes finalizados en este turno</h2></div>
-      <div class="scroll" id="tFin"></div>
-    </div>
+    <div class="mas" id="mas" hidden>Hay más viajes de los que caben en la pantalla: desliza hacia abajo para verlos.</div>
   </section>
 </main>
-<footer>Citikold · Información de solo consulta. Se actualiza sola cada 30 segundos.</footer>
+<footer id="pie">Citikold · Información de solo consulta. Se actualiza sola cada 30 segundos.</footer>
 
 <script>
 'use strict';
@@ -149,7 +170,7 @@ async function rpc(){
   }
 }
 
-function vista(v){$('#vLogin').hidden=v!=='login';$('#vViajes').hidden=v!=='viajes';$('#salir').hidden=v!=='viajes'}
+function vista(v){$('#vLogin').hidden=v!=='login';$('#vViajes').hidden=v!=='viajes';$('#salir').hidden=v!=='viajes';document.body.classList.toggle('dentro',v==='viajes')}
 function aLogin(msgTxt){clearInterval(timer);timer=null;D=null;vista('login');$('#quien').textContent='Acceso para clientes';const e=$('#lErr');e.hidden=!msgTxt;e.textContent=msgTxt||'';setTimeout(()=>$('#correo').focus(),50)}
 
 async function cargar(quiet){
@@ -157,7 +178,7 @@ async function cargar(quiet){
   try{
     const r=await rpc();
     D=r;skew=r.now-Date.now();$('#banner').innerHTML='';
-    $('#upd').textContent='Actualizado '+hora(Date.now()+skew);
+    $('#upd').textContent='Actualizado '+hora(Date.now()+skew)+' · se actualiza solo';
     render();
   }catch(e){
     if(!ses||e.status===401){aLogin('Tu sesión venció. Vuelve a iniciar sesión.');return}
@@ -166,27 +187,38 @@ async function cargar(quiet){
   }finally{cargando=false}
 }
 function since(v){const p=v.paso||0;return(p?v['t'+p]:0)||v.creado}
-function ruta(v){return(v.origen||v.destino)?`${esc(v.origen)||'—'} → ${esc(v.destino)||'—'}`:'<span class="mute">Pendiente del chofer</span>'}
-function cont(v){return v.contenedor?`<span class="mono">${esc(v.contenedor)}${v.medida?' · '+esc(v.medida):''}</span>`:'<span class="mute">Sin contenedor</span>'}
+const ESTCORTO=['En camino a carga','En punto de carga','Cargando','En ruta a descarga','En punto de descarga','Descargando','Finalizado'];
 function render(){
   if(!D)return;
   const ahora=Date.now()+skew,act=D.viajes.filter(v=>v.estado==='activo'),fin=D.viajes.filter(v=>v.estado==='finalizado').sort((a,b)=>b.t6-a.t6);
   $('#quien').textContent=(D.nombre||(ses&&ses.email||'').split('@')[0])+(D.cliente?' · '+D.cliente:'');
-  $('#tit').textContent='Viajes en curso · turno '+String(D.turno||'').toLowerCase()+' del '+fmtD.format(new Date(D.ini));
+  $('#tit').textContent='Turno '+String(D.turno||'').toLowerCase()+' · '+fmtD.format(new Date(D.ini));
   const ciclos=fin.filter(v=>v.t1&&v.t6).map(v=>v.t6-v.t1),prom=ciclos.length?ciclos.reduce((a,b)=>a+b,0)/ciclos.length:null;
-  $('#kpi').innerHTML=`<span class="stat"><b>${act.length}</b>en curso</span><span class="stat"><b>${fin.length}</b>finalizados</span><span class="stat"><b>${new Set(D.viajes.map(v=>v.placa)).size}</b>unidades</span><span class="stat"><b>${fdur(prom)}</b>duración promedio del viaje</span>`;
-  $('#tAct').innerHTML=act.length?`<table><thead><tr><th>Chofer</th><th>Placa</th><th>Ruta y contenedor</th><th>Estado</th></tr></thead><tbody>`+
-    act.map(v=>{const p=v.paso||0,s=since(v),m=(ahora-s)/60000;
-      return`<tr><td data-l="Chofer"><b>${esc(v.chofer)}</b><div class="sub">Viaje #${v.viaje_no||1}</div></td><td data-l="Placa"><b>${esc(v.placa)}</b></td>
-      <td data-l="Ruta y contenedor">${ruta(v)}<div class="sub">${cont(v)}</div></td>
-      <td data-l="Estado"><span class="b ${['bl','bl','bl','free','busy','busy'][p]||'busy'}">${esc(ESTADOS[p]||'')}</span><div class="mono" style="font-size:12px;margin-top:3px"><span class="tmx ${m>=60?'r':m>=30?'a':'o'}" data-since="${s}">${fdur(ahora-s)}</span> <span class="mute">desde ${hora(s)}</span></div><div class="seg">${[1,2,3,4,5,6].map(i=>`<i class="${i<=p?'f':''}"></i>`).join('')}</div></td></tr>`}).join('')+'</tbody></table>'
+  $('#kpi').innerHTML=`<span><b>${new Set(D.viajes.map(v=>v.placa)).size}</b>unidades</span><span><b>${fdur(prom)}</b>duración promedio</span>`;
+  $('#nAct').textContent=act.length;$('#nFin').textContent=fin.length;
+  const rc=v=>{const r=(v.origen||v.destino)?`${esc(v.origen)||'—'} → ${esc(v.destino)||'—'}`:'<span class="mute">Ruta pendiente</span>';return r+(v.contenedor?`<small>${esc(v.contenedor)}${v.medida?' · '+esc(v.medida):''}</small>`:'')};
+  const tt=v=>`${esc(v.chofer)}${(v.viaje_no||1)>1?`<small>#${v.viaje_no}</small>`:''}`;
+  // en curso: los que llevan más tiempo en su paso, primero
+  const lst=act.map(v=>({v,s:since(v)})).sort((a,b)=>a.s-b.s);
+  $('#tAct').innerHTML=lst.length?lst.map(({v,s})=>{const p=v.paso||0,m=(ahora-s)/60000;
+      return`<div class="fila fa"><span class="pl">${esc(v.placa)}</span><span class="ch2" title="${esc(v.chofer)}">${tt(v)}</span><span class="rt">${rc(v)}</span><span class="es"><span class="b ${['bl','bl','bl','free','busy','busy'][p]||'busy'}" title="${esc(ESTADOS[p]||'')}">${esc(ESTCORTO[p]||'')}</span></span><span class="tm"><span class="tmx ${m>=60?'r':m>=30?'a':'o'}" data-since="${s}">${fdur(ahora-s)}</span></span><span class="sg"><span class="seg">${[1,2,3,4,5,6].map(i=>`<i class="${i<=p?'f':''}"></i>`).join('')}</span></span></div>`}).join('')
     :'<div class="empty">No hay viajes en curso en este momento.</div>';
-  $('#tFin').innerHTML=fin.length?`<table><thead><tr><th>Chofer</th><th>Placa</th><th>Ruta y contenedor</th><th>Llegó a carga</th><th>Terminó</th><th>Duración</th></tr></thead><tbody>`+
-    fin.map(v=>`<tr><td data-l="Chofer"><b>${esc(v.chofer)}</b><div class="sub">Viaje #${v.viaje_no||1}</div></td><td data-l="Placa"><b>${esc(v.placa)}</b></td><td data-l="Ruta y contenedor">${ruta(v)}<div class="sub">${cont(v)}</div></td><td data-l="Llegó a carga" class="mono">${hora(v.t1)}</td><td data-l="Terminó" class="mono">${hora(v.t6)}</td><td data-l="Duración" class="mono">${v.t1&&v.t6?fdur(v.t6-v.t1):'—'}</td></tr>`).join('')+'</tbody></table>'
-    :'<div class="empty">Todavía no hay viajes finalizados en este turno.</div>';
+  $('#tFin').innerHTML=fin.length?fin.map(v=>`<div class="fila ff"><span class="pl">${esc(v.placa)}</span><span class="ch2" title="${esc(v.chofer)}">${tt(v)}</span><span class="hr">${hora(v.t6)}</span><span class="hr">${v.t1&&v.t6?fdur(v.t6-v.t1):'—'}</span></div>`).join('')
+    :'<div class="empty">Todavía no hay viajes finalizados.</div>';
+  fit();
 }
+/* Achica letra y filas hasta que todo quepa en la pantalla; si aun así no cabe, avisa que hay que deslizar. */
+function fit(){
+  const el=$('#vViajes');if(el.hidden)return;
+  const min=innerWidth<=900?.76:.66,cabe=()=>document.documentElement.scrollHeight<=innerHeight+1;
+  let z=1;el.style.setProperty('--z',z);$('#mas').hidden=true;
+  while(!cabe()&&z>min){z=Math.max(min,+(z-.04).toFixed(2));el.style.setProperty('--z',z)}
+  $('#mas').hidden=cabe();
+}
+$('#verFin').addEventListener('click',()=>{const c=$('#colFin'),cer=c.classList.toggle('cerrada');$('#verFin').textContent=cer?'Ver':'Ocultar';fit()});
+addEventListener('resize',()=>{clearTimeout(fit.t);fit.t=setTimeout(fit,150)});
 function tic(){const a=Date.now()+skew;document.querySelectorAll('[data-since]').forEach(el=>{const s=+el.dataset.since,m=(a-s)/60000;el.textContent=fdur(a-s);el.className='tmx '+(m>=60?'r':m>=30?'a':'o')})}
-function iniciar(){vista('viajes');$('#tAct').innerHTML='<div class="empty">Cargando…</div>';cargar();clearInterval(timer);let n=0;timer=setInterval(()=>{tic();if(++n%30===0&&!document.hidden)cargar(true)},1000)}
+function iniciar(){vista('viajes');$('#tAct').innerHTML='<div class="empty">Cargando…</div>';$('#tFin').innerHTML='';cargar();clearInterval(timer);let n=0;timer=setInterval(()=>{tic();if(++n%30===0&&!document.hidden)cargar(true)},1000)}
 async function cerrar(silencio){const s=ses;guardar(null);if(s){try{await authPost('logout',{},s.at)}catch(_){}}if(!silencio)aLogin('')}
 
 $('#fLogin').addEventListener('submit',async e=>{
