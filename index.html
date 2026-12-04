@@ -884,6 +884,37 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  body.adm .card,body.adm .est-k,body.adm #estBox section.card{background:var(--card) !important}
 }
+/* Operación: Torre de control (diseño de Lovable): 3 tarjetas, franja de alerta, chips de semáforo, buscador y filas con semáforo */
+#v-ops #opsMetrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+#v-ops #opsMetrics .sc-u{font-size:14px;font-weight:700;letter-spacing:0;color:var(--mute);margin-left:6px}
+.opsal{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:8px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--bad) 25%,transparent);background:color-mix(in srgb,var(--bad) 7%,var(--card));color:var(--ink);font-size:13px}
+.opsal[hidden]{display:none}
+.opsal>svg{width:18px;height:18px;color:var(--bad);flex:none}
+.opsal>span{flex:1;min-width:0}.opsal b{color:var(--bad)}.opsal-d{color:var(--mute)}
+.opsal .btn{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 30%,transparent);background:transparent}
+.opsfil{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.opschips{display:flex;gap:4px;flex-wrap:wrap}
+.opschip{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--mute);font:inherit;font-size:13px;font-weight:600;padding:6px 11px;border-radius:9px;cursor:pointer}
+.opschip:hover{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.opschip.on{background:var(--navy);color:#fff;font-weight:800}
+.opschip small{font-size:11px;opacity:.7}
+.opschip .dot,.tnl::before{width:7px;height:7px;border-radius:50%;display:inline-block;background:var(--ok);flex:none}
+.opschip .dot.bad,.tnl.bad::before{background:var(--bad)}.opschip .dot.warn,.tnl.warn::before{background:var(--warn)}
+.opsbus{position:relative;width:280px;max-width:100%}
+.opsbus svg{position:absolute;left:10px;top:50%;width:16px;height:16px;margin-top:-8px;color:var(--mute);pointer-events:none}
+.opsbus input{width:100%;padding-left:34px!important;font-size:13px}
+#tbActivos .uc{display:flex;align-items:center;gap:10px}
+#tbActivos .av{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:color-mix(in srgb,var(--acc) 10%,var(--card));color:var(--navy);font-size:12px;font-weight:800}
+#tbActivos tr.tn-bad .av{background:var(--badbg,#fde8e6);color:var(--bad)}#tbActivos tr.tn-warn .av{background:var(--warnbg,#fdf1d6);color:var(--warn)}#tbActivos tr.tn-ok .av{background:var(--okbg,#e4f4ea);color:var(--ok)}
+#tbActivos tr.tn-bad td:first-child{box-shadow:inset 4px 0 0 var(--bad)}#tbActivos tr.tn-warn td:first-child{box-shadow:inset 4px 0 0 var(--warn)}#tbActivos tr.tn-ok td:first-child{box-shadow:inset 4px 0 0 var(--ok)}
+#tbActivos .tmx.chip{display:inline-block;padding:2px 8px;border-radius:7px;font-variant-numeric:tabular-nums}
+#tbActivos .tmx.chip.r{background:var(--badbg,#fde8e6)}#tbActivos .tmx.chip.a{background:var(--warnbg,#fdf1d6)}#tbActivos .tmx.chip.o{background:var(--okbg,#e4f4ea)}
+.tnl{display:inline-flex;align-items:center;gap:5px;margin-left:8px;font-size:11px;font-weight:700;color:var(--ok);vertical-align:middle}.tnl.bad{color:var(--bad)}.tnl.warn{color:var(--warn)}
+@media(min-width:901px) and (max-width:1500px){#tbActivos .av{display:none!important}}
+@media(min-width:901px){#tbActivos td:nth-child(3){white-space:normal!important;min-width:180px}#tbActivos td:nth-child(3) div{display:block!important;margin:2px 0 0!important}}
+@media(min-width:901px){#tbActivos .tnl{display:none}#tbActivos .av{width:32px;height:32px;font-size:11px}#v-ops #opsMetrics .sc{flex-direction:column!important;align-items:stretch!important;gap:6px!important;padding:12px 16px!important}#v-ops #opsMetrics .sc-v{margin-left:0!important;font-size:28px!important}#v-ops #opsMetrics .sc-n{display:block!important;border-top:1px solid var(--line);padding-top:7px;margin-top:2px}}
+@media(max-width:900px){#v-ops #opsMetrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){#v-ops #opsMetrics{grid-template-columns:1fr 1fr!important}#v-ops #opsMetrics .sc:last-child{grid-column:1/-1}.opsbus{width:100%}.opsal-d{display:none}#tbActivos tr.tn-bad{box-shadow:inset 4px 0 0 var(--bad)}#tbActivos tr.tn-warn{box-shadow:inset 4px 0 0 var(--warn)}#tbActivos tr.tn-ok{box-shadow:inset 4px 0 0 var(--ok)}#tbActivos .av{width:30px;height:30px;font-size:11px}.tnl{display:flex;margin:6px 0 0}}
 </style>
 </head>
 <body>
@@ -913,6 +944,7 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
   <section id="v-ops" hidden>
     <div class="hero"><div><p class="ey" id="heroEy"></p><div class="hh" id="heroH"></div><p class="hp">Monitorea y coordina la operación de transporte en tiempo real.</p><div class="hstats"><div class="stats" id="stats"></div><span id="upd2"></span></div></div></div>
     <div class="sc-grid" id="opsMetrics"></div>
+    <div class="opsal" id="opsAlerta" hidden></div>
     <div class="row" id="opsBar" style="margin:0 0 14px;gap:8px;flex-wrap:wrap">
       <button class="btn ham" type="button" id="opsM2" aria-expanded="false" aria-controls="opsProg"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span id="opsM2T">Programación del turno</span></button>
       <span class="mute" id="opsInfo" style="font-size:13px"></span>
@@ -924,6 +956,7 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
           <h2 style="margin:0"><span id="tActTit">Viajes en curso</span></h2>
           <div class="row" style="gap:8px;flex-wrap:wrap"><input type="date" id="fFecha" style="width:auto" aria-label="Fecha (desde hoy en adelante)" title="Ver viajes de otra fecha"><button type="button" class="btn sm" id="fFechaX" hidden>Vigentes</button><select id="fTurno" style="width:auto" aria-label="Turno"></select><select id="fProy" style="width:auto"></select></div>
         </div>
+        <div class="opsfil"><div class="opschips" id="opsChips" role="group" aria-label="Filtrar por alerta"></div><div class="opsbus"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="search" id="fBus" placeholder="Buscar placa, chofer o contenedor…" aria-label="Buscar placa, chofer o contenedor" autocomplete="off"></div></div>
         <div class="scroll" id="tbActivos"></div>
       </div>
     </div>
@@ -2466,19 +2499,26 @@ function renderOpsHero(){
   const cur=turnoNow(),h=ecParts(Date.now()).h,w=String(S.who||'').trim(),nom=w?w.charAt(0).toUpperCase()+w.slice(1).toLowerCase():'';
   $('#heroEy').textContent='TURNO '+cur.turno.toUpperCase()+' · EN CURSO';
   $('#heroH').textContent=(h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches')+(nom?', '+nom:'');
-  const act=activos(),u=usados(),pl=S.A.placas.filter(x=>x.habilitada),ch=S.A.choferes.filter(x=>x.habilitada);
-  const pl0=pl.filter(x=>!u.p.has(x.id)).length,ch0=ch.filter(x=>!u.c.has(x.id)).length,now=Date.now();
+  const act=activos(),u=usados(),pl=S.A.placas.filter(x=>x.habilitada);
   const fin=S.A.viajes.filter(v=>v.estado==='finalizado'&&v.t1&&v.turno===cur.turno&&diaOp(v.t1,cur.turno)===cur.fecha);
-  const prom=(a,b)=>{const L=fin.filter(v=>v[a]&&v[b]&&v[b]>v[a]).map(v=>v[b]-v[a]);return{n:L.length,ms:L.length?L.reduce((x,y)=>x+y,0)/L.length:0}};
-  const avgC=prom('t2','t3'),avgD=prom('t5','t6');
-  let top=null;act.forEach(v=>{const p=v.paso||0,since=(p?v['t'+p]:0)||v.creado,ms=now-since;if(!top||ms>top.ms)top={ms,v,p}});
-  const dn=(n,c)=>`<span class="donut" style="--p:${n};--c:${c}"><span>${n}%</span></span>`;
-  const tp=top?top.ms/60000:0,eTop=top?(tp>=60?'bad':tp>=30?'warn':'ok'):'';
+  /* Unidades asignadas: placas con un viaje en curso ahora (cualquier turno abierto) */
+  const asig=new Set(act.map(v=>v.placa_id||v.placa)).size,nT=act.filter(v=>v.turno!==cur.turno).length;
+  /* Ciclo promedio de los movimientos: del inicio de un viaje al inicio del siguiente de la misma unidad, en este turno (lo calcula el servidor; se descartan ciclos de más de 4 h, igual que en Estadísticas) */
+  const cic=fin.map(v=>+v.ciclo).filter(x=>x>0&&x<=240*60000),avg=cic.length?cic.reduce((a,b)=>a+b,0)/cic.length:null;
+  const dif=avg==null?0:Math.round((avg-META_CICLO)/60000),eC=avg==null?'':avg>META_CICLO?'bad':'ok';
+  const unT=new Set(fin.map(v=>v.placa)).size;
   $('#opsMetrics').innerHTML=
-   estSc('Viajes en curso',String(act.length),'','Turno '+esc(cur.turno.toLowerCase())+(act.filter(v=>v.turno!==cur.turno).length?' · incluye '+act.filter(v=>v.turno!==cur.turno).length+' abierto'+(act.filter(v=>v.turno!==cur.turno).length===1?'':'s')+' de otro turno':''),'',null,'truck')+
-   estSc('Viajes finalizados',String(fin.length),'',`Turno ${esc(cur.turno.toLowerCase())}${fin.length&&pl.length?' · '+(fin.length/pl.length).toFixed(1)+' por unidad':''}`,'',null,'target')+
-   estSc('Carga y descarga · promedio',(avgC.n?fdur(avgC.ms):'—')+' / '+(avgD.n?fdur(avgD.ms):'—'),'',Math.max(avgC.n,avgD.n)?'Carga / descarga · de '+Math.max(avgC.n,avgD.n)+' viaje'+(Math.max(avgC.n,avgD.n)===1?'':'s')+' del turno':'Sin viajes finalizados','',null,'timer')+
-   estSc('Mayor tiempo en estado',top?fdur(top.ms):'—','',top?esc(top.v.placa)+' · '+esc(ESTADOS[top.p]):'Sin viajes en curso',eTop,null,'clock');
+   estSc('Unidades asignadas',String(asig)+`<span class="sc-u">de ${pl.length}</span>`,'',`${act.length} viaje${act.length===1?'':'s'} en curso${nT?' · '+nT+' de otro turno':''} · ${Math.max(0,pl.length-u.p.size)} placa${pl.length-u.p.size===1?'':'s'} libre${pl.length-u.p.size===1?'':'s'}`,'',pl.length?asig/pl.length:null,'truck')+
+   estSc('Viajes finalizados',String(fin.length),'',`Turno ${esc(cur.turno.toLowerCase())}${fin.length&&unT?' · '+(fin.length/unT).toFixed(1).replace('.',',')+' por unidad':' · aún sin viajes cerrados'}`,'',null,'target')+
+   estSc('Ciclo promedio de los movimientos',avg==null?'—':fdur(avg),avg==null?'':avg>META_CICLO?'+'+dif+' min sobre la meta':'Dentro de la meta',avg==null?`Meta: ${META_CICLO/60000} min · aún no hay ciclos medidos en este turno`:`Meta: ${META_CICLO/60000} min · promedio de ${cic.length} ciclo${cic.length===1?'':'s'}`,eC,null,'cycle');
+}
+/* Chips de semáforo y franja de alerta de Viajes en curso (diseño Torre de control de Lovable) */
+function opsFiltros(c){
+  const f=S.fTono||'all',L=[['all','Todas'],['bad','Críticas'],['warn','En atención'],['ok','En tiempo']];
+  const ch=$('#opsChips');if(ch)ch.innerHTML=L.map(([k,t])=>`<button type="button" class="opschip${f===k?' on':''}" data-tono="${k}" aria-pressed="${f===k}">${k==='all'?'':`<i class="dot ${k}"></i>`}${t}<small>${c[k]}</small></button>`).join('');
+  const al=$('#opsAlerta');if(!al)return;
+  al.hidden=!c.bad;
+  if(c.bad)al.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${SC_IC.alert}</svg><span><b>${c.bad} unidad${c.bad===1?'':'es'} requiere${c.bad===1?'':'n'} atención</b><span class="opsal-d"> · 60 min o más en el mismo estado, o en parada.</span></span><button type="button" class="btn sm" data-tono="${f==='bad'?'all':'bad'}">${f==='bad'?'Ver todas':'Revisar unidades'} →</button>`;
 }
 function aplicaAsigPlegada(){const a=$('#opsAhora');if(a)a.classList.remove('cola')}
 function renderOpsBar(){
@@ -2510,6 +2550,12 @@ function renderOps(){
   $('#tActTit').textContent=tsl?'Viajes en curso · turno '+tsl.toLowerCase():'Viajes en curso';
   const cur=turnoNow(),todos=activos(),multiPj=!S.fProy&&new Set(todos.map(v=>v.proyecto)).size>1;
   const prg=(S.A.prog||[]).filter(x=>x.estado==='programado'&&(FF?x.fecha===FF:x.fecha<=cur.fecha)&&(!S.fProy||x.proyecto===S.fProy)&&(!tsl||x.turno===tsl)).filter(x=>!todos.some(v=>v.chofer_id===x.chofer_id&&v.placa_id===x.placa_id&&(!v.turno||v.turno===x.turno))).sort((a,b)=>byText('turno')(a,b)||byText('placa')(a,b));
+  /* semáforo del tiempo en el estado actual: rojo 60 min o más (o en parada), ámbar 30 min o más, verde menos de 30 */
+  const tono=v=>{if(pab[v.placa])return'bad';const p=v.paso||0,m=(Date.now()-((p?v['t'+p]:0)||v.creado))/60000;return m>=60?'bad':m>=30?'warn':'ok'};
+  const cnt={all:act.length,bad:0,warn:0,ok:0};act.forEach(v=>cnt[tono(v)]++);
+  opsFiltros(cnt);
+  const nq=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),q=nq(S.fQ).trim(),fTn=S.fTono||'all',hit=(...a)=>!q||nq(a.join(' ')).includes(q);
+  const actV=act.filter(v=>(fTn==='all'||tono(v)===fTn)&&hit(v.chofer,v.placa,v.contenedor)),prgV=fTn==='all'?prg.filter(x=>hit(x.chofer,x.placa)):[];
   if(!act.length&&!prg.length){
     const otros=(S.A.prog||[]).filter(x=>x.estado==='programado'&&(FF?x.fecha===FF:true)&&x.turno!==tsl).length,fl=FF?' del '+FF.split('-').reverse().join('/'):'';
     box.innerHTML=`<div class="empty">${tsl?'No hay viajes ni programación'+fl+' en el turno '+esc(tsl.toLowerCase())+'.':'No hay viajes en curso.'}${otros?' Hay '+otros+' programado'+(otros===1?'':'s')+' en el otro turno: cambia el filtro de turno.':''} ${FF?'':'Asigna una unidad y un chofer para empezar.'}</div>`;return}
@@ -2517,11 +2563,14 @@ function renderOps(){
     const mismo=up&&uc&&up.chofer_id===x.chofer_id&&uc.placa_id===x.placa_id;
     const av=(up&&!mismo?`<div style="font-size:12px;color:var(--warn)">Placa en uso ahora: ${esc(up.chofer)}</div>`:'')+(uc&&!mismo?`<div style="font-size:12px;color:var(--warn)">Chofer con viaje en curso (${esc(uc.placa)})</div>`:'');
     return`<tr data-rid="${esc(x.id)}" class="prg ${S.rowOpen&&S.rowOpen[x.id]?'open':''}"><td><b>${esc(x.chofer)}</b>${av}</td><td><b>${esc(x.placa)}</b><div style="margin-top:3px">${pj(x.proyecto)}</div><div class="mute" style="font-size:12px">${esc(x.turno)}</div></td><td><div class="mute" style="font-size:12px">${esc(x.operacion)||'—'}</div><div class="mute" style="font-size:12px">${x.auto?'Viajes automáticos':''}</div></td><td><span class="b prgb">PROGRAMADO</span><div class="mute" style="font-size:12px;margin-top:4px">${esc(x.turno.toLowerCase())} del ${esc(x.fecha.split('-').reverse().join('/'))} · aún no le llega al chofer</div></td><td><div class="acts"><button class="btn pri sm playb" data-passign="${esc(x.id)}" title="Enviar al chofer">▶ Enviar</button><button class="btn sm danger" data-pdel="${esc(x.id)}">Quitar</button></div></td></tr>`};
-  box.innerHTML=`<table><thead><tr><th>Chofer</th><th>Placa</th><th>Ruta y contenedor</th><th>Estado</th><th></th></tr></thead><tbody>`+prg.map(filaPrg).join('')+
-  act.map(v=>{const p=v.paso||0,since=(p?v['t'+p]:0)||v.creado,canAuto=B.autoProyectos.includes(v.proyecto),pa=pab[v.placa];
-    return`<tr data-rid="${esc(v.id)}" class="${pa?'enpar ':''}${S.rowOpen&&S.rowOpen[v.id]?'open':''}"><td><b>${esc(v.chofer)}</b><div class="mute" style="font-size:12px;margin-top:3px">Viaje #${v.viaje_no||1}</div></td><td><b>${esc(v.placa)}</b>${multiPj?`<div style="margin-top:3px">${pj(v.proyecto)}</div>`:''}</td>
+  if(!actV.length&&!prgV.length){box.innerHTML=`<div class="empty">No se encontraron viajes con ese filtro. <button type="button" class="btn sm" data-opslimpiar="1">Limpiar filtros</button></div>`;return}
+  const ini=n=>{const w=String(n||'').trim().split(/\s+/);return((w.length>=3?w[2][0]+w[0][0]:(w[0]||'?')[0]+((w[1]||'')[0]||''))||'?').toUpperCase()};
+  const TN={bad:'Requiere atención',warn:'En observación',ok:'En tiempo'};
+  box.innerHTML=`<table><thead><tr><th>Unidad / chofer</th><th>Placa</th><th>Ruta y contenedor</th><th>Estado / tiempo</th><th></th></tr></thead><tbody>`+prgV.map(filaPrg).join('')+
+  actV.map(v=>{const tn=tono(v);const p=v.paso||0,since=(p?v['t'+p]:0)||v.creado,canAuto=B.autoProyectos.includes(v.proyecto),pa=pab[v.placa];
+    return`<tr data-rid="${esc(v.id)}" class="tn-${tn} ${pa?'enpar ':''}${S.rowOpen&&S.rowOpen[v.id]?'open':''}"><td><div class="uc"><span class="av">${esc(ini(v.chofer))}</span><div><b>${esc(v.chofer)}</b><div class="mute" style="font-size:12px;margin-top:3px">Viaje #${v.viaje_no||1}</div></div></div></td><td><b>${esc(v.placa)}</b>${multiPj?`<div style="margin-top:3px">${pj(v.proyecto)}</div>`:''}</td>
     <td>${rutaTxt(v)}${v.operacion&&v.operacion!==v.proyecto?`<div class="mute" style="font-size:12px">${esc(v.operacion)}</div>`:''}<div class="mono" style="font-size:12px;margin-top:2px">${v.contenedor?esc(v.contenedor)+' · '+esc(v.medida):'<span class="mute">Sin contenedor</span>'}${v.observaciones?` · <span class="obsm">${esc(v.observaciones)}</span>`:''}</div></td>
-    <td>${pa?`<span class="b off pbad">EN PARADA</span><div class="pmot">${esc(pa.motivo)}</div><div class="mono" style="font-size:12px">desde ${hora(pa.inicio)} · <span class="pcrono" data-since="${pa.inicio}">${fdur(Date.now()-pa.inicio)}</span></div>`:`<span class="b ${['bl','bl','bl','free','busy','busy'][p]||'busy'}">${ESTADOS[p]}</span><div class="mono" style="font-size:12px;margin-top:3px"><span class="tmx ${((Date.now()-since)/60000)>=60?'r':((Date.now()-since)/60000)>=30?'a':'o'}" data-since="${since}">${fdur(Date.now()-since)}</span> <span class="mute">desde ${hora(since)}</span></div>`}<div class="seg" style="margin-top:6px">${[1,2,3,4,5,6].map(i=>`<i class="${i<=p?'f':''}"></i>`).join('')}</div></td>
+    <td>${pa?`<span class="b off pbad">EN PARADA</span><div class="pmot">${esc(pa.motivo)}</div><div class="mono" style="font-size:12px">desde ${hora(pa.inicio)} · <span class="pcrono" data-since="${pa.inicio}">${fdur(Date.now()-pa.inicio)}</span></div>`:`<span class="b ${['bl','bl','bl','free','busy','busy'][p]||'busy'}">${ESTADOS[p]}</span><div class="mono" style="font-size:12px;margin-top:3px"><span class="tmx chip ${((Date.now()-since)/60000)>=60?'r':((Date.now()-since)/60000)>=30?'a':'o'}" data-since="${since}">${fdur(Date.now()-since)}</span> <span class="mute">desde ${hora(since)}</span></div>`}<div class="seg" style="margin-top:6px">${[1,2,3,4,5,6].map(i=>`<i class="${i<=p?'f':''}"></i>`).join('')}</div><span class="tnl ${tn}">${TN[tn]}</span></td>
     <td><div class="acts"><button class="btn sm" data-amenu="${esc(v.id)}" data-aauto="${canAuto?(v.auto?1:0):-1}" data-apl="${p===0?1:0}">Acciones ▾</button></div></td></tr>`}).join('')+`</tbody></table>`;
 }
 /* Cambio de placa (despacho): la parada del chofer sigue corriendo */
@@ -3571,6 +3620,8 @@ $('#fProy').addEventListener('change',e=>{S.fProy=e.target.value;renderOps()});
 $('#fTurno').addEventListener('change',e=>{S.fTurno=e.target.value;renderOps()});
 $('#fFecha').addEventListener('change',e=>{let v=e.target.value||'';const m=e.target.min;if(v&&m&&v<m)v=m;S.fFecha=v;renderOps()});
 $('#fFechaX').addEventListener('click',()=>{S.fFecha='';renderOps()});
+$('#fBus').addEventListener('input',e=>{S.fQ=e.target.value;renderOps()});
+$('#v-ops').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tono],[data-opslimpiar]');if(!b)return;if(b.dataset.opslimpiar){S.fTono='all';S.fQ='';$('#fBus').value=''}else S.fTono=b.dataset.tono;renderOps()});
 $('#hProy').addEventListener('change',e=>{S.hProy=e.target.value;renderHist()});
 ['hChofer','hPlaca'].forEach(i=>$('#'+i).addEventListener('input',()=>renderHist()));
 ['hDesde','hHasta'].forEach(i=>$('#'+i).addEventListener('change',()=>{renderHist();if(i==='hDesde')cargarViajesDesde($('#hDesde').value)}));
