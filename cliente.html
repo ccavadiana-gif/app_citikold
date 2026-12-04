@@ -73,10 +73,10 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding:8px 16px 24px}
   <section id="vLogin" hidden>
     <div class="card login">
       <h2>Iniciar sesión</h2>
-      <div class="mute" style="font-size:14px">Ingresa con el correo y la contraseña que te entregó Citikold.</div>
+      <div class="mute" style="font-size:14px">Ingresa con el usuario y la contraseña que te entregó Citikold.</div>
       <form id="fLogin" autocomplete="on">
-        <label for="correo">Correo</label>
-        <input type="email" id="correo" name="email" autocomplete="username" required inputmode="email" autocapitalize="off" spellcheck="false">
+        <label for="correo">Usuario</label>
+        <input type="text" id="correo" name="username" autocomplete="username" required autocapitalize="off" autocorrect="off" spellcheck="false">
         <label for="clave">Contraseña</label>
         <input type="password" id="clave" name="password" autocomplete="current-password" required>
         <button class="btn pri" type="submit" id="entrar">Entrar</button>
@@ -105,6 +105,8 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding:8px 16px 24px}
 const SUPA_URL='https://enmeztklllzkvruiluxw.supabase.co';
 const SUPA_KEY='sb_publishable_aHmjv34f0KsV9FzK2NxUIA_5fgQxzB1';  // clave pública; los datos los protege la base (solo cliente_viajes y solo con sesión de cliente)
 const KS='citikoldCliente';
+const DOMINIO='@clientes.citikold.com';  // el usuario «SupervisorTPG» es en Supabase Auth el correo supervisortpg@clientes.citikold.com
+const correoDe=u=>{u=u.trim().toLowerCase();return u.includes('@')?u:u+DOMINIO};
 const ESTADOS=['Asignado, en camino a carga','En punto de carga','Cargando','En ruta a descarga','En punto de descarga','Descargando','Finalizado'];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -166,7 +168,7 @@ function cont(v){return v.contenedor?`<span class="mono">${esc(v.contenedor)}${v
 function render(){
   if(!D)return;
   const ahora=Date.now()+skew,act=D.viajes.filter(v=>v.estado==='activo'),fin=D.viajes.filter(v=>v.estado==='finalizado').sort((a,b)=>b.t6-a.t6);
-  $('#quien').textContent=(D.nombre||(ses&&ses.email)||'')+(D.cliente?' · '+D.cliente:'');
+  $('#quien').textContent=(D.nombre||(ses&&ses.email||'').split('@')[0])+(D.cliente?' · '+D.cliente:'');
   $('#tit').textContent='Viajes en curso · turno '+String(D.turno||'').toLowerCase()+' del '+fmtD.format(new Date(D.ini));
   const ciclos=fin.filter(v=>v.t1&&v.t6).map(v=>v.t6-v.t1),prom=ciclos.length?ciclos.reduce((a,b)=>a+b,0)/ciclos.length:null;
   $('#kpi').innerHTML=`<span class="stat"><b>${act.length}</b>en curso</span><span class="stat"><b>${fin.length}</b>finalizados</span><span class="stat"><b>${new Set(D.viajes.map(v=>v.placa)).size}</b>unidades</span><span class="stat"><b>${fdur(prom)}</b>duración promedio del viaje</span>`;
@@ -187,11 +189,11 @@ async function cerrar(silencio){const s=ses;guardar(null);if(s){try{await authPo
 $('#fLogin').addEventListener('submit',async e=>{
   e.preventDefault();const b=$('#entrar'),er=$('#lErr');er.hidden=true;b.disabled=true;b.textContent='Entrando…';
   try{
-    guardar(sesDe(await authPost('token?grant_type=password',{email:$('#correo').value.trim().toLowerCase(),password:$('#clave').value})));
+    guardar(sesDe(await authPost('token?grant_type=password',{email:correoDe($('#correo').value),password:$('#clave').value})));
     $('#clave').value='';iniciar();
   }catch(x){
     er.hidden=false;
-    er.textContent=x.status===400||x.code==='invalid_credentials'||x.code==='invalid_grant'?'Correo o contraseña incorrectos.':x.status===429?'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.':/confirm/i.test(x.message)?'Tu correo aún no está confirmado. Escribe a Citikold.':'No se pudo iniciar sesión: '+x.message;
+    er.textContent=x.status===400||x.code==='invalid_credentials'||x.code==='invalid_grant'?'Usuario o contraseña incorrectos.':x.status===429?'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.':/confirm/i.test(x.message)?'Tu usuario aún no está activado. Escribe a Citikold.':'No se pudo iniciar sesión: '+x.message;
   }finally{b.disabled=false;b.textContent='Entrar'}
 });
 $('#salir').addEventListener('click',()=>cerrar(false));
