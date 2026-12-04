@@ -4,6 +4,16 @@
 -- El cliente entra con correo y contraseña reales (Supabase Auth) en
 -- https://ccavadiana-gif.github.io/app_citikold/cliente.html
 -- Solo puede llamar a cliente_viajes(): no puede leer tablas ni usar api().
+-- Usuario: en la pantalla se escribe solo el usuario (p. ej. SupervisorTPG); en Supabase Auth
+-- es el correo usuario@clientes.citikold.com (en minúsculas). No se envía ningún correo.
+--
+-- Dar acceso a un cliente:
+--   1) Authentication > Users > Add user > Create new user:
+--      correo supervisortpg@clientes.citikold.com, la contraseña, y marcar «Auto Confirm User».
+--   2) insert into clientes_acceso (correo, nombre, cliente)
+--      values ('supervisortpg@clientes.citikold.com', 'Supervisor TPG', 'TPG')
+--      on conflict (correo) do update set nombre = excluded.nombre, cliente = excluded.cliente, activo = true;
+-- Quitar el acceso: update clientes_acceso set activo = false where correo = 'supervisortpg@clientes.citikold.com';
 -- Se puede ejecutar más de una vez.
 -- =====================================================================
 
