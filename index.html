@@ -1783,6 +1783,7 @@ function estSemCmpHtml(all,p,ult){
   const sel=(f,cur)=>`<select data-f="${f}">${lista.map(k=>`<option value="${k}"${k===cur?' selected':''}>${esc(etq(k))}</option>`).join('')}</select>`;
   const facDe=k=>{if(!S.fac)return null;const g=estSemRango(k);if(g.y!==y0)return null;const r=S.fac.rows.find(x=>+x.semana===g.n);if(!r)return null;
     const n={};Object.keys(r).forEach(c=>{n[c]=c==='nota'?r[c]:Number(r[c])});const a=facAgg([n],S.fac.param);return{tot:a.tot,fh:a.fh,fi:a.fi,pct:a.pct,mov:a.movTot,sinH:a.sinH,pen:a.pen,vh:a.vh}};
+  const[O,N]=A<B?[A,B]:[B,A];   // columnas en orden de fechas: la semana más antigua a la izquierda, la más reciente a la derecha
   const dA=estSemDatos(porSem.get(A)||[],ult),dB=estSemDatos(porSem.get(B)||[],ult),fA=facDe(A),fB=facDe(B);
   const min1=v=>estF1(v)+' min',pts=v=>estNum(v*100,1)+' pts';
   // [indicador, clave, formato, mejor ('up' | 'down' | ''), es porcentaje (diferencia en puntos), fuente]
@@ -1795,12 +1796,12 @@ function estSemCmpHtml(all,p,ult){
     const va=a&&a[k]!=null?a[k]:null,vb=b&&b[k]!=null?b[k]:null;
     let dif='<span class="sd">—</span>';
     if(va!=null&&vb!=null){
-      const d=va-vb,cero=Math.abs(d)<1e-9,tono=cero||!mejor?'':((d>0)===(mejor==='up')?'ok':'bad');
+      const d=vb-va,cero=Math.abs(d)<1e-9,tono=cero||!mejor?'':((d>0)===(mejor==='up')?'ok':'bad');
       const num=cero?'0':(d>0?'+':'−')+(esPct?pts(Math.abs(d)):fm(Math.abs(d)).replace(/^−/,''));
-      const rel=esPct||!vb?'':`<small>${cero?'0 %':(d>0?'▲ +':'▼ −')+estNum(Math.abs(d/vb)*100,1)+' %'}</small>`;
+      const rel=esPct||!va?'':`<small>${cero?'0 %':(d>0?'▲ +':'▼ −')+estNum(Math.abs(d/va)*100,1)+' %'}</small>`;
       dif=`<b class="${tono}">${num}</b>${rel}`;
     }
-    return`<div class="ecr"><span class="ecl">${t}</span><span class="ecv">${va==null?SD:fm(va)}</span><span class="ecv vb">${vb==null?SD:fm(vb)}</span><span class="ecd">${dif}</span></div>`;
+    return`<div class="ecr"><span class="ecl">${t}</span><span class="ecv vb">${va==null?SD:fm(va)}</span><span class="ecv">${vb==null?SD:fm(vb)}</span><span class="ecd">${dif}</span></div>`;
   };
   const gA=estSemRango(A),gB=estSemRango(B),cab=(g,k)=>`<span class="ecv">S${g.n}<small>${fdm(g.lun)} al ${fdm(g.dom)}${k===hoyW?' · en curso':''}</small></span>`;
   const filt=p.placa||p.chofer||p.turno;
@@ -1809,14 +1810,14 @@ function estSemCmpHtml(all,p,ult){
   else if(!S.fac)facNota=S.estFacErr?'No se pudo cargar la facturación: '+esc(S.estFacErr):'Cargando la facturación…';
   else{const falta=[[A,fA],[B,fB]].filter(x=>!x[1]).map(x=>'semana '+estSemRango(x[0]).n);if(falta.length)facNota='Sin dato de facturación para la '+falta.join(' y la ')+': aún no está cargado el reporte de TPG de esa semana en Facturación.'}
   return`<section class="card est-cmp">
-    <div class="est-nota">Semana elegida frente a la semana con la que se compara. La diferencia es elegida menos comparada: verde si mejora, rojo si empeora.${filt?' Los datos de la app respetan los filtros de placa, chofer y turno; la facturación es de toda la operación TPG.':''}</div>
+    <div class="est-nota">Las semanas se ordenan por fecha: la anterior a la izquierda y la más reciente a la derecha. La diferencia es cuánto cambió de la anterior a la más reciente (el % se calcula sobre la anterior): verde si mejoró, rojo si empeoró.${filt?' Los datos de la app respetan los filtros de placa, chofer y turno; la facturación es de toda la operación TPG.':''}</div>
     <div class="est-cmp-sel"><label>Semana${sel('cmpA',A)}</label><label>Comparar con${sel('cmpB',B)}</label></div>
     <div class="est-cmp-t">
-      <div class="ecr ech"><span class="ecl">Indicador</span>${cab(gA,A)}${cab(gB,B).replace('class="ecv"','class="ecv vb"')}<span class="ecd">Diferencia</span></div>
+      <div class="ecr ech"><span class="ecl">Indicador</span>${cab(estSemRango(O),O).replace('class="ecv"','class="ecv vb"')}${cab(estSemRango(N),N)}<span class="ecd">Diferencia S${estSemRango(N).n} vs S${estSemRango(O).n}</span></div>
       <div class="ecg">Operación · viajes de la app</div>
-      ${OP.map(r=>fila(r,dA,dB)).join('')}
+      ${OP.map(r=>O===A?fila(r,dA,dB):fila(r,dB,dA)).join('')}
       <div class="ecg">Facturación TPG</div>
-      ${puede('fac')&&S.fac?FA.map(r=>fila(r,fA,fB)).join(''):''}
+      ${puede('fac')&&S.fac?FA.map(r=>O===A?fila(r,fA,fB):fila(r,fB,fA)).join(''):''}
     </div>
     ${facNota?`<div class="est-nota" style="margin:10px 0 0">${facNota}</div>`:''}
     ${A===hoyW||B===hoyW?'<div class="est-nota" style="margin:6px 0 0">La semana en curso todavía no termina: sus viajes y unidades siguen sumando. Viajes por hora y por turno cuentan solo turnos completos.</div>':''}
