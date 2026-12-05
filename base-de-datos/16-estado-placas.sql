@@ -51,8 +51,7 @@ begin
   end if;
   return new;
 end $$;
-drop trigger if exists placas_estado_sync on placas;
-create trigger placas_estado_sync before insert or update on placas for each row execute function placas_estado_sync();
+create or replace trigger placas_estado_sync before insert or update on placas for each row execute function placas_estado_sync();
 
 -- Estado inicial: las placas inactivas quedan Fuera de servicio, las demás Operativas.
 update placas set estado = case when habilitada then 'Operativa' else 'Fuera de servicio' end,
