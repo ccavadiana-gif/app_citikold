@@ -772,6 +772,19 @@ nav .mas-sheet .salir{display:none}
 #estBox .est-k>div:first-child{color:var(--estp)}
 .est-g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
 .est-g2c{margin-bottom:16px}.est-g2c>.card{margin-bottom:0}
+/* Producción semanal de choferes (lista tipo watchlist) */
+.wl-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.wl-h h2{margin:0;display:flex;align-items:center;gap:8px}
+.wl-h svg{width:20px;height:20px;flex:none;color:var(--ok)}
+.wl-r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;margin-top:8px;border-radius:10px;background:rgba(127,127,127,.09)}
+.wl-l{min-width:0;display:flex;flex-direction:column;gap:2px}
+.wl-l b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wl-l span{font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wl-v{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-variant-numeric:tabular-nums}
+.wl-v b{font-size:17px}
+.wl-v span{font-size:13px;font-weight:700;color:var(--mute)}
+.wl-v .up{color:var(--ok)}.wl-v .dn{color:var(--bad)}
+.wl-m{display:block;width:100%;margin-top:10px;padding:6px;text-align:center;font-weight:700;font-size:13px;color:var(--acc);background:none;border:0;cursor:pointer}
 .est-ax{fill:var(--mute);font-size:11px}
 .est-val{fill:var(--ink,#0b2a5b);font-size:13px;font-weight:700}.est-val.sm{font-size:10px}.est-val.cero{fill:var(--mute);font-weight:600}
 .est-h{display:grid;grid-template-columns:minmax(70px,9rem) 1fr auto;gap:8px;align-items:center;font-size:13.5px;margin-bottom:8px}
@@ -1652,6 +1665,35 @@ function estTurnoActual(){   // turno que se trabaja ahora, con la hora de Ecuad
   return{turno,dia,hora:g.hour+':'+g.minute,horas:Math.min(EST_H,Math.max(.25,t))};
 }
 
+/* Producción semanal de choferes: viajes de la semana y cambio contra la semana anterior.
+   Solo lectura y sin consultas nuevas: sale de los mismos movimientos de Estadísticas (el recorrido MUELLE → T2/T3/T4/R8 ya cuenta como 2 viajes).
+   Si la semana está en curso, se compara con los mismos días de la semana anterior. */
+function estProdSemHtml(all,p,ult){
+  const bs=all.filter(r=>(!p.placa||r.placa===p.placa)&&(!p.turno||r.turno===p.turno));
+  if(!bs.length||!ult)return'';
+  const R=estSemRango(p.semana||estSem(ult).k),mas=(s,n)=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+  const ini=R.lun,fin=R.dom<ult?R.dom:ult,enCurso=R.dom>ult;
+  const n=Math.max(1,Math.round((Date.parse(fin)-Date.parse(ini))/864e5)+1),ini2=mas(ini,-7),fin2=mas(ini2,n-1);
+  const g=new Map(),get=c=>{if(!g.has(c))g.set(c,{chofer:c,v:0,prev:0,t:new Set()});return g.get(c)};
+  for(const r of bs){
+    if(r.dia_op>=ini&&r.dia_op<=fin){const d=get(r.chofer);d.v++;d.t.add(r.dia_op+'|'+r.turno)}
+    else if(r.dia_op>=ini2&&r.dia_op<=fin2)get(r.chofer).prev++;
+  }
+  const lista=[...g.values()].filter(d=>d.v>0).sort((a,b)=>b.v-a.v||(a.chofer<b.chofer?-1:1));
+  const sin=[...g.values()].filter(d=>d.v===0&&d.prev>0).length;
+  const fd=s=>estFd(s).slice(0,5),ver=S.estProdAll?lista:lista.slice(0,7);
+  const fila=d=>{
+    const dl=d.prev?(d.v-d.prev)/d.prev:null,cls=dl==null||Math.abs(dl)<.0005?'':dl>0?'up':'dn';
+    const txt=dl==null?'Nuevo':Math.abs(dl)<.0005?'0,0 %':(dl>0?'▲ +':'▼ −')+estNum(Math.abs(dl)*100,1)+' %';
+    return`<div class="wl-r"><div class="wl-l"><b>${esc(d.chofer)}</b><span>${d.t.size} ${d.t.size===1?'turno':'turnos'} · ${estF1(d.v/d.t.size)} por turno</span></div><div class="wl-v"><b>${estF(d.v)}</b><span class="${cls}">${txt}</span></div></div>`;
+  };
+  return`<section class="card"><div class="wl-h"><h2><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>Producción semanal de choferes</h2><span class="est-nota" style="margin:0">Semana ${R.n} · ${fd(ini)} al ${fd(fin)}</span></div>
+    <div class="est-nota">Viajes de la semana por chofer y cambio contra la semana anterior${enCurso?' (los mismos '+n+(n===1?' día':' días')+')':''}. Sigue los filtros de semana, placa y turno.</div>
+    ${lista.length?ver.map(fila).join(''):'<div class="empty">Sin viajes en esta semana</div>'}
+    ${lista.length>7?`<button class="wl-m" data-act="prodall">${S.estProdAll?'Ver solo los 7 primeros':'Ver los '+lista.length+' choferes'}</button>`:''}
+    ${sin?`<div class="est-nota" style="margin-top:8px">${sin} ${sin===1?'chofer trabajó':'choferes trabajaron'} la semana anterior y esta semana no tiene viajes.</div>`:''}</section>`;
+}
+
 /* ---------- dibujo ---------- */
 const estStep=max=>{const raw=Math.max(1,max)/4,mag=10**Math.floor(Math.log10(raw)),n=raw/mag;return(n<=1?1:n<=2?2:n<=5?5:10)*mag};
 function estBars(rows,lab,tip,W,ceros){
@@ -2036,6 +2078,7 @@ ${filInner}  </div>
     ${estSc('Tiempo parado',estHm(parTot),'',estF(parSel.length)+' paradas de la unidad por causa nuestra',parTot?'warn':'',null,'pause')}
     ${estSc('Horas perdidas (terminal)',estHm(ptTot),'',ptCic.length?estF(ptExc.length)+' de '+estF(ptCic.length)+' ciclos pasaron de 30 min':'Aún no hay ciclos medidos',ptTot?'warn':'',null,'hourglass')}
   </div>
+  ${vivo||hist?'':estProdSemHtml(all,p,ult)}
   <section class="card"><h2>${hTit}</h2><div class="est-nota">${hNota}</div>${chart}</section>
   ${vivo?'':`<section class="card"><h2>${hist?'Tendencia mensual':'Tendencia semanal'}</h2><div class="est-nota">${hist?'Mes a mes. Respeta los filtros de placa, chofer y turno. El último punto, hueco, es el mes en curso':'Semana a semana. Respeta los filtros de placa, chofer y turno. El último punto, hueco, es la semana en curso o incompleta'}</div>
     <div class="est-g2"><div><div class="est-sub2">Ciclo mediano por viaje, en minutos. Línea punteada: meta de 30</div>${tend[0]}</div><div><div class="est-sub2">Viajes con demora, como parte del total</div>${tend[1]}</div></div></section>`}
@@ -2315,6 +2358,7 @@ function renderFac_(){
     if(a==='vivo'){estP.vivo=estP.vivo?null:'1';estP.hist=null}
     else if(a==='hist'){estP.hist=estP.hist?null:'1';estP.vivo=null}
     else if(a==='reset'){['desde','hasta','semana','turno','placa','chofer'].forEach(k=>estP[k]=null)}
+    else if(a==='prodall'){S.estProdAll=!S.estProdAll}
     else if(a==='reload'){S.estErr='';S.estFail=0;loadEst();return}
     else if(a==='cmpcarga'){ccCargar('').then(()=>renderEst());renderEst();return}
     renderEst();
