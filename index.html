@@ -3273,7 +3273,7 @@ function renderCatalog(name){
     :col.t==='turno'?`<td><select data-f="turno">${opts(B.turnos,'—',x.turno)}</select></td>`
     :`<td><input data-f="${col.f}" value="${esc(x[col.f]||'')}" ${col.upper?'style="text-transform:uppercase"':''}></td>`).join('')+
   (name==='placas'?`<td><select data-f="estado" class="est-${estCls(x.estado)}">${opts(PL_EST,null,x.estado||'Operativa')}</select>${x.estado&&x.estado!=='Operativa'?`<div class="mute" style="font-size:11.5px;margin-top:3px">desde ${fecha(x.estado_desde)}${x.estado_nota?' · '+esc(x.estado_nota):''}</div>`:''}</td>
-   <td>${used.has(x.id)?'<span class="b busy">En viaje</span>':x.estado&&x.estado!=='Operativa'?`<span class="b off">${esc(x.estado)}</span>`:!x.habilitada?'<span class="b off">Inactivo</span>':'<span class="b free">Libre</span>'}</td>`
+   <td>${used.has(x.id)?'<span class="b busy">En viaje</span>':x.estado===PL_OTRO?`<span class="b busy">${esc(x.estado_nota?'En '+x.estado_nota:'En otro proyecto')}</span>`:x.estado&&x.estado!=='Operativa'?`<span class="b off">${esc(x.estado)}</span>`:!x.habilitada?'<span class="b off">Inactivo</span>':'<span class="b free">Libre</span>'}</td>`
   :(()=>{const s=chSit(x);return`<td><select data-f="situacion" class="est-${sitCls(s)}">${opts(CH_SIT,null,s)}</select>${s!=='Activo'?`<div class="mute" style="font-size:11.5px;margin-top:3px">desde ${fecha(x.situacion_desde)}${x.situacion_nota?' · '+esc(x.situacion_nota):''}</div>`:''}</td>
    <td>${used.has(x.id)?'<span class="b busy">En viaje</span>':s==='Activo'?'<span class="b free">Libre</span>':s==='Trabajando en otro proyecto'?`<span class="b busy">${esc(x.situacion_nota?'En '+x.situacion_nota:'En otro proyecto')}</span>`:`<span class="b off">${esc(s)}</span>`}</td>`})())+`
    <td><button class="btn sm danger" data-del="${esc(x.id)}">Eliminar</button></td></tr>`).join('')+`</tbody></table>`;
@@ -3283,15 +3283,17 @@ function proyTodos(){return B.proyectosHist||B.proyectos}
 function primeroDelProyecto(proy){return(a,b)=>((a.proyecto===proy?0:1)-(b.proyecto===proy?0:1))||String(a.placa).localeCompare(String(b.placa))}
 function placaOperativa(p){return p.habilitada&&(!p.proyecto||B.proyectos.includes(p.proyecto))}
 /* Estado de cada unidad: Operativa (se puede asignar), En taller o Fuera de servicio (no se asigna) */
-const PL_EST=['Operativa','En taller','Fuera de servicio'];
-const estCls=e=>e==='En taller'?'warn':e==='Fuera de servicio'?'bad':'ok';
-const estN=(n,e)=>n+' '+(e==='Operativa'?(n===1?'operativa':'operativas'):e==='En taller'?'en taller':'fuera de servicio');
+const PL_OTRO='Trabajando en otro proyecto';   // se puede asignar (habilitada); la nota dice en cuál proyecto
+const PL_EST=['Operativa',PL_OTRO,'En taller','Fuera de servicio'];
+const estCls=e=>e==='En taller'||e===PL_OTRO?'warn':e==='Fuera de servicio'?'bad':'ok';
+const estN=(n,e)=>n+' '+(e==='Operativa'?(n===1?'operativa':'operativas'):e===PL_OTRO?'en otro proyecto':e==='En taller'?'en taller':'fuera de servicio');
 async function placaEstadoPedir(ids,estado,nombre){
   const quien=ids.length===1?(nombre||'la placa'):ids.length+' placas';
   const enViaje=ids.filter(id=>usados().p.has(id)).length;
-  const r=await dlg({tono:estado==='Operativa'?'info':'warn',icono:'wrench',titulo:estado==='Operativa'?'¿Marcar '+quien+' como operativa?':'¿Marcar '+quien+' '+(estado==='En taller'?'en taller':'fuera de servicio')+'?',
-    texto:(estado==='Operativa'?'Vuelve a salir para asignar viajes.':'No sale para asignar viajes hasta que la marques operativa.')+(enViaje&&estado!=='Operativa'?'\n'+(enViaje===1?'Está en un viaje en curso: el viaje sigue, pero no se crea el siguiente. Usa Cambiar placa si hace falta.':enViaje+' están en viaje: esos viajes siguen, pero no se crea el siguiente.'):''),
-    si:'Sí, marcar',campos:estado==='Operativa'?[]:[{k:'nota',tipo:'text',label:'Motivo (opcional)',ph:estado==='En taller'?'Ej.: cambio de embrague':'Ej.: siniestro, sin matrícula'}]});
+  const asignable=estado==='Operativa'||estado===PL_OTRO;
+  const r=await dlg({tono:asignable?'info':'warn',icono:'wrench',titulo:estado==='Operativa'?'¿Marcar '+quien+' como operativa?':'¿Marcar '+quien+' '+(estado===PL_OTRO?'como trabajando en otro proyecto':estado==='En taller'?'en taller':'fuera de servicio')+'?',
+    texto:(asignable?'Sigue saliendo para asignar viajes.':'No sale para asignar viajes hasta que la marques operativa.')+(enViaje&&!asignable?'\n'+(enViaje===1?'Está en un viaje en curso: el viaje sigue, pero no se crea el siguiente. Usa Cambiar placa si hace falta.':enViaje+' están en viaje: esos viajes siguen, pero no se crea el siguiente.'):''),
+    si:'Sí, marcar',campos:estado==='Operativa'?[]:estado===PL_OTRO?[{k:'nota',tipo:'select',label:'¿En qué proyecto?',opts:proyTodos().map(p=>[p,p])}]:[{k:'nota',tipo:'text',label:'Motivo (opcional)',ph:estado==='En taller'?'Ej.: cambio de embrague':'Ej.: siniestro, sin matrícula'}]});
   if(!r)return false;
   try{const n=await run('api_placaEstado',S.pin,ids,estado,(r&&r.nota)||'');toast(estN(n,estado).replace(/^(\d+) /,'$1 placa'+(n===1?' ':'s ')))}catch(err){toast(msg(err));return false}
   return true;
@@ -3331,7 +3333,7 @@ function flotaHtml(tt,rows,compacto){
   const nV={};rows.forEach(v=>{if(v.estado==='finalizado')nV[v.placa]=(nV[v.placa]||0)+1});
   const g={};PL_EST.forEach(e=>g[e]=0);P.forEach(p=>g[est(p)]++);
   const pres=turnoPrestadas(rows),pk=Object.keys(pres).sort();
-  const tag=e=>e==='Operativa'?'az':e==='En taller'?'am':'rj';
+  const tag=e=>e==='Operativa'?'az':e==='En taller'||e===PL_OTRO?'am':'rj';
   if(compacto){   // PNG de cierre: operativas en chips (placa y viajes); taller y fuera de servicio con desde y motivo
     const pj=p=>proys.length>1?` <i>${esc(p.proyecto)}</i>`:'';
     const grupo=e=>{const L=P.filter(p=>est(p)===e);if(!L.length)return'';
