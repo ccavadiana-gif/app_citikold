@@ -691,6 +691,9 @@ nav .mas-sheet .salir{display:none}
 #reporte-cierre-export .rc-obs{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--warnbg);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent)}
 #reporte-cierre-export .rc-obs b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--warn);margin-bottom:4px}
 #reporte-cierre-export .rc-obs div{white-space:pre-wrap;font-size:13.5px}
+#reporte-cierre-export table.flota th:nth-child(n){width:auto}
+.flota-h{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.flota-op{font-size:12.5px;color:var(--mute);margin-top:8px;line-height:1.5}.flota-op b{color:var(--ink)}
 #reporte-cierre-export .rc-f{margin-top:16px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
 
 /* encabezados tipo banner: vidrio azul con el logo de fondo */
@@ -1045,6 +1048,7 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
       <div id="tKpi" style="margin-bottom:14px"></div>
       <div class="scroll" id="tPorChofer"></div>
     </div>
+    <div class="card"><h2>Estado de la flota</h2><div id="tFlota"></div></div>
     <div class="card"><h2>Viajes del turno</h2><div class="scroll" id="tViajes"></div></div>
   </section>
 
@@ -2647,7 +2651,7 @@ function turnoTablaHtml(D){
     gl.map(x=>{
       const p=x.n/META_TURNO,im=incU(x.placas),cp=x.c.length?x.c.reduce((a,b)=>a+b,0)/x.c.length:null;
       const pc=T_SEM[pctCls(p)],lento=cp!=null&&(cp>90*60000||(ciclo&&cp>ciclo*1.5));
-      return `<tr><td>${esc(x.chofer)}</td><td style="white-space:nowrap"><b>${[...x.placas].map(esc).join(', ')}</b></td><td class="mono"><b>${x.n}</b></td>`+
+      return `<tr><td>${esc(x.chofer)}</td><td style="white-space:nowrap">${[...x.placas].map(pl=>`<b>${esc(pl)}</b>${placaProy(pl)?` <span class="mute" style="font-size:11px">${esc(placaProy(pl))}</span>`:''}`).join(', ')}</td><td class="mono"><b>${x.n}</b></td>`+
         `<td><div class="tpb ${pc==='ok'?'':pc}"><div class="bar"><i style="width:${Math.min(100,Math.round(p*100))}%"></i></div><span><b>${Math.round(p*100)}%</b> (faltan ${Math.max(0,META_TURNO-x.n)})</span></div></td>`+
         `<td class="mono">${(x.n/HORAS_TURNO).toFixed(2)}</td><td class="mono">${lento?`<span class="tbd rj">${fdur(cp)}</span>`:fdur(cp)}</td><td class="mono">${im||'—'}</td>`+
         `<td>${x.ahora?`<span class="tbd ${x.ahora}">${T_AHORA[x.ahora]}</span>`:'<span class="mute">—</span>'}</td></tr>`}).join('')+`</tbody></table>`;
@@ -2661,6 +2665,7 @@ function turnoExportHtml(tt,D,obs,quien,cuando){
   return `<div class="rc-h"><h1>REPORTE DE CIERRE DE TURNO</h1><div class="rc-m"><span>Fecha: <b>${esc(tt.fecha.split('-').reverse().join('/'))}</b></span><span>Turno: <b>${esc(tt.turno)}</b></span><span>Proyecto: <b>${esc(tt.proy||'Todos los proyectos')}</b></span></div></div>`+
     turnoCardsHtml(D)+
     (D.rows.length?turnoTablaHtml(D):'<div class="mute" style="padding:10px 0">No hay viajes en este turno.</div>')+
+    `<div class="sc-sec">Estado de la flota</div>`+flotaHtml(tt.proy)+
     (obs?`<div class="rc-obs"><b>Observación del turno</b><div>${esc(obs)}</div></div>`:'')+
     `<div class="rc-f">Generado por: <b>${esc(quien)}</b> • Fecha y hora exacta: <b>${esc(cuando)}</b></div>`;
 }
@@ -2713,6 +2718,7 @@ function renderTurnoTab(){
   const D=turnoDatos(tt),rows=D.rows;
   $('#tInfo').textContent=tt.turno==='Nocturno'?'Turno nocturno: los viajes registrados antes de las 12:00 cuentan en el día anterior.':'Turno diurno.';
   $('#tKpi').innerHTML=turnoCardsHtml(D);
+  $('#tFlota').innerHTML=flotaHtml(tt.proy);
   if(!rows.length){$('#tPorChofer').innerHTML='<div class="empty">No hay viajes en este turno.</div>';$('#tViajes').innerHTML='';return}
   $('#tPorChofer').innerHTML=turnoTablaHtml(D);
   const lst=rows.slice().sort((a,b)=>refMs(b)-refMs(a));
@@ -3020,30 +3026,60 @@ function renderCatalog(name){
   if(!all.length){box.innerHTML=`<div class="empty">Aún no hay ${name}. Agrégalos arriba, pégalos en la hoja de Google Sheets o usa el menú Operaciones → Generar datos de prueba.</div>`;return}
   const rows=all.filter(x=>(!pf||(pf==='__none'?!x.proyecto:x.proyecto===pf))&&(!q||String(x[c.main]).toLowerCase().includes(q)||String(x.telefono||'').includes(q))).sort(byText(c.main));
   if(name==='placas')renderLotePlacas(rows);
-  box.innerHTML=`<table><thead><tr>${c.th.map(t=>`<th>${t}</th>`).join('')}<th>Habilitado</th><th>Estado</th><th></th></tr></thead><tbody>`+
+  box.innerHTML=`<table><thead><tr>${c.th.map(t=>`<th>${t}</th>`).join('')}<th>${name==='placas'?'Estado de la unidad':'Habilitado'}</th><th>${name==='placas'?'Ahora':'Estado'}</th><th></th></tr></thead><tbody>`+
   rows.map(x=>`<tr data-id="${esc(x.id)}">`+c.cols.map(col=>
     col.t==='tipo'?`<td><select data-f="tipo">${opts(B.tipos,null,x.tipo)}</select></td>`
     :col.t==='proy'?`<td><select data-f="proyecto">${opts(proyTodos().concat(x.proyecto&&!proyTodos().includes(x.proyecto)?[x.proyecto]:[]),'—',x.proyecto)}</select></td>`
     :col.t==='turno'?`<td><select data-f="turno">${opts(B.turnos,'—',x.turno)}</select></td>`
     :`<td><input data-f="${col.f}" value="${esc(x[col.f]||'')}" ${col.upper?'style="text-transform:uppercase"':''}></td>`).join('')+
-  `<td><input type="checkbox" data-f="habilitada" ${x.habilitada?'checked':''}></td>
-   <td>${used.has(x.id)?'<span class="b busy">En viaje</span>':!x.habilitada?'<span class="b off">Inactivo</span>':'<span class="b free">Libre</span>'}</td>
+  (name==='placas'?`<td><select data-f="estado" class="est-${estCls(x.estado)}">${opts(PL_EST,null,x.estado||'Operativa')}</select>${x.estado&&x.estado!=='Operativa'?`<div class="mute" style="font-size:11.5px;margin-top:3px">desde ${fecha(x.estado_desde)}${x.estado_nota?' · '+esc(x.estado_nota):''}</div>`:''}</td>
+   <td>${used.has(x.id)?'<span class="b busy">En viaje</span>':x.estado&&x.estado!=='Operativa'?`<span class="b off">${esc(x.estado)}</span>`:!x.habilitada?'<span class="b off">Inactivo</span>':'<span class="b free">Libre</span>'}</td>`
+  :`<td><input type="checkbox" data-f="habilitada" ${x.habilitada?'checked':''}></td>
+   <td>${used.has(x.id)?'<span class="b busy">En viaje</span>':!x.habilitada?'<span class="b off">Inactivo</span>':'<span class="b free">Libre</span>'}</td>`)+`
    <td><button class="btn sm danger" data-del="${esc(x.id)}">Eliminar</button></td></tr>`).join('')+`</tbody></table>`;
 }
 /* Placas por proyecto: cada placa tiene su proyecto (su casa), pero puede trabajar en cualquiera; al asignar salen primero las del proyecto */
 function proyTodos(){return B.proyectosHist||B.proyectos}
 function primeroDelProyecto(proy){return(a,b)=>((a.proyecto===proy?0:1)-(b.proyecto===proy?0:1))||String(a.placa).localeCompare(String(b.placa))}
 function placaOperativa(p){return p.habilitada&&(!p.proyecto||B.proyectos.includes(p.proyecto))}
+/* Estado de cada unidad: Operativa (se puede asignar), En taller o Fuera de servicio (no se asigna) */
+const PL_EST=['Operativa','En taller','Fuera de servicio'];
+const estCls=e=>e==='En taller'?'warn':e==='Fuera de servicio'?'bad':'ok';
+const estN=(n,e)=>n+' '+(e==='Operativa'?(n===1?'operativa':'operativas'):e==='En taller'?'en taller':'fuera de servicio');
+async function placaEstadoPedir(ids,estado,nombre){
+  const quien=ids.length===1?(nombre||'la placa'):ids.length+' placas';
+  const enViaje=ids.filter(id=>usados().p.has(id)).length;
+  const r=await dlg({tono:estado==='Operativa'?'info':'warn',icono:'wrench',titulo:estado==='Operativa'?'¿Marcar '+quien+' como operativa?':'¿Marcar '+quien+' '+(estado==='En taller'?'en taller':'fuera de servicio')+'?',
+    texto:(estado==='Operativa'?'Vuelve a salir para asignar viajes.':'No sale para asignar viajes hasta que la marques operativa.')+(enViaje&&estado!=='Operativa'?'\n'+(enViaje===1?'Está en un viaje en curso: el viaje sigue, pero no se crea el siguiente. Usa Cambiar placa si hace falta.':enViaje+' están en viaje: esos viajes siguen, pero no se crea el siguiente.'):''),
+    si:'Sí, marcar',campos:estado==='Operativa'?[]:[{k:'nota',tipo:'text',label:'Motivo (opcional)',ph:estado==='En taller'?'Ej.: cambio de embrague':'Ej.: siniestro, sin matrícula'}]});
+  if(!r)return false;
+  try{const n=await run('api_placaEstado',S.pin,ids,estado,(r&&r.nota)||'');toast(estN(n,estado).replace(/^(\d+) /,'$1 placa'+(n===1?' ':'s ')))}catch(err){toast(msg(err));return false}
+  return true;
+}
+const placaProy=pl=>{const x=((S.A&&S.A.placas)||[]).find(p=>p.placa===pl);return x?x.proyecto:''};
+function flotaHtml(proy){
+  const P=((S.A&&S.A.placas)||[]).filter(p=>!proy||p.proyecto===proy);
+  if(!P.length)return'<div class="mute">No hay placas.</div>';
+  const g={};PL_EST.forEach(e=>g[e]=[]);P.forEach(p=>(g[p.estado||(p.habilitada?'Operativa':'Fuera de servicio')]||g['Fuera de servicio']).push(p));
+  const fuera=g['En taller'].concat(g['Fuera de servicio']).sort((a,b)=>(a.estado_desde||0)-(b.estado_desde||0));
+  const op=g['Operativa'].sort((a,b)=>String(a.proyecto).localeCompare(String(b.proyecto))||String(a.placa).localeCompare(String(b.placa)));
+  const porP={};op.forEach(p=>{(porP[p.proyecto||'Sin proyecto']=porP[p.proyecto||'Sin proyecto']||[]).push(p.placa)});
+  return `<div class="flota-h">${PL_EST.map(e=>`<span class="tbd ${e==='Operativa'?'az':e==='En taller'?'am':'rj'}"><b>${estN(g[e].length,e)}</b></span>`).join('')}</div>`+
+    (fuera.length?`<div class="scroll"><table class="flota"><thead><tr><th>Placa</th><th>Proyecto</th><th>Estado</th><th>Desde</th><th>Motivo</th></tr></thead><tbody>`+
+      fuera.map(p=>`<tr><td><b>${esc(p.placa)}</b></td><td>${esc(p.proyecto||'—')}</td><td><span class="tbd ${p.estado==='En taller'?'am':'rj'}">${esc(p.estado)}</span></td><td class="mono">${fecha(p.estado_desde)}</td><td>${esc(p.estado_nota||'—')}</td></tr>`).join('')+`</tbody></table></div>`
+      :'<div class="mute">Ninguna unidad en taller ni fuera de servicio.</div>')+
+    `<div class="flota-op">${Object.keys(porP).map(k=>`<div><b>Operativas ${esc(k)} (${porP[k].length}):</b> ${porP[k].map(esc).join(', ')}</div>`).join('')}</div>`;
+}
 function renderLotePlacas(rows){
   const all=S.A.placas||[],box=$('#lote-placas');if(!box)return;
-  const cnt={};all.forEach(x=>{const k=x.proyecto||'Sin proyecto';(cnt[k]=cnt[k]||{a:0,i:0})[x.habilitada?'a':'i']++});
-  const resumen=Object.keys(cnt).sort().map(k=>`<span class="stat"><b>${esc(k)}</b> ${cnt[k].a} activa${cnt[k].a===1?'':'s'}${cnt[k].i?' · '+cnt[k].i+' inactiva'+(cnt[k].i===1?'':'s'):''}${k!=='Sin proyecto'&&!B.proyectos.includes(k)?' · <i>proyecto sin viajes</i>':''}</span>`).join(' ');
-  const inact=rows.filter(x=>!x.habilitada).length,pf=$('#p-placas').value;
+  const cnt={};all.forEach(x=>{const k=x.proyecto||'Sin proyecto';(cnt[k]=cnt[k]||{});const e=x.estado||(x.habilitada?'Operativa':'Fuera de servicio');cnt[k][e]=(cnt[k][e]||0)+1});
+  const resumen=Object.keys(cnt).sort().map(k=>`<span class="stat"><b>${esc(k)}</b> ${PL_EST.filter(e=>cnt[k][e]).map(e=>estN(cnt[k][e],e)).join(' · ')}</span>`).join(' ');
+  const pf=$('#p-placas').value;
   box.innerHTML=`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${resumen}</div>`+
    (rows.length?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center"><span>${rows.length} placa${rows.length===1?'':'s'} en la lista:</span>
-    ${inact?`<button class="btn sm pri" data-lote-act>Activar ${inact===rows.length?'todas':'las '+inact+' inactivas'}</button>`:''}
+    <select id="lote-est" style="width:auto">${opts(PL_EST,'Marcar como…')}</select><button class="btn sm pri" data-lote-est>Marcar</button>
     <select id="lote-proy" style="width:auto">${opts(proyTodos().filter(p=>p!==pf),'Pasar a proyecto…')}</select>
-    <button class="btn sm" data-lote-proy>Pasar y activar</button></div>`:'');
+    <button class="btn sm" data-lote-proy>Pasar</button></div>`:'');
   S.loteIds=rows.map(x=>x.id);
 }
 async function placasLote(cambios,txt){
@@ -3055,6 +3091,11 @@ async function catalogEdit(name,e){
   const t=e.target,tr=t.closest('tr');if(!tr||!t.dataset.f)return;
   const val=t.type==='checkbox'?t.checked:t.value;
   const item=S.A[name].find(x=>x.id===tr.dataset.id);if(!item||item[t.dataset.f]===val)return;
+  if(name==='placas'&&t.dataset.f==='estado'){
+    const ok=await placaEstadoPedir([item.id],val,item.placa);
+    if(!ok){t.value=item.estado||'Operativa';return}
+    await loadAdmin(true);if(!editingCatalog())renderCatalog(name);return;
+  }
   try{await run('api_saveItem',S.pin,name,{id:tr.dataset.id,[t.dataset.f]:val})}catch(err){toast(msg(err))}
   await loadAdmin(true);if(!editingCatalog())renderCatalog(name);
 }
@@ -3541,8 +3582,8 @@ document.addEventListener('click',e=>{
   else if(t.dataset.liberar)armBtn(t,'Liberar',()=>adminCall('api_release',t.dataset.liberar).then(()=>toast('Unidad y chofer liberados')));
   else if(t.dataset.auto)adminCall('api_toggleAuto',t.dataset.auto).then(r=>{if(r!==undefined)toast(r?'Modo automático activado':'Modo automático desactivado')});
   else if(t.dataset.del)armBtn(t,'Eliminar',()=>adminCall('api_deleteItem',S.tab,t.dataset.del));
-  else if('loteAct' in t.dataset)dlg({tono:'info',titulo:t.textContent+'?',texto:'Quedan disponibles para asignar viajes en su proyecto.',si:'Sí, activar'}).then(ok=>{if(ok)placasLote({habilitada:true},'{n} placas activadas')});
-  else if('loteProy' in t.dataset){const pr=$('#lote-proy').value;if(!pr){toast('Elige el proyecto');return}const n=(S.loteIds||[]).length;dlg({tono:'info',titulo:'¿Pasar '+n+' placa'+(n===1?'':'s')+' a '+pr+'?',texto:'Quedan activas; al asignar viajes de '+pr+' salen primero, y pueden trabajar en cualquier proyecto.',si:'Sí, pasar a '+pr}).then(ok=>{if(ok)placasLote({proyecto:pr,habilitada:true},'{n} placas pasadas a '+pr+' y activadas')})}
+  else if('loteEst' in t.dataset){const es=$('#lote-est').value;if(!es){toast('Elige el estado');return}placaEstadoPedir(S.loteIds||[],es).then(async ok=>{if(ok){await loadAdmin(true);renderCatalog('placas')}})}
+  else if('loteProy' in t.dataset){const pr=$('#lote-proy').value;if(!pr){toast('Elige el proyecto');return}const n=(S.loteIds||[]).length;dlg({tono:'info',titulo:'¿Pasar '+n+' placa'+(n===1?'':'s')+' a '+pr+'?',texto:'Su estado no cambia. Al asignar viajes de '+pr+' salen primero, y pueden trabajar en cualquier proyecto.',si:'Sí, pasar a '+pr}).then(ok=>{if(ok)placasLote({proyecto:pr},'{n} placas pasadas a '+pr)})}
   else if('fill' in t.dataset)adminCall('api_fillBlanks').then(r=>{if(r)toast(`Repartidos: ${r.placas} placas, ${r.choferes} choferes (proyecto)`)});
   else if(t.dataset.paso)registrarPaso(t.dataset.paso,t);
   else if(t.dataset.next)siguienteViaje(t.dataset.next,t);
