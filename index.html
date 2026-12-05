@@ -1212,7 +1212,7 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
     <div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:12px">
         <h2 style="margin:0">Placas</h2>
-        <div class="row"><select id="p-placas" style="width:auto"></select><input id="q-placas" placeholder="Buscar placa…" style="width:200px"></div>
+        <div class="row"><button class="btn" data-rec-xls>Reporte de recursos (Excel)</button><select id="p-placas" style="width:auto"></select><input id="q-placas" placeholder="Buscar placa…" style="width:200px"></div>
       </div>
       <div id="blank-placas"></div>
       <div id="lote-placas"></div>
@@ -1231,7 +1231,7 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
     <div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:12px">
         <h2 style="margin:0">Choferes</h2>
-        <div class="row"><button class="btn" id="btnPins">Copiar nombres y PIN</button><select id="p-choferes" style="width:auto"></select><select id="s-choferes" style="width:auto"><option value="">Todas las situaciones</option><option>Activo</option><option>Trabajando en otro proyecto</option><option>Sin permiso de ingreso</option><option>Desvinculado</option><option>Inactivo</option></select><input id="q-choferes" placeholder="Buscar chofer…" style="width:200px"></div>
+        <div class="row"><button class="btn" data-rec-xls>Reporte de recursos (Excel)</button><button class="btn" id="btnPins">Copiar nombres y PIN</button><select id="p-choferes" style="width:auto"></select><select id="s-choferes" style="width:auto"><option value="">Todas las situaciones</option><option>Activo</option><option>Trabajando en otro proyecto</option><option>Sin permiso de ingreso</option><option>Desvinculado</option><option>Inactivo</option></select><input id="q-choferes" placeholder="Buscar chofer…" style="width:200px"></div>
       </div>
       <textarea id="pinOut" rows="6" hidden style="width:100%;margin-bottom:12px"></textarea>
       <div id="blank-choferes"></div>
@@ -3238,6 +3238,67 @@ async function histDescargar(){
     toast('Descargado: '+filas.length+' viajes'+aviso);
   }catch(e){toast(msg(e))}
   finally{S.hDesc=false;const b2=$('#btnXls');if(b2){b2.disabled=false;b2.textContent='Descargar Excel'}}
+
+}
+/* Reporte de recursos (un solo Excel): dónde está cada placa y cada chofer, y cuáles trabajan en otro proyecto.
+   Hojas: Resumen · Unidades · Choferes · En otro proyecto. El otro es el reporte de producción (Historial › Descargar Excel). */
+async function recursosDescargar(){
+  if(S.recDesc||!S.A)return;
+  const r=await dlg({tono:'info',titulo:'Descargar reporte de recursos',texto:'Un solo Excel con las unidades, los choferes y quiénes trabajan en otro proyecto.',si:'Descargar',
+    campos:[{k:'per',tipo:'select',label:'Viajes a considerar',opts:[['0','Hoy (día operativo)'],['6','Últimos 7 días'],['29','Últimos 30 días']],val:'6'}]});
+  if(!r)return;
+  S.recDesc=true;toast('Preparando reporte…');
+  try{
+    const fd=iso=>iso?iso.split('-').reverse().join('/'):'';
+    const hasta=turnoNow().fecha,desde=shiftDay(hasta,-Number(r.per||0));
+    const v1=await cargarViajesDesde(desde);
+    const aviso=v1&&desde<v1?' (solo hay viajes cargados desde el '+fd(v1)+')':'';
+    const X=await ccXlsx();
+    const P=S.A.placas||[],C=S.A.choferes||[],OTRO_C=CH_SIT[1];
+    const aP={},aC={};activos().forEach(v=>{aP[v.placa_id]=v;aC[v.chofer_id]=v});
+    const vs=S.A.viajes.filter(v=>['finalizado','activo','liberado'].includes(v.estado)).filter(v=>{const d=diaOp(v.creado,v.turno);return d>=desde&&d<=hasta});
+    const agg=key=>{const m={};vs.forEach(v=>{const k=v[key];if(!k)return;const p=v.proyecto||'—',o=m[k]=m[k]||{n:0,por:{},ult:{},ultT:0};o.n++;o.por[p]=(o.por[p]||0)+1;o.ult[p]=Math.max(o.ult[p]||0,v.creado);o.ultT=Math.max(o.ultT,v.creado)});return m};
+    const uP=agg('placa_id'),uC=agg('chofer_id');
+    const porTxt=o=>o?Object.entries(o.por).sort((a,b)=>b[1]-a[1]).map(([p,n])=>p+': '+n).join(' · '):'';
+    const fuera=(casa,o)=>o&&casa?Object.entries(o.por).filter(([p])=>p!==casa&&p!=='—'):[];
+    const fuTxt=(casa,o)=>fuera(casa,o).map(([p,n])=>p+' ('+n+')').join(', ');
+    const det=(nota,desde_)=>(desde_?'desde '+fEc(desde_):'')+(nota?(desde_?' · ':'')+nota:'');
+    const estP=p=>p.estado||(p.habilitada?'Operativa':'Fuera de servicio');
+    const ahoraP=p=>{const v=aP[p.id],e=estP(p);return v?'En viaje · '+(v.proyecto||''):e==='Operativa'?'Libre':e===PL_OTRO?'Libre · en '+(p.estado_nota||'otro proyecto'):e};
+    const dondeP=p=>{const v=aP[p.id];return v&&v.proyecto?v.proyecto:estP(p)===PL_OTRO&&p.estado_nota?p.estado_nota:(p.proyecto||'')};
+    const ahoraC=c=>{const v=aC[c.id],s=chSit(c);return v?'En viaje · '+(v.proyecto||''):s==='Activo'?'Libre':s===OTRO_C?'Libre · en '+(c.situacion_nota||'otro proyecto'):s};
+    const dondeC=c=>{const v=aC[c.id];return v&&v.proyecto?v.proyecto:chSit(c)===OTRO_C&&c.situacion_nota?c.situacion_nota:(c.proyecto||'')};
+    const cmp=(a,b)=>String(a).localeCompare(String(b),'es');
+    const ordP=[...P].sort((a,b)=>cmp(a.proyecto||'~',b.proyecto||'~')||(PL_EST.indexOf(estP(a))-PL_EST.indexOf(estP(b)))||cmp(a.placa,b.placa));
+    const ordC=[...C].sort((a,b)=>cmp(a.proyecto||'~',b.proyecto||'~')||(CH_SIT.indexOf(chSit(a))-CH_SIT.indexOf(chSit(b)))||cmp(a.nombre,b.nombre));
+    const hojaU=[['Placa','Tipo','Proyecto (casa)','Estado','Detalle','Ahora','Proyecto donde está','Chofer actual','Viajes del período','Viajes por proyecto','Usada en otro proyecto','Último viaje']].concat(
+      ordP.map(p=>{const o=uP[p.id];return[String(p.placa||'').trim(),p.tipo||'',p.proyecto||'',estP(p),estP(p)==='Operativa'?'':det(p.estado_nota,p.estado_desde),ahoraP(p),dondeP(p),aP[p.id]?aP[p.id].chofer:'',o?o.n:0,porTxt(o),fuTxt(p.proyecto,o),o?fEc(o.ultT):'']}));
+    const hojaC=[['Chofer','Proyecto (casa)','Turno','Situación','Detalle','Ahora','Proyecto donde está','Placa actual','Viajes del período','Viajes por proyecto','Trabajó en otro proyecto','Último viaje']].concat(
+      ordC.map(c=>{const o=uC[c.id],s=chSit(c);return[String(c.nombre||'').trim(),c.proyecto||'',c.turno||'',s,s==='Activo'?'':det(c.situacion_nota,c.situacion_desde),ahoraC(c),dondeC(c),aC[c.id]?aC[c.id].placa:'',o?o.n:0,porTxt(o),fuTxt(c.proyecto,o),o?fEc(o.ultT):'']}));
+    const hojaO=[['Tipo','Placa / Chofer','Proyecto (casa)','Trabaja en','Origen del dato','Viajes del período','Último viaje']];
+    const otroFila=(tipo,nombre,casa,o,declarado)=>{const vistos=new Set();
+      fuera(casa,o).sort((a,b)=>b[1]-a[1]).forEach(([p,n])=>{vistos.add(p);hojaO.push([tipo,nombre,casa,p,declarado&&declarado===p?'Viajes y marcada en Recursos':'Viajes',n,fEc(o.ult[p])])});
+      if(declarado&&!vistos.has(declarado))hojaO.push([tipo,nombre,casa,declarado,'Marcada en Recursos (sin viajes en el período)',0,'']);};
+    ordP.forEach(p=>otroFila('Placa',String(p.placa||'').trim(),p.proyecto||'',uP[p.id],estP(p)===PL_OTRO?(p.estado_nota||'Otro proyecto'):''));
+    ordC.forEach(c=>otroFila('Chofer',String(c.nombre||'').trim(),c.proyecto||'',uC[c.id],chSit(c)===OTRO_C?(c.situacion_nota||'Otro proyecto'):''));
+    const proys=[...new Set([...proyTodos(),...P.map(p=>p.proyecto),...C.map(c=>c.proyecto)].filter(Boolean))];
+    const aquiP={},aquiC={};
+    P.forEach(p=>fuera(p.proyecto,uP[p.id]).forEach(([q])=>{aquiP[q]=(aquiP[q]||0)+1}));
+    C.forEach(c=>fuera(c.proyecto,uC[c.id]).forEach(([q])=>{aquiC[q]=(aquiC[q]||0)+1}));
+    const n=(L,f)=>L.filter(f).length;
+    const resumen=[['Reporte de recursos'],['Generado',fEc(Date.now())],['Período de viajes',fd(desde)+(desde===hasta?'':' al '+fd(hasta))],['En viaje ahora',Object.keys(aP).length+' placas · '+Object.keys(aC).length+' choferes'],[],
+      ['Proyecto','Placas','Operativas','Trabajando en otro proyecto','En taller','Fuera de servicio','Choferes','Activos','Trabajando en otro proyecto','Sin permiso de ingreso','Desvinculados','Inactivos','Placas de otro proyecto usadas aquí','Choferes de otro proyecto usados aquí']]
+      .concat(proys.map(q=>{const pp=P.filter(p=>p.proyecto===q),cc=C.filter(c=>c.proyecto===q);return[q,pp.length,n(pp,p=>estP(p)==='Operativa'),n(pp,p=>estP(p)===PL_OTRO),n(pp,p=>estP(p)==='En taller'),n(pp,p=>estP(p)==='Fuera de servicio'),cc.length,n(cc,c=>chSit(c)==='Activo'),n(cc,c=>chSit(c)===OTRO_C),n(cc,c=>chSit(c)==='Sin permiso de ingreso'),n(cc,c=>chSit(c)==='Desvinculado'),n(cc,c=>chSit(c)==='Inactivo'),aquiP[q]||0,aquiC[q]||0]}));
+    const ws=(aoa,w,filtro)=>{const s=X.utils.aoa_to_sheet(aoa);s['!cols']=w.map(x=>({wch:x}));if(filtro&&aoa.length>1)s['!autofilter']={ref:'A1:'+X.utils.encode_col(aoa[0].length-1)+aoa.length};return s};
+    const wb=X.utils.book_new();
+    X.utils.book_append_sheet(wb,ws(resumen,[22,10,11,16,10,12,10,9,16,14,13,10,18,18],false),'Resumen');
+    X.utils.book_append_sheet(wb,ws(hojaU,[11,10,14,20,34,26,18,32,12,26,22,17],true),'Unidades');
+    X.utils.book_append_sheet(wb,ws(hojaC,[34,14,10,26,34,26,18,12,12,26,22,17],true),'Choferes');
+    X.utils.book_append_sheet(wb,ws(hojaO,[9,34,14,14,38,14,17],true),'En otro proyecto');
+    X.writeFile(wb,'Reporte_Recursos_'+hasta+'.xlsx');
+    toast('Descargado: '+P.length+' placas · '+C.length+' choferes · '+(hojaO.length-1)+' en otro proyecto'+aviso);
+  }catch(e){toast(msg(e))}
+  finally{S.recDesc=false}
 }
 function csv(){
   const rows=histRows(),head=['Fecha','Proyecto','Turno','Placa','Chofer','Operacion','Origen','Destino','Contenedor','Medida','Observaciones','Estado','Auto','t1_llegada_carga','t2_cargando','t3_salida_carga','t4_llegada_descarga','t5_ingreso_descarga','t6_salida_descarga',...METRICAS.map(m=>m.k+' (min)'),'Incidencias'];
@@ -3869,6 +3930,7 @@ document.addEventListener('click',e=>{
   else if(t.dataset.liberar)armBtn(t,'Liberar',()=>adminCall('api_release',t.dataset.liberar).then(()=>toast('Unidad y chofer liberados')));
   else if(t.dataset.auto)adminCall('api_toggleAuto',t.dataset.auto).then(r=>{if(r!==undefined)toast(r?'Modo automático activado':'Modo automático desactivado')});
   else if(t.dataset.del)armBtn(t,'Eliminar',()=>adminCall('api_deleteItem',S.tab,t.dataset.del));
+  else if('recXls' in t.dataset)recursosDescargar();
   else if('loteEst' in t.dataset){const es=$('#lote-est').value;if(!es){toast('Elige el estado');return}placaEstadoPedir(S.loteIds||[],es).then(async ok=>{if(ok){await loadAdmin(true);renderCatalog('placas')}})}
   else if('loteProy' in t.dataset){const pr=$('#lote-proy').value;if(!pr){toast('Elige el proyecto');return}const n=(S.loteIds||[]).length;dlg({tono:'info',titulo:'¿Pasar '+n+' placa'+(n===1?'':'s')+' a '+pr+'?',texto:'Su estado no cambia. Al asignar viajes de '+pr+' salen primero, y pueden trabajar en cualquier proyecto.',si:'Sí, pasar a '+pr}).then(ok=>{if(ok)placasLote({proyecto:pr},'{n} placas pasadas a '+pr)})}
   else if('fill' in t.dataset)adminCall('api_fillBlanks').then(r=>{if(r)toast(`Repartidos: ${r.placas} placas, ${r.choferes} choferes (proyecto)`)});
