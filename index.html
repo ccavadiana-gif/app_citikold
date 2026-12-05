@@ -1688,7 +1688,7 @@ function estProdSemHtml(all,p,ult){
     return`<div class="wl-r"><div class="wl-l"><b>${esc(d.chofer)}</b><span>${d.t.size} ${d.t.size===1?'turno':'turnos'} · ${estF1(d.v/d.t.size)} por turno</span></div><div class="wl-v"><b>${estF(d.v)}</b><span class="${cls}">${txt}</span></div></div>`;
   };
   return`<section class="card"><div class="wl-h"><h2><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>Producción semanal de choferes</h2><span class="est-nota" style="margin:0">Semana ${R.n} · ${fd(ini)} al ${fd(fin)}</span></div>
-    <div class="est-nota">Viajes de la semana por chofer y cambio contra la semana anterior${enCurso?' (los mismos '+n+(n===1?' día':' días')+')':''}. Sigue los filtros de semana, placa y turno.</div>
+    <div class="est-nota">Viajes de la semana por chofer y cambio contra la semana anterior${enCurso?' (los mismos '+n+(n===1?' día':' días')+')':''}. Solo viajes registrados en la app (no incluye el Forms anterior). Sigue los filtros de semana, placa y turno.</div>
     ${lista.length?ver.map(fila).join(''):'<div class="empty">Sin viajes en esta semana</div>'}
     ${lista.length>7?`<button class="wl-m" data-act="prodall">${S.estProdAll?'Ver solo los 7 primeros':'Ver los '+lista.length+' choferes'}</button>`:''}
     ${sin?`<div class="est-nota" style="margin-top:8px">${sin} ${sin===1?'chofer trabajó':'choferes trabajaron'} la semana anterior y esta semana no tiene viajes.</div>`:''}</section>`;
