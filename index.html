@@ -983,6 +983,12 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
         <input type="password" id="pin" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" required placeholder="PIN de despacho" aria-label="PIN">
         <div class="row" style="margin-top:14px"><button class="btn pri" type="submit">Entrar</button><button class="btn" type="button" id="btnLoginCancel">Cancelar</button></div>
       </form>
+      <details id="rescate" style="margin-top:14px"><summary class="mute" style="cursor:pointer;font-size:13px">¿Bloqueado? Usar código de rescate</summary>
+        <form id="fRescate" autocomplete="off" style="margin-top:8px">
+          <input type="text" id="rescCod" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" required placeholder="Código de rescate" aria-label="Código de rescate">
+          <div class="row" style="margin-top:8px"><button class="btn" type="submit">Desbloquear este equipo</button></div>
+        </form>
+      </details>
     </div>
   </section>
 
@@ -1393,6 +1399,8 @@ function activos(){return S.A?S.A.viajes.filter(v=>v.estado==='activo').sort((a,
 function usados(){const a=activos();return{p:new Set(a.map(v=>v.placa_id)),c:new Set(a.map(v=>v.chofer_id))}}
 function saveLocal(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
 function loadLocal(k){try{return localStorage.getItem(k)}catch(e){return null}}
+// Identificador al azar de este teléfono o computador: el servidor lo usa para contar los intentos de PIN por dispositivo.
+function devId(){let c=loadLocal('opsCid');if(!c){c=Math.random().toString(36).slice(2,12)+Date.now().toString(36);saveLocal('opsCid',c)}return c}
 
 
 /* -------- confirmar con doble toque ------------------------------- */
@@ -3829,7 +3837,7 @@ document.addEventListener('click',e=>{
 });
 $('#fLogin').addEventListener('submit',async e=>{
   e.preventDefault();
-  let cid=loadLocal('opsCid');if(!cid){cid=Math.random().toString(36).slice(2,12)+Date.now().toString(36);saveLocal('opsCid',cid)}
+  const cid=devId();
   const pin=$('#pin').value.trim()+'~'+cid;
   try{
     const ac=await run('api_acceso',pin);S.pin=pin;$('#pin').value='';
@@ -3837,6 +3845,11 @@ $('#fLogin').addEventListener('submit',async e=>{
     else{S.mode='admin';S.rol=(ac&&ac.rol)||'admin';S.who=(ac&&ac.n)||'';S.tab=puede('ops')?'ops':(PERM_TABS[S.rol]||['ops'])[0];show(S.tab);setCarga(true,'Cargando '+secNombre(S.tab)+'…');await loadAdmin()}
   }
   catch(err){toast(msg(err));$('#pin').value=''}
+});
+$('#fRescate').addEventListener('submit',async e=>{
+  e.preventDefault();
+  try{await run('api_rescate',$('#rescCod').value.trim()+'~'+devId());$('#rescCod').value='';$('#rescate').open=false;toast('Equipo desbloqueado. Escribe tu PIN de nuevo.')}
+  catch(err){toast(msg(err));$('#rescCod').value=''}
 });
 $('#fProg').addEventListener('submit',progAdd);
 $('#fProg').addEventListener('change',e=>{if(e.target.name==='proyecto'&&S.A)renderProg()});
@@ -3874,7 +3887,7 @@ document.addEventListener('submit',async e=>{
   const id=$('#drvName').value,pin=$('#drvPin').value.trim();
   if(!id){toast('Elige tu nombre');return}
   if(!/^\d{4,13}$/.test(pin)){toast('Escribe tu número de cédula (solo números)');return}
-  try{S.ds=await run('api_login',id,pin);S.driverId=id;S.dpin=pin;S.edit=null;saveLocal('opsDriver',JSON.stringify({id,pin}));pickKey='';renderDriverMain(true)}
+  try{S.ds=await run('api_login',id,pin+'~'+devId());S.driverId=id;S.dpin=pin+'~'+devId();S.edit=null;saveLocal('opsDriver',JSON.stringify({id,pin}));pickKey='';renderDriverMain(true)}
   catch(err){toast(msg(err));$('#drvPin').value=''}
 });
 document.addEventListener('input',e=>{
@@ -3915,7 +3928,7 @@ setInterval(()=>{
 /* ====================== ARRANQUE ====================== */
 (async()=>{
   let sv0=null;try{sv0=JSON.parse(loadLocal('opsDriver')||'null')}catch(e){}
-  const pDs=sv0&&sv0.id&&sv0.pin?run('api_driverState',sv0.id,sv0.pin).then(r=>({r}),e=>({e})):null;   // en paralelo con api_base
+  const pDs=sv0&&sv0.id&&sv0.pin?run('api_driverState',sv0.id,sv0.pin+'~'+devId()).then(r=>({r}),e=>({e})):null;   // en paralelo con api_base
   try{B=await run('api_base')}
   catch(e){$('#banner').innerHTML=`<div class="banner">No se pudo cargar la app: ${esc(msg(e))}</div>`;return}
   if(!B.lugares||!B.rutaChofer||!B.observaciones||!B.siguienteProyectos||!B.checklist||!B.motivos){
@@ -3940,7 +3953,7 @@ setInterval(()=>{
     $('#add-'+n).elements.proyecto.innerHTML=selP.length===1?opts(selH,null,selP[0]):opts(selH,'Proyecto');
   }
   $('#add-placas').elements.tipo.innerHTML=opts(B.tipos);
-  try{const sv=JSON.parse(loadLocal('opsDriver')||'null');if(sv&&B.choferes.some(c=>c.id===sv.id)){S.driverId=sv.id;S.dpin=sv.pin}}catch(e){}
+  try{const sv=JSON.parse(loadLocal('opsDriver')||'null');if(sv&&B.choferes.some(c=>c.id===sv.id)){S.driverId=sv.id;S.dpin=sv.pin+'~'+devId()}}catch(e){}
   show('driver');renderDriverMain(true);
   if(S.driverId){
     const pr=pDs?await pDs:null;
