@@ -697,6 +697,48 @@ nav .mas-sheet .salir{display:none}
 .flota-h{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
 .flota-op{font-size:12.5px;color:var(--mute);margin-top:8px;line-height:1.5}.flota-op b{color:var(--ink)}
 #reporte-cierre-export .rc-f{margin-top:16px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
+/* PNG de cierre compacto: todo en una sola imagen */
+#reporte-cierre-export{padding:20px 22px 14px}
+#reporte-cierre-export .rc-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:8px;margin-bottom:10px}
+#reporte-cierre-export .rc-h h1{font-size:19px}
+#reporte-cierre-export .rc-m{margin-top:0;gap:6px}
+#reporte-cierre-export .rc-m span{font-size:12px;padding:2px 10px}
+#reporte-cierre-export .tk-grid{gap:8px;margin-bottom:10px}
+#reporte-cierre-export .sc{gap:5px;padding:10px 10px 9px;border-radius:12px;box-shadow:0 1px 2px rgba(8,43,92,.06)}
+#reporte-cierre-export .sc-bar{height:3px}
+#reporte-cierre-export .sc-h{gap:7px}
+#reporte-cierre-export .sc-i{width:24px;height:24px;border-radius:8px}
+#reporte-cierre-export .sc-i svg{width:14px;height:14px}
+#reporte-cierre-export .sc h3{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#reporte-cierre-export .sc-v{font-size:24px}
+#reporte-cierre-export .sc-u{font-size:11px;margin-left:4px}
+#reporte-cierre-export .sc-p{height:6px}
+#reporte-cierre-export .sc-t{font-size:11px;padding:1px 8px}
+#reporte-cierre-export .sc-n{font-size:10.5px;line-height:1.3}
+#reporte-cierre-export table{font-size:11px}
+#reporte-cierre-export th:nth-child(1){width:27%}#reporte-cierre-export th:nth-child(2){width:15%}#reporte-cierre-export th:nth-child(3){width:6%}#reporte-cierre-export th:nth-child(4){width:19%}#reporte-cierre-export th:nth-child(5){width:6%}#reporte-cierre-export th:nth-child(6){width:9%}#reporte-cierre-export th:nth-child(7){width:6%}#reporte-cierre-export th:nth-child(8){width:12%}
+#reporte-cierre-export th{font-size:8.5px;padding:3px 4px}
+#reporte-cierre-export td{padding:3px 4px;line-height:1.2}
+#reporte-cierre-export td br{display:none}
+#reporte-cierre-export td .tbd{font-size:10px;padding:1px 7px}
+#reporte-cierre-export td .tbd.am[style]{font-size:9px!important;padding:0 5px!important;margin:0 0 0 3px!important;vertical-align:1px}
+#reporte-cierre-export .tpb{gap:5px}
+#reporte-cierre-export .tpb .bar{height:6px;min-width:36px}
+#reporte-cierre-export .tpb span{font-size:10.5px}
+#reporte-cierre-export .sc-sec{margin:12px 0 5px;font-size:11px}
+#reporte-cierre-export .fl-g{display:flex;gap:8px;align-items:flex-start;margin-bottom:5px}
+#reporte-cierre-export .fl-l{flex:none;width:118px;font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;text-align:center}
+#reporte-cierre-export .fl-g.az .fl-l{background:rgba(23,105,194,.13);color:var(--acc)}#reporte-cierre-export .fl-g.am .fl-l{background:var(--warnbg);color:var(--warn)}#reporte-cierre-export .fl-g.rj .fl-l{background:var(--badbg);color:var(--bad)}
+#reporte-cierre-export .fl-i{display:flex;flex-wrap:wrap;gap:4px}
+#reporte-cierre-export .fl-c{font-size:11px;padding:2px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);white-space:nowrap}
+#reporte-cierre-export .fl-c i{font-style:normal;color:var(--mute)}#reporte-cierre-export .fl-c em{font-style:normal;font-weight:700;color:var(--acc)}
+#reporte-cierre-export .fl-g.am .fl-c{border-color:color-mix(in srgb,var(--warn) 30%,transparent)}#reporte-cierre-export .fl-g.rj .fl-c{border-color:color-mix(in srgb,var(--bad) 30%,transparent)}
+#reporte-cierre-export .rc-pres{margin-top:8px;padding:6px 10px;font-size:11px;line-height:1.4}
+#reporte-cierre-export .rc-pres .fl-c{background:#fff;border-color:color-mix(in srgb,var(--warn) 30%,transparent)}
+#reporte-cierre-export .rc-obs{margin-top:8px;padding:6px 10px;display:flex;gap:10px;align-items:baseline}
+#reporte-cierre-export .rc-obs b{margin:0;flex:none;font-size:10.5px}
+#reporte-cierre-export .rc-obs div{font-size:12px}
+#reporte-cierre-export .rc-f{margin-top:10px;padding-top:6px;font-size:11px}
 
 /* encabezados tipo banner: vidrio azul con el logo de fondo */
 .card.est-head.hb{position:relative;overflow:hidden;color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:16px;padding:20px 24px;background:linear-gradient(120deg,rgba(8,43,95,.94) 0%,rgba(20,86,160,.84) 55%,rgba(37,132,215,.68) 100%)!important;-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 10px 28px rgba(8,43,95,.22),inset 0 1px 0 rgba(255,255,255,.4)!important}
@@ -2667,7 +2709,7 @@ function turnoExportHtml(tt,D,obs,quien,cuando){
   return `<div class="rc-h"><h1>REPORTE DE CIERRE DE TURNO</h1><div class="rc-m"><span>Fecha: <b>${esc(tt.fecha.split('-').reverse().join('/'))}</b></span><span>Turno: <b>${esc(tt.turno)}</b></span><span>Proyecto: <b>${esc(tt.proy||'Todos los proyectos')}</b></span></div></div>`+
     turnoCardsHtml(D)+
     (D.rows.length?turnoTablaHtml(D):'<div class="mute" style="padding:10px 0">No hay viajes en este turno.</div>')+
-    `<div class="sc-sec">Estado de mis placas</div>`+flotaHtml(tt,D.rows)+
+    flotaHtml(tt,D.rows,true)+
     (obs?`<div class="rc-obs"><b>Observación del turno</b><div>${esc(obs)}</div></div>`:'')+
     `<div class="rc-f">Generado por: <b>${esc(quien)}</b> • Fecha y hora exacta: <b>${esc(cuando)}</b></div>`;
 }
@@ -3064,14 +3106,24 @@ function turnoPrestadas(rows){   // placa -> {casa, n viajes, proyectos donde tr
   const m={};rows.forEach(v=>{const c=placaProy(v.placa);if(!c||c===v.proyecto)return;const o=m[v.placa]=m[v.placa]||{casa:c,n:0,en:new Set()};if(v.estado==='finalizado')o.n++;o.en.add(v.proyecto)});return m;
 }
 function flotaProys(tt,rows){if(tt.proy)return[tt.proy];const s=[...new Set(rows.map(v=>v.proyecto).filter(Boolean))];return s.length?s:B.proyectos.slice(0,1)}
-function flotaHtml(tt,rows){
+function flotaHtml(tt,rows,compacto){
   rows=rows||[];const proys=flotaProys(tt,rows);
-  const P=((S.A&&S.A.placas)||[]).filter(p=>proys.includes(p.proyecto)).sort((a,b)=>String(a.proyecto).localeCompare(String(b.proyecto))||String(a.placa).localeCompare(String(b.placa)));
-  const est=p=>p.estado||(p.habilitada?'Operativa':'Fuera de servicio');
+  const est=p=>p.estado||(p.habilitada?'Operativa':'Fuera de servicio'),ord=p=>{const i=PL_EST.indexOf(est(p));return i<0?PL_EST.length:i};   // operativas, taller, fuera de servicio
+  const P=((S.A&&S.A.placas)||[]).filter(p=>proys.includes(p.proyecto)).sort((a,b)=>ord(a)-ord(b)||String(a.proyecto).localeCompare(String(b.proyecto))||String(a.placa).localeCompare(String(b.placa)));
   const nV={};rows.forEach(v=>{if(v.estado==='finalizado')nV[v.placa]=(nV[v.placa]||0)+1});
   const g={};PL_EST.forEach(e=>g[e]=0);P.forEach(p=>g[est(p)]++);
   const pres=turnoPrestadas(rows),pk=Object.keys(pres).sort();
   const tag=e=>e==='Operativa'?'az':e==='En taller'?'am':'rj';
+  if(compacto){   // PNG de cierre: operativas en chips (placa y viajes); taller y fuera de servicio con desde y motivo
+    const pj=p=>proys.length>1?` <i>${esc(p.proyecto)}</i>`:'';
+    const grupo=e=>{const L=P.filter(p=>est(p)===e);if(!L.length)return'';
+      return`<div class="fl-g ${tag(e)}"><div class="fl-l">${esc(estN(L.length,e))}</div><div class="fl-i">`+L.map(p=>e==='Operativa'
+        ?`<span class="fl-c"><b>${esc(p.placa)}</b>${pj(p)} ${nV[p.placa]?`<em>${nV[p.placa]} viaje${nV[p.placa]===1?'':'s'}</em>`:'<i>sin viajes</i>'}</span>`
+        :`<span class="fl-c"><b>${esc(p.placa)}</b>${pj(p)} <i>${esc(fecha(p.estado_desde))}${p.estado_nota?' · '+esc(p.estado_nota):''}</i>${nV[p.placa]?` <em>${nV[p.placa]} v.</em>`:''}</span>`).join('')+`</div></div>`};
+    return `<div class="sc-sec">Estado de mis placas · ${esc(proys.join(', '))}: ${P.length}</div>`+
+      (P.length?PL_EST.map(grupo).join(''):'<div class="mute">No hay placas en este proyecto.</div>')+
+      (pk.length?`<div class="rc-pres"><b>Placas de otro proyecto usadas en este turno</b><div class="fl-i">${pk.map(k=>`<span class="fl-c"><b>${esc(k)}</b> de ${esc(pres[k].casa)} · ${pres[k].n} viaje${pres[k].n===1?'':'s'} en ${esc([...pres[k].en].join(', '))}</span>`).join('')}</div></div>`:'');
+  }
   return `<div class="flota-h"><span class="tbd" style="background:var(--bg)">Placas de ${esc(proys.join(', '))}: <b>${P.length}</b></span>${PL_EST.filter(e=>g[e]||e==='Operativa').map(e=>`<span class="tbd ${tag(e)}"><b>${estN(g[e],e)}</b></span>`).join('')}</div>`+
     (P.length?`<div class="scroll"><table class="flota"><thead><tr><th>Placa</th>${proys.length>1?'<th>Proyecto</th>':''}<th>Estado</th><th>Viajes del turno</th><th>Desde · motivo</th></tr></thead><tbody>`+
       P.map(p=>{const e=est(p);return`<tr><td><b>${esc(p.placa)}</b></td>${proys.length>1?`<td>${esc(p.proyecto)}</td>`:''}<td><span class="tbd ${tag(e)}">${esc(e)}</span></td><td class="mono">${nV[p.placa]||'—'}</td><td>${e==='Operativa'?'<span class="mute">—</span>':esc(fecha(p.estado_desde))+(p.estado_nota?' · '+esc(p.estado_nota):'')}</td></tr>`}).join('')+`</tbody></table></div>`
