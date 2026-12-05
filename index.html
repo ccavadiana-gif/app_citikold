@@ -779,6 +779,22 @@ nav .mas-sheet .salir{display:none}
 .est-meta{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.55}
 .est-val{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
 table.est-t{font-variant-numeric:tabular-nums}
+.est-cmp-sel{display:flex;flex-wrap:wrap;gap:10px 12px;margin:4px 0 14px}.est-cmp-sel label{display:grid;gap:4px;font-size:12px;color:var(--mute)}.est-cmp-sel select{min-width:15rem}
+.est-cmp-t{font-variant-numeric:tabular-nums}
+.est-cmp-t .ecr{display:grid;grid-template-columns:minmax(150px,1.5fr) 1fr 1fr 1.2fr;gap:6px 12px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line)}
+.est-cmp-t .ech{font-size:12px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid var(--line)}
+.est-cmp-t .ech small{display:block;text-transform:none;letter-spacing:0;font-weight:600}
+.est-cmp-t .ecl{font-size:14px}.est-cmp-t .ech .ecl{font-size:12px}
+.est-cmp-t .ecv,.est-cmp-t .ecd{text-align:right}
+.est-cmp-t .ecr:not(.ech) .ecv{font-size:17px;font-weight:800;color:var(--estp)}.est-cmp-t .ecr:not(.ech) .ecv.vb{color:var(--ink);font-weight:650}
+.est-cmp-t .ecd b{font-size:15px}.est-cmp-t .ecd b.ok{color:var(--ok)}.est-cmp-t .ecd b.bad{color:var(--bad)}
+.est-cmp-t .ecd small{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.est-cmp-t .ecd b.ok+small{color:var(--ok)}.est-cmp-t .ecd b.bad+small{color:var(--bad)}
+.est-cmp-t .sd{font-size:12.5px;font-weight:600;color:var(--mute);font-style:italic}
+.est-cmp-t .ecg{margin:14px 0 2px;padding:6px 8px;border-radius:8px;background:var(--seg);background:color-mix(in srgb,var(--seg) 45%,transparent);font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--estp)}
+@media(max-width:600px){.est-cmp-sel label{flex:1 1 100%}.est-cmp-sel select{min-width:0;width:100%}
+ .est-cmp-t .ecr{grid-template-columns:1fr 1fr 1.15fr;gap:2px 10px;padding:8px 2px}.est-cmp-t .ecl{grid-column:1/-1;font-size:13px;color:var(--mute);font-weight:600}
+ .est-cmp-t .ech .ecl{display:none}.est-cmp-t .ecv,.est-cmp-t .ecd{text-align:left}.est-cmp-t .ecr:not(.ech) .ecv{font-size:16px}}
 .est-t th:nth-child(n+2),.est-t td:nth-child(n+2){text-align:right}
 .est-rank th:nth-child(2),.est-rank td:nth-child(2),.est-rank th:nth-child(3),.est-rank td:nth-child(3){text-align:center}
 .est-rank tr.tot td{font-weight:650;background:var(--okbg)}
@@ -1731,6 +1747,79 @@ function estCmpHtml(){
   ${tbl('Por chofer','Los 10 con más viajes sin reportar',['Chofer','App','TPG','Sin reportar'],ch)}
   <section class="card"><details><summary style="cursor:pointer;font-weight:800">Viajes sin reportar por TPG (${mn(C.solo)})</summary><div class="scroll"><table class="est-t"><thead><tr><th>Contenedor</th><th>Día</th><th>Hora</th><th>Placa</th><th>Chofer</th><th>Ruta</th></tr></thead><tbody>${lst.map(r=>`<tr><td class="mono" style="text-align:left">${esc(r.c)}</td><td>${esc(fdd(r.dia))}</td><td>${esc(r.hora||'')}</td><td>${esc(r.placa||'—')}</td><td style="text-align:left">${esc(r.chofer||'')}</td><td style="text-align:left">${esc(r.ruta||'')}</td></tr>`).join('')}</tbody></table></div>${C.solo>lst.length?`<div class="est-nota">Se muestran los primeros ${mn(lst.length)}; la lista completa se descarga desde Conciliación.</div>`:''}</details></section>`;
 }
+/* ---------- Comparativo entre semanas: operación (app) + facturación TPG ---------- */
+/* La semana de la hoja de facturación es el número de semana ISO (lunes a domingo): la 47 es del 16 al 22/11/2026 */
+function estSemRango(sk){
+  const[y,w]=sk.split('-').map(Number),j=new Date(Date.UTC(y,0,4)),lun=new Date(j);lun.setUTCDate(j.getUTCDate()-((j.getUTCDay()+6)%7)+(w-1)*7);
+  const dom=new Date(lun);dom.setUTCDate(lun.getUTCDate()+6);return{lun:lun.toISOString().slice(0,10),dom:dom.toISOString().slice(0,10),n:w,y};
+}
+function estSemDatos(rows,ult){
+  if(!rows.length)return null;
+  const sh=estPerUnit(estShifts(rows,'placa',ult)),nT=sh.reduce((s,u)=>s+u.turnos,0),vT=sh.reduce((s,u)=>s+u.viajes,0);
+  const cic=rows.filter(r=>r.ciclo>0&&r.ciclo<=240).map(r=>r.ciclo);
+  return{viajes:rows.length,vph:nT?vT/nT/EST_H:null,vt:nT?vT/nT:null,ciclo:cic.length?cic.reduce((a,b)=>a+b,0)/cic.length:null,demora:estPdem(rows),
+    unidades:new Set(rows.map(r=>r.placa)).size,choferes:new Set(rows.map(r=>r.chofer)).size,dias:new Set(rows.map(r=>r.dia_op)).size};
+}
+/* la facturación se pide una sola vez desde Estadísticas (los mismos datos que la pestaña Facturación) */
+function estFacPedir(){
+  if(S.fac||S.facBusy||S.estFacBusy||S.estFacErr||!puede('fac'))return;
+  S.estFacBusy=true;
+  conTopeRun(TOPE_PESADA,'api_facturacion',S.pin).then(r=>{if(r&&Array.isArray(r.rows)&&r.param)S.fac={rows:r.rows,facturas:r.facturas||[],param:r.param,t:Date.now()};else S.estFacErr='La respuesta llegó vacía.'})
+    .catch(e=>{S.estFacErr=msg(e)}).finally(()=>{S.estFacBusy=false;if(S.tab==='est')renderEst()});
+}
+function estSemCmpHtml(all,p,ult){
+  const bs=all.filter(r=>(!p.placa||r.placa===p.placa)&&(!p.chofer||r.chofer===p.chofer)&&(!p.turno||r.turno===p.turno));
+  const porSem=estGroup(bs,r=>r.sk),y0=all.length?estSem(all.map(r=>r.dia_op).sort().pop()).y:new Date().getFullYear();
+  const keys=new Set(all.map(r=>r.sk));
+  if(S.fac)S.fac.rows.forEach(r=>keys.add(y0+'-'+String(r.semana).padStart(2,'0')));
+  const lista=[...keys].sort().reverse();
+  if(!lista.length)return'';
+  const fdm=s=>s.slice(8)+'/'+s.slice(5,7),hoyW=estSem(estTurnoActual().dia).k;
+  const etq=k=>{const g=estSemRango(k);return'Semana '+g.n+' · '+fdm(g.lun)+' al '+fdm(g.dom)+(k===hoyW?' (en curso)':'')};
+  const A=lista.includes(p.cmpA)?p.cmpA:lista[0];
+  const B=lista.includes(p.cmpB)&&p.cmpB!==A?p.cmpB:(lista[lista.indexOf(A)+1]||lista.find(k=>k!==A)||A);
+  const sel=(f,cur)=>`<select data-f="${f}">${lista.map(k=>`<option value="${k}"${k===cur?' selected':''}>${esc(etq(k))}</option>`).join('')}</select>`;
+  const facDe=k=>{if(!S.fac)return null;const g=estSemRango(k);if(g.y!==y0)return null;const r=S.fac.rows.find(x=>+x.semana===g.n);if(!r)return null;
+    const n={};Object.keys(r).forEach(c=>{n[c]=c==='nota'?r[c]:Number(r[c])});const a=facAgg([n],S.fac.param);return{tot:a.tot,fh:a.fh,fi:a.fi,pct:a.pct,mov:a.movTot,sinH:a.sinH,pen:a.pen,vh:a.vh}};
+  const dA=estSemDatos(porSem.get(A)||[],ult),dB=estSemDatos(porSem.get(B)||[],ult),fA=facDe(A),fB=facDe(B);
+  const min1=v=>estF1(v)+' min',pts=v=>estNum(v*100,1)+' pts';
+  // [indicador, clave, formato, mejor ('up' | 'down' | ''), es porcentaje (diferencia en puntos), fuente]
+  const OP=[['Viajes','viajes',estF,'up'],['Viajes por hora (por unidad)','vph',estF2,'up'],['Viajes por turno (por unidad)','vt',estF1,'up'],['Ciclo promedio','ciclo',min1,'down'],['Viajes con demora','demora',estPf,'down',1],
+    ['Unidades activas','unidades',estF,''],['Choferes activos','choferes',estF,''],['Días con viajes','dias',estF,'']];
+  const FA=[['Facturado total','tot',facM,'up'],['Por horas','fh',facM,'up'],['Por movimiento interno','fi',facM,'up'],['% del ingreso esperado','pct',estPf,'up',1],['$ por hora disponible','vh',v=>'$ '+estNum(v,2),'up'],
+    ['Movimientos que TPG reconoce','mov',estF,'up'],['Horas sin movimiento','sinH',v=>estF(v)+' h','down'],['Horas penalizadas','pen',v=>estF(v)+' h','down']];
+  const SD='<span class="sd">sin dato</span>';
+  const fila=([t,k,fm,mejor,esPct],a,b)=>{
+    const va=a&&a[k]!=null?a[k]:null,vb=b&&b[k]!=null?b[k]:null;
+    let dif='<span class="sd">—</span>';
+    if(va!=null&&vb!=null){
+      const d=va-vb,cero=Math.abs(d)<1e-9,tono=cero||!mejor?'':((d>0)===(mejor==='up')?'ok':'bad');
+      const num=cero?'0':(d>0?'+':'−')+(esPct?pts(Math.abs(d)):fm(Math.abs(d)).replace(/^−/,''));
+      const rel=esPct||!vb?'':`<small>${cero?'0 %':(d>0?'▲ +':'▼ −')+estNum(Math.abs(d/vb)*100,1)+' %'}</small>`;
+      dif=`<b class="${tono}">${num}</b>${rel}`;
+    }
+    return`<div class="ecr"><span class="ecl">${t}</span><span class="ecv">${va==null?SD:fm(va)}</span><span class="ecv vb">${vb==null?SD:fm(vb)}</span><span class="ecd">${dif}</span></div>`;
+  };
+  const gA=estSemRango(A),gB=estSemRango(B),cab=(g,k)=>`<span class="ecv">S${g.n}<small>${fdm(g.lun)} al ${fdm(g.dom)}${k===hoyW?' · en curso':''}</small></span>`;
+  const filt=p.placa||p.chofer||p.turno;
+  let facNota='';
+  if(!puede('fac'))facNota='Tu usuario no ve la facturación.';
+  else if(!S.fac)facNota=S.estFacErr?'No se pudo cargar la facturación: '+esc(S.estFacErr):'Cargando la facturación…';
+  else{const falta=[[A,fA],[B,fB]].filter(x=>!x[1]).map(x=>'semana '+estSemRango(x[0]).n);if(falta.length)facNota='Sin dato de facturación para la '+falta.join(' y la ')+': aún no está cargado el reporte de TPG de esa semana en Facturación.'}
+  return`<section class="card est-cmp"><h2>Comparativo entre semanas</h2>
+    <div class="est-nota">Semana elegida frente a la semana con la que se compara. La diferencia es elegida menos comparada: verde si mejora, rojo si empeora.${filt?' Los datos de la app respetan los filtros de placa, chofer y turno; la facturación es de toda la operación TPG.':''}</div>
+    <div class="est-cmp-sel"><label>Semana${sel('cmpA',A)}</label><label>Comparar con${sel('cmpB',B)}</label></div>
+    <div class="est-cmp-t">
+      <div class="ecr ech"><span class="ecl">Indicador</span>${cab(gA,A)}${cab(gB,B).replace('class="ecv"','class="ecv vb"')}<span class="ecd">Diferencia</span></div>
+      <div class="ecg">Operación · viajes de la app</div>
+      ${OP.map(r=>fila(r,dA,dB)).join('')}
+      <div class="ecg">Facturación TPG</div>
+      ${puede('fac')&&S.fac?FA.map(r=>fila(r,fA,fB)).join(''):''}
+    </div>
+    ${facNota?`<div class="est-nota" style="margin:10px 0 0">${facNota}</div>`:''}
+    ${A===hoyW||B===hoyW?'<div class="est-nota" style="margin:6px 0 0">La semana en curso todavía no termina: sus viajes y unidades siguen sumando. Viajes por hora y por turno cuentan solo turnos completos.</div>':''}
+  </section>`;
+}
 function renderEst(){dibujoSeguro_('#estBox',renderEst_,'las estadísticas','data-act="reload"')}
 function renderEst_(){
   const box=$('#estBox');if(!box||S.tab!=='est')return;
@@ -1802,6 +1891,9 @@ function renderEst_(){
     hTit='Viajes por día';hNota='Un turno nocturno cuenta en el día en que empieza';
   }
 
+  // comparativo entre semanas (con la facturación de TPG)
+  let semCmp='';
+  if(!vivo&&!hist){estFacPedir();semCmp=estSemCmpHtml(all,p,ult)}
   // tendencia y comparativo mensual
   let tend='',meses='';
   if(hist){
@@ -1894,6 +1986,7 @@ ${filInner}  </div>
     ${estSc('Tiempo parado',estHm(parTot),'',estF(parSel.length)+' paradas de la unidad por causa nuestra',parTot?'warn':'',null,'pause')}
     ${estSc('Horas perdidas (terminal)',estHm(ptTot),'',ptCic.length?estF(ptExc.length)+' de '+estF(ptCic.length)+' ciclos pasaron de 30 min':'Aún no hay ciclos medidos',ptTot?'warn':'',null,'hourglass')}
   </div>
+  ${semCmp}
   <section class="card"><h2>${hTit}</h2><div class="est-nota">${hNota}</div>${chart}</section>
   ${vivo?'':`<section class="card"><h2>${hist?'Tendencia mensual':'Tendencia semanal'}</h2><div class="est-nota">${hist?'Mes a mes. Respeta los filtros de placa, chofer y turno. El último punto, hueco, es el mes en curso':'Semana a semana. Respeta los filtros de placa, chofer y turno. El último punto, hueco, es la semana en curso o incompleta'}</div>
     <div class="est-g2"><div><div class="est-sub2">Ciclo mediano por viaje, en minutos. Línea punteada: meta de 30</div>${tend[0]}</div><div><div class="est-sub2">Viajes con demora, como parte del total</div>${tend[1]}</div></div></section>`}
@@ -2172,7 +2265,7 @@ function renderFac_(){
     const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
     if(a==='vivo'){estP.vivo=estP.vivo?null:'1';estP.hist=null}
     else if(a==='hist'){estP.hist=estP.hist?null:'1';estP.vivo=null}
-    else if(a==='reset'){['desde','hasta','semana','turno','placa','chofer'].forEach(k=>estP[k]=null)}
+    else if(a==='reset'){['desde','hasta','semana','turno','placa','chofer','cmpA','cmpB'].forEach(k=>estP[k]=null)}
     else if(a==='reload'){S.estErr='';S.estFail=0;loadEst();return}
     else if(a==='cmpcarga'){ccCargar('').then(()=>renderEst());renderEst();return}
     renderEst();
