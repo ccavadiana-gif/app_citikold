@@ -779,6 +779,18 @@ nav .mas-sheet .salir{display:none}
 .est-meta{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.55}
 .est-val{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
 table.est-t{font-variant-numeric:tabular-nums}
+.ecc-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:0 0 18px}
+.ecc{--sc:var(--estp);--scbg:var(--seg);position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px;box-shadow:0 1px 2px rgba(8,43,92,.05)}
+.ecc::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:var(--sc)}
+.ecc.ok{--sc:var(--ok);--scbg:var(--okbg)}.ecc.bad{--sc:var(--bad);--scbg:var(--badbg)}
+.ecc-h{display:flex;align-items:center;gap:9px}.ecc-h .sc-i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--scbg);color:var(--sc)}.ecc-h svg{width:18px;height:18px}
+.ecc-h h3{margin:0;font-size:14px;font-weight:700;color:var(--mute)}
+.ecc-w{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.ecc-w small{display:block;font-size:11.5px;font-weight:700;color:var(--mute)}
+.ecc-w b{font-size:24px;font-weight:800;color:var(--estp);letter-spacing:-.01em}.ecc-w b.vb{font-size:18px;font-weight:650;color:var(--ink)}
+.ecc-w i{font-style:normal;color:var(--mute);font-size:18px;padding-bottom:3px}
+.ecc-d{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:8px 12px;border-radius:10px;background:var(--scbg);color:var(--sc);font-variant-numeric:tabular-nums}
+.ecc-d b{font-size:20px;font-weight:800}.ecc-d span{font-size:14px;font-weight:700}.ecc:not(.ok):not(.bad) .ecc-d{color:var(--ink)}
 .est-cmp-sel{display:flex;flex-wrap:wrap;gap:10px 12px;margin:4px 0 14px}.est-cmp-sel label{display:grid;gap:4px;font-size:12px;color:var(--mute)}.est-cmp-sel select{min-width:15rem}
 .est-cmp-t{font-variant-numeric:tabular-nums}
 .est-cmp-t .ecr{display:grid;grid-template-columns:minmax(150px,1.5fr) 1fr 1fr 1.2fr;gap:6px 12px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line)}
@@ -1803,6 +1815,20 @@ function estSemCmpHtml(all,p,ult){
     }
     return`<div class="ecr"><span class="ecl">${t}</span><span class="ecv vb">${va==null?SD:fm(va)}</span><span class="ecv">${vb==null?SD:fm(vb)}</span><span class="ecd">${dif}</span></div>`;
   };
+  // tarjetas destacadas (para compartir captura): semana anterior → posterior y la diferencia
+  const [dO,dN,fO,fN]=O===A?[dA,dB,fA,fB]:[dB,dA,fB,fA],nO=estSemRango(O).n,nN=estSemRango(N).n;
+  const tarjeta=(t,ic,[,k,fm,mejor],a,b)=>{
+    const va=a&&a[k]!=null?a[k]:null,vb=b&&b[k]!=null?b[k]:null;
+    let tono='',dif='<span class="sd">sin dato para comparar</span>';
+    if(va!=null&&vb!=null){
+      const d=vb-va,cero=Math.abs(d)<1e-9;tono=cero?'':((d>0)===(mejor==='up')?'ok':'bad');
+      dif=`<b>${cero?'0':(d>0?'+':'−')+fm(Math.abs(d)).replace(/^−/,'')}</b><span>${cero?'0 %':(d>0?'▲ +':'▼ −')+estNum(Math.abs(d/(va||1))*100,1)+' %'}</span>`;
+    }
+    return`<div class="ecc ${tono}"><div class="ecc-h"><span class="sc-i"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${SC_IC[ic]||''}</svg></span><h3>${t}</h3></div>
+      <div class="ecc-w"><div><small>S${nO}</small><b class="vb">${va==null?'sin dato':fm(va)}</b></div><i>→</i><div><small>S${nN}</small><b>${vb==null?'sin dato':fm(vb)}</b></div></div>
+      <div class="ecc-d">${dif}</div></div>`;
+  };
+  const tarjetas=`<div class="ecc-g">${tarjeta('Facturado total','dollar',FA[0],fO,fN)}${tarjeta('$ por hora disponible','gauge',FA[4],fO,fN)}${tarjeta('Ciclo promedio','cycle',OP[3],dO,dN)}</div>`;
   const gA=estSemRango(A),gB=estSemRango(B),cab=(g,k)=>`<span class="ecv">S${g.n}<small>${fdm(g.lun)} al ${fdm(g.dom)}${k===hoyW?' · en curso':''}</small></span>`;
   const filt=p.placa||p.chofer||p.turno;
   let facNota='';
@@ -1812,6 +1838,7 @@ function estSemCmpHtml(all,p,ult){
   return`<section class="card est-cmp">
     <div class="est-nota">Las semanas se ordenan por fecha: la anterior a la izquierda y la más reciente a la derecha. La diferencia es cuánto cambió de la anterior a la más reciente (el % se calcula sobre la anterior): verde si mejoró, rojo si empeoró.${filt?' Los datos de la app respetan los filtros de placa, chofer y turno; la facturación es de toda la operación TPG.':''}</div>
     <div class="est-cmp-sel"><label>Semana${sel('cmpA',A)}</label><label>Comparar con${sel('cmpB',B)}</label></div>
+    ${tarjetas}
     <div class="est-cmp-t">
       <div class="ecr ech"><span class="ecl">Indicador</span>${cab(estSemRango(O),O).replace('class="ecv"','class="ecv vb"')}${cab(estSemRango(N),N)}<span class="ecd">Diferencia S${estSemRango(N).n} vs S${estSemRango(O).n}</span></div>
       <div class="ecg">Operación · viajes de la app</div>
