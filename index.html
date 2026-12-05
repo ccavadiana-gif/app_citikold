@@ -634,7 +634,7 @@ nav .mas-sheet .salir{display:none}
 }
 @media(min-width:701px) and (prefers-color-scheme:dark){body.ingreso .card{background:rgba(18,26,43,.62);border-color:rgba(255,255,255,.14)}body.ingreso .card h2{color:var(--ink)}body.ingreso #fDrv input,body.ingreso #fDrv select,body.ingreso #fLogin input{background:rgba(11,18,32,.7);border-color:rgba(255,255,255,.14)}}
 /* ---- Estadísticas ---- */
-#v-est .est-head h2{font-size:18px}
+:is(#v-est,#v-sem) .est-head h2{font-size:18px}
 .est-nota{color:var(--mute);font-size:12.5px;margin:2px 0 10px}
 .est-sub{margin:10px 0 6px;font-size:14px}
 .est-sub2{font-size:12.5px;color:var(--mute);margin-bottom:4px}
@@ -765,8 +765,8 @@ nav .mas-sheet .salir{display:none}
 .est-k.warn .tag:not(:empty){background:var(--warnbg);color:var(--warn)}
 .est-k.bad .tag:not(:empty){background:var(--badbg);color:var(--bad)}
 /* mismo formato para las tarjetas de gráficos: borde, sombra y título con la marca naranja del logo */
-#estBox section.card{border-radius:16px;box-shadow:0 1px 2px rgba(8,43,92,.06),0 8px 22px rgba(8,43,92,.06)}
-#estBox section.card>h2{position:relative;padding-left:12px;color:var(--estp)}
+#estBox section.card,#semBox section.card{border-radius:16px;box-shadow:0 1px 2px rgba(8,43,92,.06),0 8px 22px rgba(8,43,92,.06)}
+#estBox section.card>h2,#semBox section.card>h2{position:relative;padding-left:12px;color:var(--estp)}
 #estBox section.card>h2::before{content:'';position:absolute;left:0;top:.18em;bottom:.18em;width:4px;border-radius:3px;background:var(--esto)}
 #estBox .est-k>div:first-child{color:var(--estp)}
 .est-g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
@@ -901,7 +901,7 @@ body.adm{
   radial-gradient(50rem 36rem at 18% 98%,rgba(8,43,92,.20),transparent 64%),
   linear-gradient(160deg,#eaf1fb,#dce8f8 55%,#e9eff9);
  background-attachment:fixed}
-body.adm .card,body.adm .est-k,body.adm #estBox section.card{
+body.adm .card,body.adm .est-k,body.adm #estBox section.card,body.adm #semBox section.card{
  background:linear-gradient(145deg,rgba(255,255,255,.80),rgba(255,255,255,.46)) !important;
  border:1px solid var(--g-card-b) !important;
  -webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);
@@ -937,7 +937,7 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
   radial-gradient(46rem 34rem at 96% 4%,rgba(23,105,194,.36),transparent 60%),
   radial-gradient(50rem 36rem at 18% 98%,rgba(18,75,155,.30),transparent 64%),
   linear-gradient(160deg,#07101f,#0b1830 55%,#08142a);background-attachment:fixed}
- body.adm .card,body.adm .est-k,body.adm #estBox section.card{
+ body.adm .card,body.adm .est-k,body.adm #estBox section.card,body.adm #semBox section.card{
   background:linear-gradient(145deg,rgba(30,48,84,.62),rgba(14,24,46,.46)) !important;
   border:1px solid rgba(255,255,255,.12) !important;
   box-shadow:0 12px 34px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12) !important}
@@ -946,7 +946,7 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
  body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est-fil select{background:rgba(255,255,255,.08)}
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
- body.adm .card,body.adm .est-k,body.adm #estBox section.card{background:var(--card) !important}
+ body.adm .card,body.adm .est-k,body.adm #estBox section.card,body.adm #semBox section.card{background:var(--card) !important}
 }
 </style>
 </head>
@@ -1026,6 +1026,7 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
 
   <!-- ESTADÍSTICAS -->
   <section id="v-est" hidden><div id="estBox"></div></section>
+  <section id="v-sem" hidden><div id="semBox"></div></section>
 
   <!-- FACTURACIÓN (gerencia) -->
   <section id="v-hfo" hidden>
@@ -1404,7 +1405,7 @@ const refMs=v=>v.estado==='finalizado'?(v.t6||v.creado):(v.t1||v.creado);
 function ingresoCls(){try{document.body.classList.toggle('ingreso',(S.view==='driver'&&!S.driverId)||S.view==='login')}catch(_){}}
 function show(v){
   S.view=v;ingresoCls();try{renderFab()}catch(_){}
-  for(const t of['login','ops','turno','relevos','jor','hist','hfo','res','est','fac','mant','conc','cmp','placas','choferes','driver','visor'])$('#v-'+t).hidden=(t!==v);
+  for(const t of['login','ops','turno','relevos','jor','hist','hfo','res','sem','est','fac','mant','conc','cmp','placas','choferes','driver','visor'])$('#v-'+t).hidden=(t!==v);
   const btn=$('#btnRole'),adm=S.mode==='admin',vis=S.mode==='visor';$('#btnRefresh').hidden=!(adm||vis);if(!adm&&!vis){$('#upd').textContent='';$('#upd2').textContent=''}
   if(adm||vis){btn.hidden=false;btn.textContent=adm&&(!S.rol||S.rol==='admin'||S.rol==='despacho')?'Salir de despacho':'Salir'}
   else if(v==='driver'){btn.hidden=false;btn.textContent='Despacho'}
@@ -1432,7 +1433,7 @@ punto:'<circle cx="12" cy="12" r="4"/>'};
 const obsIco=o=>{o=String(o).toLowerCase();return/sin novedad/.test(o)?'check':/sobrecarg/.test(o)?'nosob':/gr[uú]a/.test(o)?'grua':/m[aá]quina|da[nñ]ad/.test(o)?'tools':/fila|ingreso|espera/.test(o)?'espera':/guardia/.test(o)?'users':/ruta/.test(o)?'desvio':/descarga/.test(o)?'download':/carga/.test(o)?'upload':/muelle/.test(o)?'anchor':/buque/.test(o)?'ship':/sistema/.test(o)?'wifioff':'check'};
 Object.assign(ICO,{money:'<circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>',chev:'<path d="m15 18-6-6 6-6"/>',refresh:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'});
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
-const MAS_K=['est','fac','conc','cmp','res','hfo','mant','placas','choferes'];
+const MAS_K=['est','fac','conc','cmp','res','sem','hfo','mant','placas','choferes'];
 /* Barra lateral (escritorio): botones circulares de acción rápida + filtros de Estadísticas dentro del menú */
 function navTop(){
   if(S.navCol===undefined)S.navCol=loadLocal('opsNavCol')==='1';
@@ -1486,7 +1487,7 @@ async function loadAdmin(quiet){
     if(quiet){setCarga(false);return}
     if(!puede(S.tab))S.tab=(PERM_TABS[S.rol]||[])[0];
     S.A=S.A||{placas:[],choferes:[],viajes:[],relevos:[],prog:[],jornadas:[],paradas:[],now:Date.now()};
-    if(S.forzar){if(S.tab==='est'){S.est=null;S.estFail=0}if(S.tab==='fac'||S.tab==='res'){S.fac=null;S.facFail=0}if(S.tab==='mant'){S.mt=null;S.mtFail=0}if(S.tab==='conc'||S.tab==='cmp'){S.cc=null;S.ccFail=0}S.forzar=false}
+    if(S.forzar){if(S.tab==='est'||S.tab==='sem'){S.est=null;S.estFail=0}if(S.tab==='sem'){S.fac=null;S.estFacErr=''}if(S.tab==='fac'||S.tab==='res'){S.fac=null;S.facFail=0}if(S.tab==='mant'){S.mt=null;S.mtFail=0}if(S.tab==='conc'||S.tab==='cmp'){S.cc=null;S.ccFail=0}S.forzar=false}
     show(S.tab);$('#upd').textContent='Actualizado '+hora(Date.now());$('#upd2').textContent=$('#upd').textContent;setCarga(false);renderAdmin();return
   }
   if(quiet&&S.admLoading&&Date.now()-S.admLoading<45000)return;   // ya hay una consulta en camino: no se apila otra
@@ -1527,6 +1528,7 @@ const SEC_RELEVOS=new Seccion({k:'relevos',etiqueta:'Relevos',icono:'users',nomb
 const SEC_JORNADAS=new Seccion({k:'jor',etiqueta:'Jornadas',icono:'timer',nombre:'jornadas',pesada:true,render:()=>renderJor()});
 const SEC_HISTORIAL=new Seccion({k:'hist',etiqueta:'Historial',icono:'hist',nombre:'el historial',pesada:true,render:()=>renderHist()});
 const SEC_RES=new Seccion({k:'res',etiqueta:'Resumen',icono:'dash',nombre:'el resumen',render:()=>dibujarRes()});
+const SEC_SEM=new Seccion({k:'sem',etiqueta:'Comparativo',icono:'chart',nombre:'el comparativo entre semanas',render:()=>dibujarSem()});
 const SEC_EST=new Seccion({k:'est',etiqueta:'Estadísticas',icono:'chart',nombre:'las estadísticas',render:()=>dibujarEst()});
 const SEC_FAC=new Seccion({k:'fac',etiqueta:'Facturación',icono:'money',nombre:'la facturación',render:()=>dibujarFac()});
 const SEC_MANT=new Seccion({k:'mant',etiqueta:'Mantenimiento',icono:'wrench',nombre:'mantenimiento',render:()=>dibujarMant()});
@@ -1535,12 +1537,12 @@ const SEC_PLACAS=new Seccion({k:'placas',etiqueta:'Placas',icono:'truck',nombre:
 const SEC_CHOFERES=new Seccion({k:'choferes',etiqueta:'Choferes',icono:'user',nombre:'los choferes',render:()=>{if(!editingCatalog())renderCatalog('choferes')}});
 const SEC_HFO=new Seccion({k:'hfo',etiqueta:'Histórico Forms',icono:'hist',nombre:'el histórico del Forms',render:()=>dibujarHfo()});   // solo administrador (no está en PERM_TABS)
 const SEC_CMP=new Seccion({k:'cmp',etiqueta:'App vs TPG',icono:'swap',nombre:'la comparación con TPG',render:()=>dibujarCmp()});
-const GESTION=[SEC_OPS,SEC_TURNOS,SEC_RELEVOS,SEC_JORNADAS,SEC_HISTORIAL,SEC_EST,SEC_FAC,SEC_CONC,SEC_CMP,SEC_RES,SEC_HFO,SEC_MANT];
+const GESTION=[SEC_OPS,SEC_TURNOS,SEC_RELEVOS,SEC_JORNADAS,SEC_HISTORIAL,SEC_EST,SEC_FAC,SEC_CONC,SEC_CMP,SEC_RES,SEC_SEM,SEC_HFO,SEC_MANT];
 const RECURSOS=[SEC_PLACAS,SEC_CHOFERES];
 const GRUPOS=[{titulo:'GESTIÓN',secciones:GESTION},{titulo:'RECURSOS',secciones:RECURSOS}];
 const SECCIONES={};GRUPOS.forEach(gr=>gr.secciones.forEach(s=>{SECCIONES[s.k]=s}));
 /* Roles: qué secciones ve cada usuario (el servidor además valida cada función; esto solo ordena el menú) */
-const PERM_TABS={despacho:['ops','turno','relevos','jor','hist'],gerencia:['est','fac','res'],jefatura:['est','fac','conc','cmp','res'],mantenimiento:['mant']};
+const PERM_TABS={despacho:['ops','turno','relevos','jor','hist'],gerencia:['est','fac','res','sem'],jefatura:['est','fac','conc','cmp','res','sem'],mantenimiento:['mant']};
 const puede=k=>!S.rol||S.rol==='admin'||(PERM_TABS[S.rol]||[]).includes(k);
 const soloSeccion=()=>S.rol==='gerencia'||S.rol==='jefatura'||S.rol==='mantenimiento';
 const soloLeer=()=>S.mode==='admin'&&S.rol==='jefatura';   // jefatura: ve todo lo suyo, no cambia nada   // sin acceso al estado de despacho: no se consulta api_adminState
@@ -1714,7 +1716,7 @@ async function loadEst(){
     if(/PIN/.test(msg(e))){S.estBusy=false;logout();toast('PIN incorrecto');return}
     S.estErr=msg(e);S.estFail=Date.now();
     if(S.est)toast('No se pudieron actualizar las estadísticas: '+msg(e));   // se siguen viendo las anteriores
-  }finally{S.estBusy=false;renderEst()}
+  }finally{S.estBusy=false;renderEst();renderSem()}
 }
 /* tras un error no se vuelve a pedir en cada actualización de 30 s: solo con «Actualizar»/«Reintentar» o pasado 1,5 min */
 function dibujarEst(){const falla=S.estFail&&Date.now()-S.estFail<90000;if((!S.est||Date.now()-S.est.t>300000)&&!falla)loadEst();else renderEst()}
@@ -1765,7 +1767,7 @@ function estFacPedir(){
   if(S.fac||S.facBusy||S.estFacBusy||S.estFacErr||!puede('fac'))return;
   S.estFacBusy=true;
   conTopeRun(TOPE_PESADA,'api_facturacion',S.pin).then(r=>{if(r&&Array.isArray(r.rows)&&r.param)S.fac={rows:r.rows,facturas:r.facturas||[],param:r.param,t:Date.now()};else S.estFacErr='La respuesta llegó vacía.'})
-    .catch(e=>{S.estFacErr=msg(e)}).finally(()=>{S.estFacBusy=false;if(S.tab==='est')renderEst()});
+    .catch(e=>{S.estFacErr=msg(e)}).finally(()=>{S.estFacBusy=false;renderSem()});
 }
 function estSemCmpHtml(all,p,ult){
   const bs=all.filter(r=>(!p.placa||r.placa===p.placa)&&(!p.chofer||r.chofer===p.chofer)&&(!p.turno||r.turno===p.turno));
@@ -1806,7 +1808,7 @@ function estSemCmpHtml(all,p,ult){
   if(!puede('fac'))facNota='Tu usuario no ve la facturación.';
   else if(!S.fac)facNota=S.estFacErr?'No se pudo cargar la facturación: '+esc(S.estFacErr):'Cargando la facturación…';
   else{const falta=[[A,fA],[B,fB]].filter(x=>!x[1]).map(x=>'semana '+estSemRango(x[0]).n);if(falta.length)facNota='Sin dato de facturación para la '+falta.join(' y la ')+': aún no está cargado el reporte de TPG de esa semana en Facturación.'}
-  return`<section class="card est-cmp"><h2>Comparativo entre semanas</h2>
+  return`<section class="card est-cmp">
     <div class="est-nota">Semana elegida frente a la semana con la que se compara. La diferencia es elegida menos comparada: verde si mejora, rojo si empeora.${filt?' Los datos de la app respetan los filtros de placa, chofer y turno; la facturación es de toda la operación TPG.':''}</div>
     <div class="est-cmp-sel"><label>Semana${sel('cmpA',A)}</label><label>Comparar con${sel('cmpB',B)}</label></div>
     <div class="est-cmp-t">
@@ -1820,6 +1822,20 @@ function estSemCmpHtml(all,p,ult){
     ${A===hoyW||B===hoyW?'<div class="est-nota" style="margin:6px 0 0">La semana en curso todavía no termina: sus viajes y unidades siguen sumando. Viajes por hora y por turno cuentan solo turnos completos.</div>':''}
   </section>`;
 }
+/* ---------- GESTIÓN › Comparativo: una semana frente a otra (operación de la app + facturación TPG) ---------- */
+const semP={};   // semanas elegidas: cmpA (semana) y cmpB (comparar con)
+function renderSem(){dibujoSeguro_('#semBox',renderSem_,'el comparativo','data-act="semreload"')}
+function renderSem_(){
+  const box=$('#semBox');if(!box||S.tab!=='sem')return;
+  if(!S.est){box.innerHTML=S.estErr?`<div class="card"><div class="empty">No se pudieron cargar los viajes.<br><span class="mono">${esc(S.estErr)}</span><br><button class="btn pri" data-act="semreload" style="margin-top:12px">Reintentar</button></div></div>`:cargaHtml('Cargando el comparativo…');return}
+  estFacPedir();
+  const all=S.est.movs,ult=all.map(r=>r.dia_op).sort().pop()||'';
+  box.innerHTML=`<div class="card est-head hb"><div class="row" style="justify-content:space-between;align-items:center;gap:12px"><div><h2 style="margin:0">Comparativo entre semanas</h2><div class="est-nota" style="margin:3px 0 0">Operación y facturación TPG, una semana frente a otra${S.estBusy||S.estFacBusy?' · actualizando…':''}</div></div><button class="btn sm" data-act="semreload"${S.estBusy?' disabled':''}>Actualizar</button></div></div>`+estSemCmpHtml(all,semP,ult);
+}
+function dibujarSem(){const falla=S.estFail&&Date.now()-S.estFail<90000;if((!S.est||Date.now()-S.est.t>300000)&&!falla)loadEst();renderSem()}
+(function(){const box=$('#semBox');if(!box)return;
+  box.addEventListener('change',e=>{const f=e.target.dataset&&e.target.dataset.f;if(f==='cmpA'||f==='cmpB'){semP[f]=e.target.value||null;renderSem()}});
+  box.addEventListener('click',e=>{if(e.target.closest('[data-act="semreload"]')){S.est=null;S.estFail=0;S.estErr='';S.fac=null;S.estFacErr='';loadEst();renderSem()}})})();
 function renderEst(){dibujoSeguro_('#estBox',renderEst_,'las estadísticas','data-act="reload"')}
 function renderEst_(){
   const box=$('#estBox');if(!box||S.tab!=='est')return;
@@ -1891,9 +1907,6 @@ function renderEst_(){
     hTit='Viajes por día';hNota='Un turno nocturno cuenta en el día en que empieza';
   }
 
-  // comparativo entre semanas (con la facturación de TPG)
-  let semCmp='';
-  if(!vivo&&!hist){estFacPedir();semCmp=estSemCmpHtml(all,p,ult)}
   // tendencia y comparativo mensual
   let tend='',meses='';
   if(hist){
@@ -1986,7 +1999,6 @@ ${filInner}  </div>
     ${estSc('Tiempo parado',estHm(parTot),'',estF(parSel.length)+' paradas de la unidad por causa nuestra',parTot?'warn':'',null,'pause')}
     ${estSc('Horas perdidas (terminal)',estHm(ptTot),'',ptCic.length?estF(ptExc.length)+' de '+estF(ptCic.length)+' ciclos pasaron de 30 min':'Aún no hay ciclos medidos',ptTot?'warn':'',null,'hourglass')}
   </div>
-  ${semCmp}
   <section class="card"><h2>${hTit}</h2><div class="est-nota">${hNota}</div>${chart}</section>
   ${vivo?'':`<section class="card"><h2>${hist?'Tendencia mensual':'Tendencia semanal'}</h2><div class="est-nota">${hist?'Mes a mes. Respeta los filtros de placa, chofer y turno. El último punto, hueco, es el mes en curso':'Semana a semana. Respeta los filtros de placa, chofer y turno. El último punto, hueco, es la semana en curso o incompleta'}</div>
     <div class="est-g2"><div><div class="est-sub2">Ciclo mediano por viaje, en minutos. Línea punteada: meta de 30</div>${tend[0]}</div><div><div class="est-sub2">Viajes con demora, como parte del total</div>${tend[1]}</div></div></section>`}
@@ -2265,7 +2277,7 @@ function renderFac_(){
     const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
     if(a==='vivo'){estP.vivo=estP.vivo?null:'1';estP.hist=null}
     else if(a==='hist'){estP.hist=estP.hist?null:'1';estP.vivo=null}
-    else if(a==='reset'){['desde','hasta','semana','turno','placa','chofer','cmpA','cmpB'].forEach(k=>estP[k]=null)}
+    else if(a==='reset'){['desde','hasta','semana','turno','placa','chofer'].forEach(k=>estP[k]=null)}
     else if(a==='reload'){S.estErr='';S.estFail=0;loadEst();return}
     else if(a==='cmpcarga'){ccCargar('').then(()=>renderEst());renderEst();return}
     renderEst();
