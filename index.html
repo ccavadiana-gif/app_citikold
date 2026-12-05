@@ -751,6 +751,7 @@ nav .mas-sheet .salir{display:none}
 .card.est-head.hb .btn:hover{background:rgba(255,255,255,.28)}
 .card.est-head.hb select{width:auto;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:10px;padding:7px 10px;font-weight:700}.card.est-head.hb select option{color:#16253f}
 #v-ops #opsMetrics{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+#opsMetrics .tm{display:inline-flex;gap:14px;align-items:baseline;flex-wrap:wrap}#opsMetrics .tm-i{display:inline-flex;align-items:baseline;gap:4px;font-size:12.5px;font-weight:600;color:var(--mute)}#opsMetrics .tm-i b{font-size:22px;font-weight:800;color:var(--ink,#16253f)}
 @media(max-width:560px){.card.est-head.hb{padding:16px}.card.est-head.hb::before{opacity:.1}}
 .est-lect{margin:14px 2px 6px;font-size:14.5px;line-height:1.55;color:var(--ink,#16253f)}
 .res-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:16px}.res-2 .card{margin:0}
@@ -2658,16 +2659,17 @@ function renderOpsHero(){
   const act=activos(),u=usados(),pl=S.A.placas.filter(placaOperativa),ch=S.A.choferes.filter(x=>x.habilitada);
   const pl0=pl.filter(x=>!u.p.has(x.id)).length,ch0=ch.filter(x=>!u.c.has(x.id)).length,now=Date.now();
   const fin=S.A.viajes.filter(v=>v.estado==='finalizado'&&v.t1&&v.turno===cur.turno&&diaOp(v.t1,cur.turno)===cur.fecha);
-  const prom=(a,b)=>{const L=fin.filter(v=>v[a]&&v[b]&&v[b]>v[a]).map(v=>v[b]-v[a]);return{n:L.length,ms:L.length?L.reduce((x,y)=>x+y,0)/L.length:0}};
-  const avgC=prom('t2','t3'),avgD=prom('t5','t6');
-  let top=null;act.forEach(v=>{const p=v.paso||0,since=(p?v['t'+p]:0)||v.creado,ms=now-since;if(!top||ms>top.ms)top={ms,v,p}});
-  const dn=(n,c)=>`<span class="donut" style="--p:${n};--c:${c}"><span>${n}%</span></span>`;
-  const tp=top?top.ms/60000:0,eTop=top?(tp>=60?'bad':tp>=30?'warn':'ok'):'';
+  /* tipos de movimiento del turno (misma regla que Estadísticas) y ciclo promedio (mismo cálculo que Turnos) */
+  const tip={Porteo:0,Traslado:0,'Movimiento interno':0},otros={};
+  fin.forEach(v=>{const t=estTipo(String(v.origen||'').trim().toUpperCase(),String(v.destino||'').trim().toUpperCase());if(t in tip)tip[t]++;else otros[t]=(otros[t]||0)+1});
+  const nOt=Object.values(otros).reduce((a,b)=>a+b,0),otTxt=Object.keys(otros).map(k=>k+' '+otros[k]).join(', ');
+  const tm=(n,l)=>`<span class="tm-i"><b>${n}</b>${l}</span>`;
+  const ciclo=turnoDatos(cur).ciclo,eC=ciclo==null?'':ciclo>META_CICLO?'bad':'ok';
   $('#opsMetrics').innerHTML=
    estSc('Viajes en curso',String(act.length),'','Turno '+esc(cur.turno.toLowerCase())+(act.filter(v=>v.turno!==cur.turno).length?' · incluye '+act.filter(v=>v.turno!==cur.turno).length+' abierto'+(act.filter(v=>v.turno!==cur.turno).length===1?'':'s')+' de otro turno':''),'',null,'truck')+
    estSc('Viajes finalizados',String(fin.length),'',`Turno ${esc(cur.turno.toLowerCase())}${fin.length&&pl.length?' · '+(fin.length/pl.length).toFixed(1)+' por unidad':''}`,'',null,'target')+
-   estSc('Carga y descarga · promedio',(avgC.n?fdur(avgC.ms):'—')+' / '+(avgD.n?fdur(avgD.ms):'—'),'',Math.max(avgC.n,avgD.n)?'Carga / descarga · de '+Math.max(avgC.n,avgD.n)+' viaje'+(Math.max(avgC.n,avgD.n)===1?'':'s')+' del turno':'Sin viajes finalizados','',null,'timer')+
-   estSc('Mayor tiempo en estado',top?fdur(top.ms):'—','',top?esc(top.v.placa)+' · '+esc(ESTADOS[top.p]):'Sin viajes en curso',eTop,null,'clock');
+   estSc('Porteo · traslado · mov. internos',`<span class="tm" title="${nOt?esc('Otros: '+otTxt):'Viajes finalizados del turno por tipo'}">${tm(tip.Porteo,'Porteo')}${tm(tip.Traslado,'Traslado')}${tm(tip['Movimiento interno'],'Mov. int.')}</span>`,'',nOt?'Además '+nOt+' de otro tipo ('+esc(otTxt)+')':'Viajes finalizados del turno '+esc(cur.turno.toLowerCase()),'',null,'route')+
+   estSc('Ciclo promedio',ciclo==null?'—':fdur(ciclo),'',ciclo==null?'Sin ciclos aún en el turno':`Meta ${META_CICLO/60000} min · ${ciclo>META_CICLO?'sobre la meta':'dentro de la meta'}`,eC,null,'cycle');
 }
 function aplicaAsigPlegada(){const a=$('#opsAhora');if(a)a.classList.remove('cola')}
 function renderOpsBar(){
