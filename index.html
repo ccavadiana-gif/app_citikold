@@ -1231,7 +1231,7 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
     <div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:12px">
         <h2 style="margin:0">Choferes</h2>
-        <div class="row"><button class="btn" id="btnPins">Copiar nombres y PIN</button><select id="p-choferes" style="width:auto"></select><input id="q-choferes" placeholder="Buscar chofer…" style="width:200px"></div>
+        <div class="row"><button class="btn" id="btnPins">Copiar nombres y PIN</button><select id="p-choferes" style="width:auto"></select><select id="s-choferes" style="width:auto"><option value="">Todas las situaciones</option><option>Activo</option><option>Trabajando en otro proyecto</option><option>Sin permiso de ingreso</option><option>Desvinculado</option><option>Inactivo</option></select><input id="q-choferes" placeholder="Buscar chofer…" style="width:200px"></div>
       </div>
       <textarea id="pinOut" rows="6" hidden style="width:100%;margin-bottom:12px"></textarea>
       <div id="blank-choferes"></div>
@@ -3260,13 +3260,13 @@ const CFG={
 function editingCatalog(){const a=document.activeElement;return a&&(a.tagName==='INPUT'||a.tagName==='SELECT')&&a.closest('#tb-placas,#tb-choferes')}
 function renderCatalog(name){
   const c=CFG[name],box=$('#tb-'+name),all=S.A[name],u=usados(),used=name==='placas'?u.p:u.c;
-  const q=($('#q-'+name).value||'').toLowerCase(),pf=$('#p-'+name).value;
+  const q=($('#q-'+name).value||'').toLowerCase(),pf=$('#p-'+name).value,sf=name==='choferes'?($('#s-choferes').value||''):'';
   const blanks=all.filter(x=>!x.proyecto).length;
   $('#blank-'+name).innerHTML=blanks?`<div class="banner">Hay ${blanks} dato(s) sin proyecto. Asígnalos uno por uno en la tabla o <button class="btn sm pri" data-fill>repártelos en partes iguales</button></div>`:'';
   if(!all.length){box.innerHTML=`<div class="empty">Aún no hay ${name}. Agrégalos arriba, pégalos en la hoja de Google Sheets o usa el menú Operaciones → Generar datos de prueba.</div>`;return}
-  const rows=all.filter(x=>(!pf||(pf==='__none'?!x.proyecto:x.proyecto===pf))&&(!q||String(x[c.main]).toLowerCase().includes(q)||String(x.telefono||'').includes(q))).sort(byText(c.main));
+  const rows=all.filter(x=>(!pf||(pf==='__none'?!x.proyecto:x.proyecto===pf))&&(!sf||chSit(x)===sf)&&(!q||String(x[c.main]).toLowerCase().includes(q)||String(x.telefono||'').includes(q))).sort(byText(c.main));
   if(name==='placas')renderLotePlacas(rows);
-  box.innerHTML=`<table><thead><tr>${c.th.map(t=>`<th>${t}</th>`).join('')}<th>${name==='placas'?'Estado de la unidad':'Habilitado'}</th><th>${name==='placas'?'Ahora':'Estado'}</th><th></th></tr></thead><tbody>`+
+  box.innerHTML=(name==='choferes'?resumenChoferes(all):'')+`<table><thead><tr>${c.th.map(t=>`<th>${t}</th>`).join('')}<th>${name==='placas'?'Estado de la unidad':'Situación'}</th><th>${name==='placas'?'Ahora':'Estado'}</th><th></th></tr></thead><tbody>`+
   rows.map(x=>`<tr data-id="${esc(x.id)}">`+c.cols.map(col=>
     col.t==='tipo'?`<td><select data-f="tipo">${opts(B.tipos,null,x.tipo)}</select></td>`
     :col.t==='proy'?`<td><select data-f="proyecto">${opts(proyTodos().concat(x.proyecto&&!proyTodos().includes(x.proyecto)?[x.proyecto]:[]),'—',x.proyecto)}</select></td>`
@@ -3274,8 +3274,8 @@ function renderCatalog(name){
     :`<td><input data-f="${col.f}" value="${esc(x[col.f]||'')}" ${col.upper?'style="text-transform:uppercase"':''}></td>`).join('')+
   (name==='placas'?`<td><select data-f="estado" class="est-${estCls(x.estado)}">${opts(PL_EST,null,x.estado||'Operativa')}</select>${x.estado&&x.estado!=='Operativa'?`<div class="mute" style="font-size:11.5px;margin-top:3px">desde ${fecha(x.estado_desde)}${x.estado_nota?' · '+esc(x.estado_nota):''}</div>`:''}</td>
    <td>${used.has(x.id)?'<span class="b busy">En viaje</span>':x.estado&&x.estado!=='Operativa'?`<span class="b off">${esc(x.estado)}</span>`:!x.habilitada?'<span class="b off">Inactivo</span>':'<span class="b free">Libre</span>'}</td>`
-  :`<td><input type="checkbox" data-f="habilitada" ${x.habilitada?'checked':''}></td>
-   <td>${used.has(x.id)?'<span class="b busy">En viaje</span>':!x.habilitada?'<span class="b off">Inactivo</span>':'<span class="b free">Libre</span>'}</td>`)+`
+  :(()=>{const s=chSit(x);return`<td><select data-f="situacion" class="est-${sitCls(s)}">${opts(CH_SIT,null,s)}</select>${s!=='Activo'?`<div class="mute" style="font-size:11.5px;margin-top:3px">desde ${fecha(x.situacion_desde)}${x.situacion_nota?' · '+esc(x.situacion_nota):''}</div>`:''}</td>
+   <td>${used.has(x.id)?'<span class="b busy">En viaje</span>':s==='Activo'?'<span class="b free">Libre</span>':s==='Trabajando en otro proyecto'?`<span class="b busy">${esc(x.situacion_nota?'En '+x.situacion_nota:'En otro proyecto')}</span>`:`<span class="b off">${esc(s)}</span>`}</td>`})())+`
    <td><button class="btn sm danger" data-del="${esc(x.id)}">Eliminar</button></td></tr>`).join('')+`</tbody></table>`;
 }
 /* Placas por proyecto: cada placa tiene su proyecto (su casa), pero puede trabajar en cualquiera; al asignar salen primero las del proyecto */
@@ -3294,6 +3294,28 @@ async function placaEstadoPedir(ids,estado,nombre){
     si:'Sí, marcar',campos:estado==='Operativa'?[]:[{k:'nota',tipo:'text',label:'Motivo (opcional)',ph:estado==='En taller'?'Ej.: cambio de embrague':'Ej.: siniestro, sin matrícula'}]});
   if(!r)return false;
   try{const n=await run('api_placaEstado',S.pin,ids,estado,(r&&r.nota)||'');toast(estN(n,estado).replace(/^(\d+) /,'$1 placa'+(n===1?' ':'s ')))}catch(err){toast(msg(err));return false}
+  return true;
+}
+/* Situación de cada chofer: Activo y Trabajando en otro proyecto se pueden asignar; los demás no (la base mantiene "habilitada" de acuerdo) */
+const CH_SIT=['Activo','Trabajando en otro proyecto','Sin permiso de ingreso','Desvinculado','Inactivo'];
+const chSit=x=>x.situacion||(x.habilitada?'Activo':'Inactivo');
+const sitCls=s=>s==='Activo'?'ok':s==='Trabajando en otro proyecto'?'warn':'bad';
+const sitN=(n,s)=>n+' '+(s==='Activo'?(n===1?'activo':'activos'):s==='Trabajando en otro proyecto'?'en otro proyecto':s==='Sin permiso de ingreso'?'sin permiso':s==='Desvinculado'?(n===1?'desvinculado':'desvinculados'):(n===1?'inactivo':'inactivos'));
+function resumenChoferes(all){
+  const cnt={};all.forEach(x=>{const k=x.proyecto||'Sin proyecto';(cnt[k]=cnt[k]||{});const s=chSit(x);cnt[k][s]=(cnt[k][s]||0)+1});
+  return`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">`+Object.keys(cnt).sort().map(k=>`<span class="stat"><b>${esc(k)}</b> ${Object.values(cnt[k]).reduce((a,b)=>a+b,0)} · ${CH_SIT.filter(s=>cnt[k][s]).map(s=>sitN(cnt[k][s],s)).join(' · ')}</span>`).join(' ')+`</div>`;
+}
+async function choferSituacionPedir(ids,sit,nombre){
+  const quien=ids.length===1?(nombre||'el chofer'):ids.length+' choferes';
+  const enViaje=ids.filter(id=>usados().c.has(id)).length;
+  const campo=sit==='Activo'?[]:sit==='Trabajando en otro proyecto'
+    ?[{k:'nota',tipo:'select',label:'¿En qué proyecto?',opts:proyTodos().map(p=>[p,p])}]
+    :[{k:'nota',tipo:'text',label:sit==='Sin permiso de ingreso'?'Permiso que falta':'Motivo (opcional)',ph:sit==='Sin permiso de ingreso'?'Ej.: permiso de ingreso a TPG':'Ej.: renuncia, despido'}];
+  const r=await dlg({tono:sit==='Activo'||sit==='Trabajando en otro proyecto'?'info':'warn',titulo:'¿Marcar '+quien+' como '+sit.toLowerCase()+'?',
+    texto:(sit==='Activo'||sit==='Trabajando en otro proyecto'?'Sigue saliendo para asignar viajes.':'No sale para asignar viajes hasta que lo marques activo.')+(enViaje&&sit!=='Activo'&&sit!=='Trabajando en otro proyecto'?'\n'+(enViaje===1?'Está en un viaje en curso: ese viaje sigue hasta que lo liberes.':enViaje+' están en un viaje en curso: esos viajes siguen hasta que los liberes.'):''),
+    si:'Sí, marcar',campos:campo});
+  if(!r)return false;
+  try{const n=await run('api_choferSituacion',S.pin,ids,sit,(r&&r.nota)||'');toast(n+' chofer'+(n===1?'':'es')+': '+sit.toLowerCase())}catch(err){toast(msg(err));return false}
   return true;
 }
 const placaProy=pl=>{const x=((S.A&&S.A.placas)||[]).find(p=>p.placa===pl);return x?x.proyecto:''};
@@ -3350,6 +3372,11 @@ async function catalogEdit(name,e){
   if(name==='placas'&&t.dataset.f==='estado'){
     const ok=await placaEstadoPedir([item.id],val,item.placa);
     if(!ok){t.value=item.estado||'Operativa';return}
+    await loadAdmin(true);if(!editingCatalog())renderCatalog(name);return;
+  }
+  if(name==='choferes'&&t.dataset.f==='situacion'){
+    const ok=await choferSituacionPedir([item.id],val,item.nombre);
+    if(!ok){t.value=chSit(item);return}
     await loadAdmin(true);if(!editingCatalog())renderCatalog(name);return;
   }
   try{await run('api_saveItem',S.pin,name,{id:tr.dataset.id,[t.dataset.f]:val})}catch(err){toast(msg(err))}
@@ -3913,6 +3940,7 @@ for(const n of['placas','choferes']){
   $('#tb-'+n).addEventListener('change',e=>catalogEdit(n,e));
   $('#q-'+n).addEventListener('input',()=>renderCatalog(n));
   $('#p-'+n).addEventListener('change',()=>renderCatalog(n));
+  if(n==='choferes')$('#s-choferes').addEventListener('change',()=>renderCatalog(n));
 }
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='parDet')S.pd=e.target.value});
 document.addEventListener('change',e=>{
