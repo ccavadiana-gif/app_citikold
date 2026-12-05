@@ -692,6 +692,8 @@ nav .mas-sheet .salir{display:none}
 #reporte-cierre-export .rc-obs b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--warn);margin-bottom:4px}
 #reporte-cierre-export .rc-obs div{white-space:pre-wrap;font-size:13.5px}
 #reporte-cierre-export table.flota th:nth-child(n){width:auto}
+.rc-pres{margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--warnbg);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);font-size:13px;line-height:1.6}
+.rc-pres>b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
 .flota-h{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
 .flota-op{font-size:12.5px;color:var(--mute);margin-top:8px;line-height:1.5}.flota-op b{color:var(--ink)}
 #reporte-cierre-export .rc-f{margin-top:16px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
@@ -1048,7 +1050,7 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
       <div id="tKpi" style="margin-bottom:14px"></div>
       <div class="scroll" id="tPorChofer"></div>
     </div>
-    <div class="card"><h2>Estado de la flota</h2><div id="tFlota"></div></div>
+    <div class="card"><h2>Estado de mis placas</h2><div id="tFlota"></div></div>
     <div class="card"><h2>Viajes del turno</h2><div class="scroll" id="tViajes"></div></div>
   </section>
 
@@ -2628,7 +2630,7 @@ function turnoDatos(tt){
   const gl=Object.values(g).sort((a,b)=>b.n-a.n);
   const abiertas=(A.paradas||[]).filter(p=>p.estado==='abierta');
   gl.forEach(x=>{x.ahora=!x.act?'':abiertas.some(p=>x.placas.has(p.placa))?'rj':([1,4].includes(x.paso)?'am':'az')});
-  return{rows,fin,act,ciclo,durm,unidades,vpu,I,gl,meta:unidades*META_TURNO};
+  return{rows,fin,act,ciclo,durm,unidades,vpu,I,gl,meta:unidades*META_TURNO,pres:turnoPrestadas(rows)};
 }
 const T_SEM={free:'ok',busy:'warn',off:'bad'},T_ETQ={ok:'En meta',warn:'Atención',bad:'Bajo meta'},T_AHORA={az:'En viaje',am:'En cola / terminal',rj:'Detenido'};
 function turnoCardsHtml(D){
@@ -2651,7 +2653,7 @@ function turnoTablaHtml(D){
     gl.map(x=>{
       const p=x.n/META_TURNO,im=incU(x.placas),cp=x.c.length?x.c.reduce((a,b)=>a+b,0)/x.c.length:null;
       const pc=T_SEM[pctCls(p)],lento=cp!=null&&(cp>90*60000||(ciclo&&cp>ciclo*1.5));
-      return `<tr><td>${esc(x.chofer)}</td><td style="white-space:nowrap">${[...x.placas].map(pl=>`<b>${esc(pl)}</b>${placaProy(pl)?` <span class="mute" style="font-size:11px">${esc(placaProy(pl))}</span>`:''}`).join(', ')}</td><td class="mono"><b>${x.n}</b></td>`+
+      return `<tr><td>${esc(x.chofer)}</td><td>${[...x.placas].map(pl=>`<div style="white-space:nowrap"><b>${esc(pl)}</b>${D.pres&&D.pres[pl]?`<br><span class="tbd am" style="font-size:10.5px;padding:1px 7px;margin-top:2px">de ${esc(D.pres[pl].casa)}</span>`:''}</div>`).join('')}</td><td class="mono"><b>${x.n}</b></td>`+
         `<td><div class="tpb ${pc==='ok'?'':pc}"><div class="bar"><i style="width:${Math.min(100,Math.round(p*100))}%"></i></div><span><b>${Math.round(p*100)}%</b> (faltan ${Math.max(0,META_TURNO-x.n)})</span></div></td>`+
         `<td class="mono">${(x.n/HORAS_TURNO).toFixed(2)}</td><td class="mono">${lento?`<span class="tbd rj">${fdur(cp)}</span>`:fdur(cp)}</td><td class="mono">${im||'—'}</td>`+
         `<td>${x.ahora?`<span class="tbd ${x.ahora}">${T_AHORA[x.ahora]}</span>`:'<span class="mute">—</span>'}</td></tr>`}).join('')+`</tbody></table>`;
@@ -2665,7 +2667,7 @@ function turnoExportHtml(tt,D,obs,quien,cuando){
   return `<div class="rc-h"><h1>REPORTE DE CIERRE DE TURNO</h1><div class="rc-m"><span>Fecha: <b>${esc(tt.fecha.split('-').reverse().join('/'))}</b></span><span>Turno: <b>${esc(tt.turno)}</b></span><span>Proyecto: <b>${esc(tt.proy||'Todos los proyectos')}</b></span></div></div>`+
     turnoCardsHtml(D)+
     (D.rows.length?turnoTablaHtml(D):'<div class="mute" style="padding:10px 0">No hay viajes en este turno.</div>')+
-    `<div class="sc-sec">Estado de la flota</div>`+flotaHtml(tt.proy)+
+    `<div class="sc-sec">Estado de mis placas</div>`+flotaHtml(tt,D.rows)+
     (obs?`<div class="rc-obs"><b>Observación del turno</b><div>${esc(obs)}</div></div>`:'')+
     `<div class="rc-f">Generado por: <b>${esc(quien)}</b> • Fecha y hora exacta: <b>${esc(cuando)}</b></div>`;
 }
@@ -2718,7 +2720,7 @@ function renderTurnoTab(){
   const D=turnoDatos(tt),rows=D.rows;
   $('#tInfo').textContent=tt.turno==='Nocturno'?'Turno nocturno: los viajes registrados antes de las 12:00 cuentan en el día anterior.':'Turno diurno.';
   $('#tKpi').innerHTML=turnoCardsHtml(D);
-  $('#tFlota').innerHTML=flotaHtml(tt.proy);
+  $('#tFlota').innerHTML=flotaHtml(tt,rows);
   if(!rows.length){$('#tPorChofer').innerHTML='<div class="empty">No hay viajes en este turno.</div>';$('#tViajes').innerHTML='';return}
   $('#tPorChofer').innerHTML=turnoTablaHtml(D);
   const lst=rows.slice().sort((a,b)=>refMs(b)-refMs(a));
@@ -3057,18 +3059,24 @@ async function placaEstadoPedir(ids,estado,nombre){
   return true;
 }
 const placaProy=pl=>{const x=((S.A&&S.A.placas)||[]).find(p=>p.placa===pl);return x?x.proyecto:''};
-function flotaHtml(proy){
-  const P=((S.A&&S.A.placas)||[]).filter(p=>!proy||p.proyecto===proy);
-  if(!P.length)return'<div class="mute">No hay placas.</div>';
-  const g={};PL_EST.forEach(e=>g[e]=[]);P.forEach(p=>(g[p.estado||(p.habilitada?'Operativa':'Fuera de servicio')]||g['Fuera de servicio']).push(p));
-  const fuera=g['En taller'].concat(g['Fuera de servicio']).sort((a,b)=>(a.estado_desde||0)-(b.estado_desde||0));
-  const op=g['Operativa'].sort((a,b)=>String(a.proyecto).localeCompare(String(b.proyecto))||String(a.placa).localeCompare(String(b.placa)));
-  const porP={};op.forEach(p=>{(porP[p.proyecto||'Sin proyecto']=porP[p.proyecto||'Sin proyecto']||[]).push(p.placa)});
-  return `<div class="flota-h">${PL_EST.map(e=>`<span class="tbd ${e==='Operativa'?'az':e==='En taller'?'am':'rj'}"><b>${estN(g[e].length,e)}</b></span>`).join('')}</div>`+
-    (fuera.length?`<div class="scroll"><table class="flota"><thead><tr><th>Placa</th><th>Proyecto</th><th>Estado</th><th>Desde</th><th>Motivo</th></tr></thead><tbody>`+
-      fuera.map(p=>`<tr><td><b>${esc(p.placa)}</b></td><td>${esc(p.proyecto||'—')}</td><td><span class="tbd ${p.estado==='En taller'?'am':'rj'}">${esc(p.estado)}</span></td><td class="mono">${fecha(p.estado_desde)}</td><td>${esc(p.estado_nota||'—')}</td></tr>`).join('')+`</tbody></table></div>`
-      :'<div class="mute">Ninguna unidad en taller ni fuera de servicio.</div>')+
-    `<div class="flota-op">${Object.keys(porP).map(k=>`<div><b>Operativas ${esc(k)} (${porP[k].length}):</b> ${porP[k].map(esc).join(', ')}</div>`).join('')}</div>`;
+/* Estado de MIS placas (las del proyecto del informe) y placas de otro proyecto usadas en el turno */
+function turnoPrestadas(rows){   // placa -> {casa, n viajes, proyectos donde trabajó}
+  const m={};rows.forEach(v=>{const c=placaProy(v.placa);if(!c||c===v.proyecto)return;const o=m[v.placa]=m[v.placa]||{casa:c,n:0,en:new Set()};if(v.estado==='finalizado')o.n++;o.en.add(v.proyecto)});return m;
+}
+function flotaProys(tt,rows){if(tt.proy)return[tt.proy];const s=[...new Set(rows.map(v=>v.proyecto).filter(Boolean))];return s.length?s:B.proyectos.slice(0,1)}
+function flotaHtml(tt,rows){
+  rows=rows||[];const proys=flotaProys(tt,rows);
+  const P=((S.A&&S.A.placas)||[]).filter(p=>proys.includes(p.proyecto)).sort((a,b)=>String(a.proyecto).localeCompare(String(b.proyecto))||String(a.placa).localeCompare(String(b.placa)));
+  const est=p=>p.estado||(p.habilitada?'Operativa':'Fuera de servicio');
+  const nV={};rows.forEach(v=>{if(v.estado==='finalizado')nV[v.placa]=(nV[v.placa]||0)+1});
+  const g={};PL_EST.forEach(e=>g[e]=0);P.forEach(p=>g[est(p)]++);
+  const pres=turnoPrestadas(rows),pk=Object.keys(pres).sort();
+  const tag=e=>e==='Operativa'?'az':e==='En taller'?'am':'rj';
+  return `<div class="flota-h"><span class="tbd" style="background:var(--bg)">Placas de ${esc(proys.join(', '))}: <b>${P.length}</b></span>${PL_EST.filter(e=>g[e]||e==='Operativa').map(e=>`<span class="tbd ${tag(e)}"><b>${estN(g[e],e)}</b></span>`).join('')}</div>`+
+    (P.length?`<div class="scroll"><table class="flota"><thead><tr><th>Placa</th>${proys.length>1?'<th>Proyecto</th>':''}<th>Estado</th><th>Viajes del turno</th><th>Desde · motivo</th></tr></thead><tbody>`+
+      P.map(p=>{const e=est(p);return`<tr><td><b>${esc(p.placa)}</b></td>${proys.length>1?`<td>${esc(p.proyecto)}</td>`:''}<td><span class="tbd ${tag(e)}">${esc(e)}</span></td><td class="mono">${nV[p.placa]||'—'}</td><td>${e==='Operativa'?'<span class="mute">—</span>':esc(fecha(p.estado_desde))+(p.estado_nota?' · '+esc(p.estado_nota):'')}</td></tr>`}).join('')+`</tbody></table></div>`
+      :'<div class="mute">No hay placas en este proyecto.</div>')+
+    (pk.length?`<div class="rc-pres"><b>Placas de otro proyecto usadas en este turno</b>${pk.map(k=>`<div><b>${esc(k)}</b> · es de <b>${esc(pres[k].casa)}</b> · ${pres[k].n} viaje${pres[k].n===1?'':'s'} en ${esc([...pres[k].en].join(', '))}</div>`).join('')}</div>`:'');
 }
 function renderLotePlacas(rows){
   const all=S.A.placas||[],box=$('#lote-placas');if(!box)return;
