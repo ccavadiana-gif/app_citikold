@@ -2691,7 +2691,7 @@ function turnoCardsHtml(D){
   return `<div class="tk-grid">`+
     estSc('Producción total',`${fin.length} / ${meta}`,p1==null?'':T_ETQ[e1],`${p1==null?'—':Math.round(p1*100)} % de avance • ${act.length} en curso`,e1,p1,'target')+
     estSc('Ritmo por unidad',`${vpu.toFixed(1)}<span class="sc-u">viajes/und</span>`,e2?T_ETQ[e2]:'',`Meta: ${META_TURNO} • ${unidades} unidades activas`,e2,unidades?vpu/META_TURNO:null,'gauge')+
-    estSc('Tiempo de ciclo',fdur(ciclo),ciclo==null?'':ciclo>META_CICLO?'Sobre la meta':'Dentro de la meta',`Meta: ${META_CICLO/60000}m • Viaje puro: ${fdur(durm)}`,eC,null,'cycle')+
+    estSc('Ciclo promedio',fdur(ciclo),ciclo==null?'':ciclo>META_CICLO?'Sobre la meta':'Dentro de la meta',`Meta: ${META_CICLO/60000}m • Viaje puro: ${fdur(durm)}`,eC,null,'cycle')+
     estSc('Calidad e incidencias',String(tot),tot?(I.n?(tot/I.n*100).toFixed(1)+' por 100 viajes':''):'Sin novedades',`${I.par} ${I.par===1?'parada':'paradas'} • ${I.nov} ${I.nov===1?'novedad':'novedades'} checklist • ${I.reg} ${I.reg===1?'error':'errores'} registro`,tot?'warn':'ok',null,'alert')+
     `</div>`;
 }
