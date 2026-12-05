@@ -772,6 +772,7 @@ nav .mas-sheet .salir{display:none}
 .est-g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
 .est-g2c{margin-bottom:16px}.est-g2c>.card{margin-bottom:0}
 .est-ax{fill:var(--mute);font-size:11px}
+.est-val{fill:var(--ink,#0b2a5b);font-size:13px;font-weight:700}.est-val.sm{font-size:10px}.est-val.cero{fill:var(--mute);font-weight:600}
 .est-h{display:grid;grid-template-columns:minmax(70px,9rem) 1fr auto;gap:8px;align-items:center;font-size:13.5px;margin-bottom:8px}
 .est-track{position:relative;height:14px;background:var(--seg);border-radius:7px;overflow:hidden}
 .est-bar{display:block;height:100%;border-radius:7px}
@@ -1614,9 +1615,9 @@ function estTurnoActual(){   // turno que se trabaja ahora, con la hora de Ecuad
 
 /* ---------- dibujo ---------- */
 const estStep=max=>{const raw=Math.max(1,max)/4,mag=10**Math.floor(Math.log10(raw)),n=raw/mag;return(n<=1?1:n<=2?2:n<=5?5:10)*mag};
-function estBars(rows,lab,tip,W){
+function estBars(rows,lab,tip,W,ceros){
   if(!rows.length)return'<div class="empty">Sin viajes con estos filtros</div>';
-  const H=220,B=28,T=8,R=6,L=38,max=Math.max(1,...rows.map(d=>d.viajes)),st=estStep(max),top=Math.ceil(max/st)*st,y=v=>H-B-(H-B-T)*v/top;
+  const H=220,B=28,T=22,R=6,L=38,max=Math.max(1,...rows.map(d=>d.viajes)),st=estStep(max),top=Math.ceil(max/st)*st,y=v=>H-B-(H-B-T)*v/top;
   let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Viajes">`;
   for(let v=0;v<=top;v+=st)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)}" dy=".32em" text-anchor="end" class="est-ax">${estF(v)}</text>`;
   const bw=(W-L-R)/rows.length,every=Math.max(1,Math.ceil(rows.length/Math.max(1,Math.floor((W-L)/42))));
@@ -1624,6 +1625,9 @@ function estBars(rows,lab,tip,W){
     const x=L+i*bw+bw*.125;
     s+=`<rect x="${x}" y="${y(d.viajes)}" width="${bw*.75}" height="${Math.max(1,H-B-y(d.viajes))}" rx="4" fill="var(--estp)" data-tip="${esc(tip(d.dia))}\n${estF(d.viajes)} viajes"/>`;
     if(i%every===0)s+=`<text x="${x+bw*.375}" y="${H-8}" text-anchor="middle" class="est-ax">${esc(lab(d.dia))}</text>`;
+    // número de viajes encima de cada barra (si hay espacio); en días sin viajes se muestra 0
+    const nv=estF(d.viajes),chico=bw*.75<nv.length*8+4;
+    if((d.viajes||ceros)&&bw>=nv.length*6.5+2)s+=`<text x="${x+bw*.375}" y="${y(d.viajes)-6}" text-anchor="middle" class="est-val${chico?' sm':''}${d.viajes?'':' cero'}">${nv}</text>`;
   });
   return s+'</svg>';
 }
@@ -1791,7 +1795,10 @@ function renderEst_(){
     chart=estBars([...estGroup(sel,r=>r.dia_op.slice(0,7))].map(([ym,a])=>({dia:ym,viajes:a.length})).sort((a,b)=>a.dia<b.dia?-1:1),estMesCorto,estMesTxt,Wfull);
     hTit='Viajes por mes';hNota='Todo el historial. El primer y el último mes pueden estar incompletos';
   }else{
-    chart=estBars([...estGroup(sel,r=>r.dia_op)].map(([dia,a])=>({dia,viajes:a.length})).sort((a,b)=>a.dia<b.dia?-1:1),d=>estFd(d).slice(0,5),estFd,Wfull);
+    // todos los días del rango, también los que no tuvieron viajes (salen con 0)
+    const byD=estGroup(sel,r=>r.dia_op),ds=[...byD.keys()].sort(),diasR=[];
+    if(ds.length)for(let t=Date.parse(ds[0]+'T12:00:00Z'),fin=Date.parse(ds[ds.length-1]+'T12:00:00Z');t<=fin;t+=864e5)diasR.push(new Date(t).toISOString().slice(0,10));
+    chart=estBars(diasR.map(dia=>({dia,viajes:(byD.get(dia)||[]).length})),d=>estFd(d).slice(0,5),estFd,Wfull,true);
     hTit='Viajes por día';hNota='Un turno nocturno cuenta en el día en que empieza';
   }
 
