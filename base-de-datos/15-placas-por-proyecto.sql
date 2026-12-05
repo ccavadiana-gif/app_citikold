@@ -1,11 +1,11 @@
 -- Placas por proyecto (Recursos › Placas)
 -- 1. Despacho y administrador reciben TODAS las placas, también las de proyectos que hoy no están activos
 --    (FULL y VACIO). Antes solo llegaban las de TPG, por eso en Recursos se veían 19 de 99.
---    La app solo ofrece para asignar viajes las placas del proyecto elegido (o sin proyecto).
+--    El proyecto es la "casa" de la placa: puede trabajar en cualquier proyecto; al asignar salen primero las del proyecto.
 -- 2. Nueva acción api_placasLote (solo administrador): pasar varias placas a un proyecto y/o activarlas de una vez.
 -- 3. Activa las 4 placas de TPG que estaban inactivas (GBP3036, GBP3038, GBP5902, GBO8121), como en la hoja Placas.
 -- 4. Activa FULL y VACIO como proyectos (como en la hoja Placas): aparecen al asignar viajes, cada uno con sus placas.
---    GBO7860, GBO7862, GBO7866 y GBO7867 se quedan en TPG porque hoy están trabajando ahí (en la hoja salen en FULL).
+-- 5. GBO7860, GBO7862, GBO7866 y GBO7867 pasan a FULL (como en la hoja); siguen trabajando en TPG sin problema.
 -- No toca viajes, choferes, facturación, conciliación ni el puente. Se puede ejecutar más de una vez.
 
 -- 1 ------------------------------------------------------------------
@@ -60,6 +60,9 @@ update placas set habilitada = true where placa in ('GBP3036', 'GBP3038', 'GBP59
 -- 4 ------------------------------------------------------------------
 update config set datos = jsonb_set(datos, '{proyectos}', '["TPG", "FULL", "VACIO"]'::jsonb) where id = 1;
 
--- Revisión: cuántas placas quedan por proyecto
+-- 5 ------------------------------------------------------------------
+update placas set proyecto = 'FULL' where placa in ('GBO7860', 'GBO7862', 'GBO7866', 'GBO7867');
+
+-- Revisión: debe quedar TPG 15, FULL 67 y VACIO 17, todas activas
 select proyecto, count(*) filter (where habilitada) as activas, count(*) filter (where not habilitada) as inactivas
 from placas group by proyecto order by proyecto;

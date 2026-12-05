@@ -2528,9 +2528,9 @@ function renderOps(){
 /* Cambio de placa (despacho): la parada del chofer sigue corriendo */
 async function cambiarPlaca(id){
   const v=S.A.viajes.find(x=>x.id===id);if(!v)return;
-  const libres=S.A.placas.filter(p=>placaOperativa(p)&&placaDelProyecto(p,v.proyecto)&&p.id!==v.placa_id&&!activos().some(x=>x.placa_id===p.id&&(!x.turno||!v.turno||x.turno===v.turno)));
+  const libres=S.A.placas.filter(p=>placaOperativa(p)&&p.id!==v.placa_id&&!activos().some(x=>x.placa_id===p.id&&(!x.turno||!v.turno||x.turno===v.turno))).sort(primeroDelProyecto(v.proyecto));
   if(!libres.length){toast('No hay placas libres para el reemplazo');return}
-  const r=await dlg({tono:'info',icono:'swap',titulo:'Cambiar placa',sub:v.chofer+' · '+v.placa,texto:'La parada del chofer sigue corriendo.',si:'Cambiar placa',campos:[{k:'p',tipo:'select',label:'Unidad de reemplazo',opts:libres.map(p=>[p.id,p.placa+(p.tipo?' · '+p.tipo:'')])},{k:'m',tipo:'text',label:'Motivo del cambio',val:'Unidad dañada'}]});
+  const r=await dlg({tono:'info',icono:'swap',titulo:'Cambiar placa',sub:v.chofer+' · '+v.placa,texto:'La parada del chofer sigue corriendo.',si:'Cambiar placa',campos:[{k:'p',tipo:'select',label:'Unidad de reemplazo',opts:libres.map(p=>[p.id,p.placa+(p.tipo?' · '+p.tipo:'')+(p.proyecto&&p.proyecto!==v.proyecto?' · '+p.proyecto:'')])},{k:'m',tipo:'text',label:'Motivo del cambio',val:'Unidad dañada'}]});
   if(!r)return;const p=libres.find(x=>String(x.id)===String(r.p));if(!p){toast('Placa no válida');return}const mot=r.m;
   adminCall('api_cambiarPlaca',id,p.id,mot).then(r=>{if(r)toast('Placa cambiada a '+p.placa+'. La parada del chofer sigue abierta.')});
 }
@@ -2547,7 +2547,7 @@ function renderProg(){
   const progP=new Set(rows.map(x=>x.placa_id)),progC=new Set(rows.map(x=>x.chofer_id));
   const pr=f.elements.proyecto.value,own=(x,y)=>(x.proyecto===pr?0:1)-(y.proyecto===pr?0:1),tag=x=>x.proyecto?' · '+x.proyecto:'';
   const u=usados(),libreP=id=>!activos().some(v=>v.placa_id===id&&(!v.turno||v.turno===pt.turno));
-  const pl=S.A.placas.filter(p=>placaOperativa(p)&&placaDelProyecto(p,pr)&&(ahora?libreP(p.id):!progP.has(p.id))).sort((a,b)=>own(a,b)||byText('placa')(a,b));
+  const pl=S.A.placas.filter(p=>placaOperativa(p)&&(ahora?libreP(p.id):!progP.has(p.id))).sort((a,b)=>own(a,b)||byText('placa')(a,b));
   const ch=S.A.choferes.filter(c=>c.habilitada&&(ahora?!u.c.has(c.id):!progC.has(c.id))).sort((a,b)=>own(a,b)||byText('nombre')(a,b));
   fillSelect(f.elements.placa_id,pl.map(p=>({id:p.id,label:`${p.placa} · ${p.tipo||''}${tag(p)}`})),pl.length?'Selecciona una placa':'No hay placas disponibles');
   fillSelect(f.elements.chofer_id,ch.map(c=>({id:c.id,label:`${c.nombre}${tag(c)}`})),ch.length?'Selecciona un chofer':'No hay choferes disponibles');
@@ -2947,7 +2947,7 @@ const pEc=t=>{t=String(t||'').trim();if(!t)return 0;const m=t.match(/^(\d{1,2})\
 async function editarViaje(id){
   const v=(S.A.viajes||[]).find(x=>x.id===id);if(!v){toast('No encontré ese viaje. Actualiza la pantalla.');return}
   const lug=(B.lugares&&B.lugares[v.proyecto])||[],opL=x=>[['','—'],...[...new Set([...lug,x].filter(Boolean))].map(l=>[l,l])];
-  const pl=S.A.placas.filter(p=>(placaOperativa(p)&&placaDelProyecto(p,v.proyecto))||p.id===v.placa_id).sort((a,b)=>a.placa.localeCompare(b.placa)).map(p=>[p.id,p.placa]);
+  const pl=S.A.placas.filter(p=>placaOperativa(p)||p.id===v.placa_id).sort(primeroDelProyecto(v.proyecto)).map(p=>[p.id,p.placa+(p.proyecto&&p.proyecto!==v.proyecto?' · '+p.proyecto:'')]);
   if(!pl.some(x=>x[0]===v.placa_id))pl.unshift([v.placa_id||'',v.placa||'—']);
   const ch=S.A.choferes.filter(c=>c.habilitada||c.id===v.chofer_id).sort((a,b)=>a.nombre.localeCompare(b.nombre)).map(c=>[c.id,c.nombre]);
   if(!ch.some(x=>x[0]===v.chofer_id))ch.unshift([v.chofer_id||'',v.chofer||'—']);
@@ -3030,9 +3030,9 @@ function renderCatalog(name){
    <td>${used.has(x.id)?'<span class="b busy">En viaje</span>':!x.habilitada?'<span class="b off">Inactivo</span>':'<span class="b free">Libre</span>'}</td>
    <td><button class="btn sm danger" data-del="${esc(x.id)}">Eliminar</button></td></tr>`).join('')+`</tbody></table>`;
 }
-/* Placas por proyecto: cada placa pertenece a un proyecto; al asignar viajes solo se ofrecen las del proyecto (o sin proyecto) */
+/* Placas por proyecto: cada placa tiene su proyecto (su casa), pero puede trabajar en cualquiera; al asignar salen primero las del proyecto */
 function proyTodos(){return B.proyectosHist||B.proyectos}
-function placaDelProyecto(p,proy){return!proy||!p.proyecto||p.proyecto===proy}
+function primeroDelProyecto(proy){return(a,b)=>((a.proyecto===proy?0:1)-(b.proyecto===proy?0:1))||String(a.placa).localeCompare(String(b.placa))}
 function placaOperativa(p){return p.habilitada&&(!p.proyecto||B.proyectos.includes(p.proyecto))}
 function renderLotePlacas(rows){
   const all=S.A.placas||[],box=$('#lote-placas');if(!box)return;
@@ -3542,7 +3542,7 @@ document.addEventListener('click',e=>{
   else if(t.dataset.auto)adminCall('api_toggleAuto',t.dataset.auto).then(r=>{if(r!==undefined)toast(r?'Modo automático activado':'Modo automático desactivado')});
   else if(t.dataset.del)armBtn(t,'Eliminar',()=>adminCall('api_deleteItem',S.tab,t.dataset.del));
   else if('loteAct' in t.dataset)dlg({tono:'info',titulo:t.textContent+'?',texto:'Quedan disponibles para asignar viajes en su proyecto.',si:'Sí, activar'}).then(ok=>{if(ok)placasLote({habilitada:true},'{n} placas activadas')});
-  else if('loteProy' in t.dataset){const pr=$('#lote-proy').value;if(!pr){toast('Elige el proyecto');return}const n=(S.loteIds||[]).length;dlg({tono:'info',titulo:'¿Pasar '+n+' placa'+(n===1?'':'s')+' a '+pr+'?',texto:'Quedan activas y solo se ofrecen para viajes de '+pr+'.',si:'Sí, pasar a '+pr}).then(ok=>{if(ok)placasLote({proyecto:pr,habilitada:true},'{n} placas pasadas a '+pr+' y activadas')})}
+  else if('loteProy' in t.dataset){const pr=$('#lote-proy').value;if(!pr){toast('Elige el proyecto');return}const n=(S.loteIds||[]).length;dlg({tono:'info',titulo:'¿Pasar '+n+' placa'+(n===1?'':'s')+' a '+pr+'?',texto:'Quedan activas; al asignar viajes de '+pr+' salen primero, y pueden trabajar en cualquier proyecto.',si:'Sí, pasar a '+pr}).then(ok=>{if(ok)placasLote({proyecto:pr,habilitada:true},'{n} placas pasadas a '+pr+' y activadas')})}
   else if('fill' in t.dataset)adminCall('api_fillBlanks').then(r=>{if(r)toast(`Repartidos: ${r.placas} placas, ${r.choferes} choferes (proyecto)`)});
   else if(t.dataset.paso)registrarPaso(t.dataset.paso,t);
   else if(t.dataset.next)siguienteViaje(t.dataset.next,t);
