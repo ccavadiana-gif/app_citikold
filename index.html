@@ -691,6 +691,11 @@ nav .mas-sheet .salir{display:none}
 #reporte-cierre-export .rc-obs{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--warnbg);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent)}
 #reporte-cierre-export .rc-obs b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--warn);margin-bottom:4px}
 #reporte-cierre-export .rc-obs div{white-space:pre-wrap;font-size:13.5px}
+#reporte-cierre-export table.flota th:nth-child(n){width:auto}
+.rc-pres{margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--warnbg);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);font-size:13px;line-height:1.6}
+.rc-pres>b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.flota-h{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.flota-op{font-size:12.5px;color:var(--mute);margin-top:8px;line-height:1.5}.flota-op b{color:var(--ink)}
 #reporte-cierre-export .rc-f{margin-top:16px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
 
 /* encabezados tipo banner: vidrio azul con el logo de fondo */
@@ -1045,6 +1050,7 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
       <div id="tKpi" style="margin-bottom:14px"></div>
       <div class="scroll" id="tPorChofer"></div>
     </div>
+    <div class="card"><h2>Estado de mis placas</h2><div id="tFlota"></div></div>
     <div class="card"><h2>Viajes del turno</h2><div class="scroll" id="tViajes"></div></div>
   </section>
 
@@ -1116,6 +1122,7 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
         <div class="row"><select id="p-placas" style="width:auto"></select><input id="q-placas" placeholder="Buscar placa…" style="width:200px"></div>
       </div>
       <div id="blank-placas"></div>
+      <div id="lote-placas"></div>
       <form class="row" id="add-placas" style="margin-bottom:12px" autocomplete="off">
         <input name="placa" placeholder="Nueva placa" required style="width:150px;text-transform:uppercase">
         <select name="tipo" style="width:130px"></select>
@@ -2466,7 +2473,7 @@ function renderOpsHero(){
   const cur=turnoNow(),h=ecParts(Date.now()).h,w=String(S.who||'').trim(),nom=w?w.charAt(0).toUpperCase()+w.slice(1).toLowerCase():'';
   $('#heroEy').textContent='TURNO '+cur.turno.toUpperCase()+' · EN CURSO';
   $('#heroH').textContent=(h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches')+(nom?', '+nom:'');
-  const act=activos(),u=usados(),pl=S.A.placas.filter(x=>x.habilitada),ch=S.A.choferes.filter(x=>x.habilitada);
+  const act=activos(),u=usados(),pl=S.A.placas.filter(placaOperativa),ch=S.A.choferes.filter(x=>x.habilitada);
   const pl0=pl.filter(x=>!u.p.has(x.id)).length,ch0=ch.filter(x=>!u.c.has(x.id)).length,now=Date.now();
   const fin=S.A.viajes.filter(v=>v.estado==='finalizado'&&v.t1&&v.turno===cur.turno&&diaOp(v.t1,cur.turno)===cur.fecha);
   const prom=(a,b)=>{const L=fin.filter(v=>v[a]&&v[b]&&v[b]>v[a]).map(v=>v[b]-v[a]);return{n:L.length,ms:L.length?L.reduce((x,y)=>x+y,0)/L.length:0}};
@@ -2527,9 +2534,9 @@ function renderOps(){
 /* Cambio de placa (despacho): la parada del chofer sigue corriendo */
 async function cambiarPlaca(id){
   const v=S.A.viajes.find(x=>x.id===id);if(!v)return;
-  const libres=S.A.placas.filter(p=>p.habilitada&&p.id!==v.placa_id&&!activos().some(x=>x.placa_id===p.id&&(!x.turno||!v.turno||x.turno===v.turno)));
+  const libres=S.A.placas.filter(p=>placaOperativa(p)&&p.id!==v.placa_id&&!activos().some(x=>x.placa_id===p.id&&(!x.turno||!v.turno||x.turno===v.turno))).sort(primeroDelProyecto(v.proyecto));
   if(!libres.length){toast('No hay placas libres para el reemplazo');return}
-  const r=await dlg({tono:'info',icono:'swap',titulo:'Cambiar placa',sub:v.chofer+' · '+v.placa,texto:'La parada del chofer sigue corriendo.',si:'Cambiar placa',campos:[{k:'p',tipo:'select',label:'Unidad de reemplazo',opts:libres.map(p=>[p.id,p.placa+(p.tipo?' · '+p.tipo:'')])},{k:'m',tipo:'text',label:'Motivo del cambio',val:'Unidad dañada'}]});
+  const r=await dlg({tono:'info',icono:'swap',titulo:'Cambiar placa',sub:v.chofer+' · '+v.placa,texto:'La parada del chofer sigue corriendo.',si:'Cambiar placa',campos:[{k:'p',tipo:'select',label:'Unidad de reemplazo',opts:libres.map(p=>[p.id,p.placa+(p.tipo?' · '+p.tipo:'')+(p.proyecto&&p.proyecto!==v.proyecto?' · '+p.proyecto:'')])},{k:'m',tipo:'text',label:'Motivo del cambio',val:'Unidad dañada'}]});
   if(!r)return;const p=libres.find(x=>String(x.id)===String(r.p));if(!p){toast('Placa no válida');return}const mot=r.m;
   adminCall('api_cambiarPlaca',id,p.id,mot).then(r=>{if(r)toast('Placa cambiada a '+p.placa+'. La parada del chofer sigue abierta.')});
 }
@@ -2546,7 +2553,7 @@ function renderProg(){
   const progP=new Set(rows.map(x=>x.placa_id)),progC=new Set(rows.map(x=>x.chofer_id));
   const pr=f.elements.proyecto.value,own=(x,y)=>(x.proyecto===pr?0:1)-(y.proyecto===pr?0:1),tag=x=>x.proyecto?' · '+x.proyecto:'';
   const u=usados(),libreP=id=>!activos().some(v=>v.placa_id===id&&(!v.turno||v.turno===pt.turno));
-  const pl=S.A.placas.filter(p=>p.habilitada&&(ahora?libreP(p.id):!progP.has(p.id))).sort((a,b)=>own(a,b)||byText('placa')(a,b));
+  const pl=S.A.placas.filter(p=>placaOperativa(p)&&(ahora?libreP(p.id):!progP.has(p.id))).sort((a,b)=>own(a,b)||byText('placa')(a,b));
   const ch=S.A.choferes.filter(c=>c.habilitada&&(ahora?!u.c.has(c.id):!progC.has(c.id))).sort((a,b)=>own(a,b)||byText('nombre')(a,b));
   fillSelect(f.elements.placa_id,pl.map(p=>({id:p.id,label:`${p.placa} · ${p.tipo||''}${tag(p)}`})),pl.length?'Selecciona una placa':'No hay placas disponibles');
   fillSelect(f.elements.chofer_id,ch.map(c=>({id:c.id,label:`${c.nombre}${tag(c)}`})),ch.length?'Selecciona un chofer':'No hay choferes disponibles');
@@ -2623,7 +2630,7 @@ function turnoDatos(tt){
   const gl=Object.values(g).sort((a,b)=>b.n-a.n);
   const abiertas=(A.paradas||[]).filter(p=>p.estado==='abierta');
   gl.forEach(x=>{x.ahora=!x.act?'':abiertas.some(p=>x.placas.has(p.placa))?'rj':([1,4].includes(x.paso)?'am':'az')});
-  return{rows,fin,act,ciclo,durm,unidades,vpu,I,gl,meta:unidades*META_TURNO};
+  return{rows,fin,act,ciclo,durm,unidades,vpu,I,gl,meta:unidades*META_TURNO,pres:turnoPrestadas(rows)};
 }
 const T_SEM={free:'ok',busy:'warn',off:'bad'},T_ETQ={ok:'En meta',warn:'Atención',bad:'Bajo meta'},T_AHORA={az:'En viaje',am:'En cola / terminal',rj:'Detenido'};
 function turnoCardsHtml(D){
@@ -2646,7 +2653,7 @@ function turnoTablaHtml(D){
     gl.map(x=>{
       const p=x.n/META_TURNO,im=incU(x.placas),cp=x.c.length?x.c.reduce((a,b)=>a+b,0)/x.c.length:null;
       const pc=T_SEM[pctCls(p)],lento=cp!=null&&(cp>90*60000||(ciclo&&cp>ciclo*1.5));
-      return `<tr><td>${esc(x.chofer)}</td><td style="white-space:nowrap"><b>${[...x.placas].map(esc).join(', ')}</b></td><td class="mono"><b>${x.n}</b></td>`+
+      return `<tr><td>${esc(x.chofer)}</td><td>${[...x.placas].map(pl=>`<div style="white-space:nowrap"><b>${esc(pl)}</b>${D.pres&&D.pres[pl]?`<br><span class="tbd am" style="font-size:10.5px;padding:1px 7px;margin-top:2px">de ${esc(D.pres[pl].casa)}</span>`:''}</div>`).join('')}</td><td class="mono"><b>${x.n}</b></td>`+
         `<td><div class="tpb ${pc==='ok'?'':pc}"><div class="bar"><i style="width:${Math.min(100,Math.round(p*100))}%"></i></div><span><b>${Math.round(p*100)}%</b> (faltan ${Math.max(0,META_TURNO-x.n)})</span></div></td>`+
         `<td class="mono">${(x.n/HORAS_TURNO).toFixed(2)}</td><td class="mono">${lento?`<span class="tbd rj">${fdur(cp)}</span>`:fdur(cp)}</td><td class="mono">${im||'—'}</td>`+
         `<td>${x.ahora?`<span class="tbd ${x.ahora}">${T_AHORA[x.ahora]}</span>`:'<span class="mute">—</span>'}</td></tr>`}).join('')+`</tbody></table>`;
@@ -2660,6 +2667,7 @@ function turnoExportHtml(tt,D,obs,quien,cuando){
   return `<div class="rc-h"><h1>REPORTE DE CIERRE DE TURNO</h1><div class="rc-m"><span>Fecha: <b>${esc(tt.fecha.split('-').reverse().join('/'))}</b></span><span>Turno: <b>${esc(tt.turno)}</b></span><span>Proyecto: <b>${esc(tt.proy||'Todos los proyectos')}</b></span></div></div>`+
     turnoCardsHtml(D)+
     (D.rows.length?turnoTablaHtml(D):'<div class="mute" style="padding:10px 0">No hay viajes en este turno.</div>')+
+    `<div class="sc-sec">Estado de mis placas</div>`+flotaHtml(tt,D.rows)+
     (obs?`<div class="rc-obs"><b>Observación del turno</b><div>${esc(obs)}</div></div>`:'')+
     `<div class="rc-f">Generado por: <b>${esc(quien)}</b> • Fecha y hora exacta: <b>${esc(cuando)}</b></div>`;
 }
@@ -2712,6 +2720,7 @@ function renderTurnoTab(){
   const D=turnoDatos(tt),rows=D.rows;
   $('#tInfo').textContent=tt.turno==='Nocturno'?'Turno nocturno: los viajes registrados antes de las 12:00 cuentan en el día anterior.':'Turno diurno.';
   $('#tKpi').innerHTML=turnoCardsHtml(D);
+  $('#tFlota').innerHTML=flotaHtml(tt,rows);
   if(!rows.length){$('#tPorChofer').innerHTML='<div class="empty">No hay viajes en este turno.</div>';$('#tViajes').innerHTML='';return}
   $('#tPorChofer').innerHTML=turnoTablaHtml(D);
   const lst=rows.slice().sort((a,b)=>refMs(b)-refMs(a));
@@ -2946,7 +2955,7 @@ const pEc=t=>{t=String(t||'').trim();if(!t)return 0;const m=t.match(/^(\d{1,2})\
 async function editarViaje(id){
   const v=(S.A.viajes||[]).find(x=>x.id===id);if(!v){toast('No encontré ese viaje. Actualiza la pantalla.');return}
   const lug=(B.lugares&&B.lugares[v.proyecto])||[],opL=x=>[['','—'],...[...new Set([...lug,x].filter(Boolean))].map(l=>[l,l])];
-  const pl=S.A.placas.filter(p=>p.habilitada||p.id===v.placa_id).sort((a,b)=>a.placa.localeCompare(b.placa)).map(p=>[p.id,p.placa]);
+  const pl=S.A.placas.filter(p=>placaOperativa(p)||p.id===v.placa_id).sort(primeroDelProyecto(v.proyecto)).map(p=>[p.id,p.placa+(p.proyecto&&p.proyecto!==v.proyecto?' · '+p.proyecto:'')]);
   if(!pl.some(x=>x[0]===v.placa_id))pl.unshift([v.placa_id||'',v.placa||'—']);
   const ch=S.A.choferes.filter(c=>c.habilitada||c.id===v.chofer_id).sort((a,b)=>a.nombre.localeCompare(b.nombre)).map(c=>[c.id,c.nombre]);
   if(!ch.some(x=>x[0]===v.chofer_id))ch.unshift([v.chofer_id||'',v.chofer||'—']);
@@ -3018,20 +3027,83 @@ function renderCatalog(name){
   $('#blank-'+name).innerHTML=blanks?`<div class="banner">Hay ${blanks} dato(s) sin proyecto. Asígnalos uno por uno en la tabla o <button class="btn sm pri" data-fill>repártelos en partes iguales</button></div>`:'';
   if(!all.length){box.innerHTML=`<div class="empty">Aún no hay ${name}. Agrégalos arriba, pégalos en la hoja de Google Sheets o usa el menú Operaciones → Generar datos de prueba.</div>`;return}
   const rows=all.filter(x=>(!pf||(pf==='__none'?!x.proyecto:x.proyecto===pf))&&(!q||String(x[c.main]).toLowerCase().includes(q)||String(x.telefono||'').includes(q))).sort(byText(c.main));
-  box.innerHTML=`<table><thead><tr>${c.th.map(t=>`<th>${t}</th>`).join('')}<th>Habilitado</th><th>Estado</th><th></th></tr></thead><tbody>`+
+  if(name==='placas')renderLotePlacas(rows);
+  box.innerHTML=`<table><thead><tr>${c.th.map(t=>`<th>${t}</th>`).join('')}<th>${name==='placas'?'Estado de la unidad':'Habilitado'}</th><th>${name==='placas'?'Ahora':'Estado'}</th><th></th></tr></thead><tbody>`+
   rows.map(x=>`<tr data-id="${esc(x.id)}">`+c.cols.map(col=>
     col.t==='tipo'?`<td><select data-f="tipo">${opts(B.tipos,null,x.tipo)}</select></td>`
-    :col.t==='proy'?`<td><select data-f="proyecto">${opts(B.proyectos.concat(x.proyecto&&!B.proyectos.includes(x.proyecto)?[x.proyecto]:[]),'—',x.proyecto)}</select></td>`
+    :col.t==='proy'?`<td><select data-f="proyecto">${opts(proyTodos().concat(x.proyecto&&!proyTodos().includes(x.proyecto)?[x.proyecto]:[]),'—',x.proyecto)}</select></td>`
     :col.t==='turno'?`<td><select data-f="turno">${opts(B.turnos,'—',x.turno)}</select></td>`
     :`<td><input data-f="${col.f}" value="${esc(x[col.f]||'')}" ${col.upper?'style="text-transform:uppercase"':''}></td>`).join('')+
-  `<td><input type="checkbox" data-f="habilitada" ${x.habilitada?'checked':''}></td>
-   <td>${used.has(x.id)?'<span class="b busy">En viaje</span>':!x.habilitada?'<span class="b off">Inactivo</span>':'<span class="b free">Libre</span>'}</td>
+  (name==='placas'?`<td><select data-f="estado" class="est-${estCls(x.estado)}">${opts(PL_EST,null,x.estado||'Operativa')}</select>${x.estado&&x.estado!=='Operativa'?`<div class="mute" style="font-size:11.5px;margin-top:3px">desde ${fecha(x.estado_desde)}${x.estado_nota?' · '+esc(x.estado_nota):''}</div>`:''}</td>
+   <td>${used.has(x.id)?'<span class="b busy">En viaje</span>':x.estado&&x.estado!=='Operativa'?`<span class="b off">${esc(x.estado)}</span>`:!x.habilitada?'<span class="b off">Inactivo</span>':'<span class="b free">Libre</span>'}</td>`
+  :`<td><input type="checkbox" data-f="habilitada" ${x.habilitada?'checked':''}></td>
+   <td>${used.has(x.id)?'<span class="b busy">En viaje</span>':!x.habilitada?'<span class="b off">Inactivo</span>':'<span class="b free">Libre</span>'}</td>`)+`
    <td><button class="btn sm danger" data-del="${esc(x.id)}">Eliminar</button></td></tr>`).join('')+`</tbody></table>`;
+}
+/* Placas por proyecto: cada placa tiene su proyecto (su casa), pero puede trabajar en cualquiera; al asignar salen primero las del proyecto */
+function proyTodos(){return B.proyectosHist||B.proyectos}
+function primeroDelProyecto(proy){return(a,b)=>((a.proyecto===proy?0:1)-(b.proyecto===proy?0:1))||String(a.placa).localeCompare(String(b.placa))}
+function placaOperativa(p){return p.habilitada&&(!p.proyecto||B.proyectos.includes(p.proyecto))}
+/* Estado de cada unidad: Operativa (se puede asignar), En taller o Fuera de servicio (no se asigna) */
+const PL_EST=['Operativa','En taller','Fuera de servicio'];
+const estCls=e=>e==='En taller'?'warn':e==='Fuera de servicio'?'bad':'ok';
+const estN=(n,e)=>n+' '+(e==='Operativa'?(n===1?'operativa':'operativas'):e==='En taller'?'en taller':'fuera de servicio');
+async function placaEstadoPedir(ids,estado,nombre){
+  const quien=ids.length===1?(nombre||'la placa'):ids.length+' placas';
+  const enViaje=ids.filter(id=>usados().p.has(id)).length;
+  const r=await dlg({tono:estado==='Operativa'?'info':'warn',icono:'wrench',titulo:estado==='Operativa'?'¿Marcar '+quien+' como operativa?':'¿Marcar '+quien+' '+(estado==='En taller'?'en taller':'fuera de servicio')+'?',
+    texto:(estado==='Operativa'?'Vuelve a salir para asignar viajes.':'No sale para asignar viajes hasta que la marques operativa.')+(enViaje&&estado!=='Operativa'?'\n'+(enViaje===1?'Está en un viaje en curso: el viaje sigue, pero no se crea el siguiente. Usa Cambiar placa si hace falta.':enViaje+' están en viaje: esos viajes siguen, pero no se crea el siguiente.'):''),
+    si:'Sí, marcar',campos:estado==='Operativa'?[]:[{k:'nota',tipo:'text',label:'Motivo (opcional)',ph:estado==='En taller'?'Ej.: cambio de embrague':'Ej.: siniestro, sin matrícula'}]});
+  if(!r)return false;
+  try{const n=await run('api_placaEstado',S.pin,ids,estado,(r&&r.nota)||'');toast(estN(n,estado).replace(/^(\d+) /,'$1 placa'+(n===1?' ':'s ')))}catch(err){toast(msg(err));return false}
+  return true;
+}
+const placaProy=pl=>{const x=((S.A&&S.A.placas)||[]).find(p=>p.placa===pl);return x?x.proyecto:''};
+/* Estado de MIS placas (las del proyecto del informe) y placas de otro proyecto usadas en el turno */
+function turnoPrestadas(rows){   // placa -> {casa, n viajes, proyectos donde trabajó}
+  const m={};rows.forEach(v=>{const c=placaProy(v.placa);if(!c||c===v.proyecto)return;const o=m[v.placa]=m[v.placa]||{casa:c,n:0,en:new Set()};if(v.estado==='finalizado')o.n++;o.en.add(v.proyecto)});return m;
+}
+function flotaProys(tt,rows){if(tt.proy)return[tt.proy];const s=[...new Set(rows.map(v=>v.proyecto).filter(Boolean))];return s.length?s:B.proyectos.slice(0,1)}
+function flotaHtml(tt,rows){
+  rows=rows||[];const proys=flotaProys(tt,rows);
+  const P=((S.A&&S.A.placas)||[]).filter(p=>proys.includes(p.proyecto)).sort((a,b)=>String(a.proyecto).localeCompare(String(b.proyecto))||String(a.placa).localeCompare(String(b.placa)));
+  const est=p=>p.estado||(p.habilitada?'Operativa':'Fuera de servicio');
+  const nV={};rows.forEach(v=>{if(v.estado==='finalizado')nV[v.placa]=(nV[v.placa]||0)+1});
+  const g={};PL_EST.forEach(e=>g[e]=0);P.forEach(p=>g[est(p)]++);
+  const pres=turnoPrestadas(rows),pk=Object.keys(pres).sort();
+  const tag=e=>e==='Operativa'?'az':e==='En taller'?'am':'rj';
+  return `<div class="flota-h"><span class="tbd" style="background:var(--bg)">Placas de ${esc(proys.join(', '))}: <b>${P.length}</b></span>${PL_EST.filter(e=>g[e]||e==='Operativa').map(e=>`<span class="tbd ${tag(e)}"><b>${estN(g[e],e)}</b></span>`).join('')}</div>`+
+    (P.length?`<div class="scroll"><table class="flota"><thead><tr><th>Placa</th>${proys.length>1?'<th>Proyecto</th>':''}<th>Estado</th><th>Viajes del turno</th><th>Desde · motivo</th></tr></thead><tbody>`+
+      P.map(p=>{const e=est(p);return`<tr><td><b>${esc(p.placa)}</b></td>${proys.length>1?`<td>${esc(p.proyecto)}</td>`:''}<td><span class="tbd ${tag(e)}">${esc(e)}</span></td><td class="mono">${nV[p.placa]||'—'}</td><td>${e==='Operativa'?'<span class="mute">—</span>':esc(fecha(p.estado_desde))+(p.estado_nota?' · '+esc(p.estado_nota):'')}</td></tr>`}).join('')+`</tbody></table></div>`
+      :'<div class="mute">No hay placas en este proyecto.</div>')+
+    (pk.length?`<div class="rc-pres"><b>Placas de otro proyecto usadas en este turno</b>${pk.map(k=>`<div><b>${esc(k)}</b> · es de <b>${esc(pres[k].casa)}</b> · ${pres[k].n} viaje${pres[k].n===1?'':'s'} en ${esc([...pres[k].en].join(', '))}</div>`).join('')}</div>`:'');
+}
+function renderLotePlacas(rows){
+  const all=S.A.placas||[],box=$('#lote-placas');if(!box)return;
+  const cnt={};all.forEach(x=>{const k=x.proyecto||'Sin proyecto';(cnt[k]=cnt[k]||{});const e=x.estado||(x.habilitada?'Operativa':'Fuera de servicio');cnt[k][e]=(cnt[k][e]||0)+1});
+  const resumen=Object.keys(cnt).sort().map(k=>`<span class="stat"><b>${esc(k)}</b> ${PL_EST.filter(e=>cnt[k][e]).map(e=>estN(cnt[k][e],e)).join(' · ')}</span>`).join(' ');
+  const pf=$('#p-placas').value;
+  box.innerHTML=`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${resumen}</div>`+
+   (rows.length?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center"><span>${rows.length} placa${rows.length===1?'':'s'} en la lista:</span>
+    <select id="lote-est" style="width:auto">${opts(PL_EST,'Marcar como…')}</select><button class="btn sm pri" data-lote-est>Marcar</button>
+    <select id="lote-proy" style="width:auto">${opts(proyTodos().filter(p=>p!==pf),'Pasar a proyecto…')}</select>
+    <button class="btn sm" data-lote-proy>Pasar</button></div>`:'');
+  S.loteIds=rows.map(x=>x.id);
+}
+async function placasLote(cambios,txt){
+  const ids=S.loteIds||[];if(!ids.length)return;
+  try{const n=await run('api_placasLote',S.pin,ids,cambios);toast(txt.replace('{n}',n))}catch(err){toast(msg(err))}
+  await loadAdmin(true);renderCatalog('placas');
 }
 async function catalogEdit(name,e){
   const t=e.target,tr=t.closest('tr');if(!tr||!t.dataset.f)return;
   const val=t.type==='checkbox'?t.checked:t.value;
   const item=S.A[name].find(x=>x.id===tr.dataset.id);if(!item||item[t.dataset.f]===val)return;
+  if(name==='placas'&&t.dataset.f==='estado'){
+    const ok=await placaEstadoPedir([item.id],val,item.placa);
+    if(!ok){t.value=item.estado||'Operativa';return}
+    await loadAdmin(true);if(!editingCatalog())renderCatalog(name);return;
+  }
   try{await run('api_saveItem',S.pin,name,{id:tr.dataset.id,[t.dataset.f]:val})}catch(err){toast(msg(err))}
   await loadAdmin(true);if(!editingCatalog())renderCatalog(name);
 }
@@ -3518,6 +3590,8 @@ document.addEventListener('click',e=>{
   else if(t.dataset.liberar)armBtn(t,'Liberar',()=>adminCall('api_release',t.dataset.liberar).then(()=>toast('Unidad y chofer liberados')));
   else if(t.dataset.auto)adminCall('api_toggleAuto',t.dataset.auto).then(r=>{if(r!==undefined)toast(r?'Modo automático activado':'Modo automático desactivado')});
   else if(t.dataset.del)armBtn(t,'Eliminar',()=>adminCall('api_deleteItem',S.tab,t.dataset.del));
+  else if('loteEst' in t.dataset){const es=$('#lote-est').value;if(!es){toast('Elige el estado');return}placaEstadoPedir(S.loteIds||[],es).then(async ok=>{if(ok){await loadAdmin(true);renderCatalog('placas')}})}
+  else if('loteProy' in t.dataset){const pr=$('#lote-proy').value;if(!pr){toast('Elige el proyecto');return}const n=(S.loteIds||[]).length;dlg({tono:'info',titulo:'¿Pasar '+n+' placa'+(n===1?'':'s')+' a '+pr+'?',texto:'Su estado no cambia. Al asignar viajes de '+pr+' salen primero, y pueden trabajar en cualquier proyecto.',si:'Sí, pasar a '+pr}).then(ok=>{if(ok)placasLote({proyecto:pr},'{n} placas pasadas a '+pr)})}
   else if('fill' in t.dataset)adminCall('api_fillBlanks').then(r=>{if(r)toast(`Repartidos: ${r.placas} placas, ${r.choferes} choferes (proyecto)`)});
   else if(t.dataset.paso)registrarPaso(t.dataset.paso,t);
   else if(t.dataset.next)siguienteViaje(t.dataset.next,t);
@@ -3664,7 +3738,7 @@ setInterval(()=>{
   ['tFecha','tTurno','tProy'].forEach(id=>$('#'+id).addEventListener('change',()=>{S.tt={fecha:$('#tFecha').value||turnoNow().fecha,turno:$('#tTurno').value,proy:$('#tProy').value};renderTurnoTab();turnoCargarAntiguo(S.tt.fecha)}));
   for(const n of['placas','choferes']){
     $('#p-'+n).innerHTML='<option value="">Todos los proyectos</option>'+selH.map(p=>`<option>${esc(p)}</option>`).join('')+'<option value="__none">Sin proyecto</option>';
-    $('#add-'+n).elements.proyecto.innerHTML=opts(selP,'Proyecto');
+    $('#add-'+n).elements.proyecto.innerHTML=selP.length===1?opts(selH,null,selP[0]):opts(selH,'Proyecto');
   }
   $('#add-placas').elements.tipo.innerHTML=opts(B.tipos);
   try{const sv=JSON.parse(loadLocal('opsDriver')||'null');if(sv&&B.choferes.some(c=>c.id===sv.id)){S.driverId=sv.id;S.dpin=sv.pin}}catch(e){}
