@@ -2216,6 +2216,31 @@ function resTipo(C,RS,win){
   return`<h2 class="sc-sec">Movimientos por tipo y por turno</h2><div class="res-2">
   <section class="card"><h2>Por tipo</h2><div class="est-nota">Porteo + traslados + movimientos internos = ${estF(tot)}</div>${barra([['Porteo',x.porteo,'#1d6fd6'],['Traslados',x.traslados,'#f26b21'],['Internos',int,'#16a6b6']],tot)}</section>
   <section class="card"><h2>Por turno</h2><div class="est-nota">Diurno + nocturno = ${estF(tt)}</div>${barra([['Diurno',x.diurno,'#f2b01e'],['Nocturno',x.nocturno,'#2b3f7a']],tt)}</section></div>`}
+/* Gráficos de Resumen: nosotros frente a los demás proveedores de TPG (línea con área + dona) */
+const RES_PAL=['#f26b21','#16a6b6','#f2b01e','#2b3f7a','#8b5cf6','#c3cddc'];
+function resCurva(pts){if(pts.length<2)return'';let d=`M${pts[0][0]} ${pts[0][1]}`;
+  for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
+    d+=`C${p1[0]+(p2[0]-p0[0])/6} ${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6} ${p2[1]-(p3[1]-p1[1])/6} ${p2[0]} ${p2[1]}`}
+  return d}
+function resLinea(labs,series){
+  const W=560,H=260,pl=40,pr=14,pt=18,pb=34,n=labs.length,all=series.flatMap(s=>s.v),mx=Math.max(1,...all)*1.15,
+    x=i=>n>1?pl+28+(W-pl-pr-56)*i/(n-1):(pl+W-pr)/2,y=v=>pt+(H-pt-pb)*(1-v/mx),base=H-pb;
+  const grid=[0,.25,.5,.75,1].map(f=>{const v=mx*f;return`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#e3e9f3" stroke-width="1"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" font-size="10.5" fill="#6b7a93">${estNum(v,0)}%</text>`}).join('');
+  const xl=labs.map((l,i)=>`<text x="${x(i)}" y="${H-9}" text-anchor="middle" font-size="10.5" fill="#6b7a93">Sem ${l}</text>`).join('');
+  const ls=series.map(s=>{const pts=s.v.map((v,i)=>[x(i),y(v)]),d=resCurva(pts);
+    const area=s.area&&pts.length>1?`<defs><linearGradient id="rg${s.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.c}" stop-opacity=".28"/><stop offset="1" stop-color="${s.c}" stop-opacity="0"/></linearGradient></defs><path d="${d}L${pts[pts.length-1][0]} ${base}L${pts[0][0]} ${base}Z" fill="url(#rg${s.id})"/>`:'';
+    const dots=pts.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="3.5" fill="#fff" stroke="${s.c}" stroke-width="2"><title>${esc(s.n)} · semana ${labs[i]}: ${estNum(s.v[i],1)} %</title></circle>`).join('');
+    const vals=pts.map((q,i)=>`<text x="${q[0]}" y="${s.abajo?q[1]+16:q[1]-9}" text-anchor="middle" font-size="11" font-weight="700" fill="${s.c}" stroke="#fff" stroke-width="3" paint-order="stroke">${estNum(s.v[i],1)}%</text>`).join('');
+    return`${area}<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2.5"${s.dash?' stroke-dasharray="6 4"':''} stroke-linecap="round"/>${dots}${vals}`}).join('');
+  const leg=series.map(s=>`<span style="display:inline-flex;align-items:center;gap:6px"><i style="width:14px;height:0;border-top:3px ${s.dash?'dashed':'solid'} ${s.c}"></i>${esc(s.n)}</span>`).join('');
+  return`<div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 6px;font-size:12px;color:var(--mute)">${leg}</div><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Participación por semana, nosotros frente a los demás" style="max-width:640px;display:block">${grid}${xl}${ls}</svg>`}
+function resDona(items,centro,sub){
+  const R=70,r=44,cx=90,cy=90,tot=items.reduce((a,q)=>a+q.v,0)||1;let a0=-Math.PI/2;
+  const arco=(a1,a2,c,t)=>{if(a2-a1>=Math.PI*2-1e-6)a2=a1+Math.PI*2-1e-4;const l=a2-a1>Math.PI?1:0,P=(rr,a)=>[cx+rr*Math.cos(a),cy+rr*Math.sin(a)],A=P(R,a1),B=P(R,a2),C=P(r,a2),D=P(r,a1);
+    return`<path d="M${A[0]} ${A[1]}A${R} ${R} 0 ${l} 1 ${B[0]} ${B[1]}L${C[0]} ${C[1]}A${r} ${r} 0 ${l} 0 ${D[0]} ${D[1]}Z" fill="${c}" stroke="#fff" stroke-width="2"><title>${esc(t)}</title></path>`};
+  const sg=items.filter(q=>q.v>0).map(q=>{const a1=a0,a2=a0+q.v/tot*Math.PI*2;a0=a2;return arco(a1,a2,q.c,q.n+': '+estNum(q.v/tot*100,1)+' %')}).join('');
+  const lg=items.map(q=>`<div style="display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0${q.me?';font-weight:700':''}"><i style="width:10px;height:10px;border-radius:3px;background:${q.c};flex:none"></i><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(q.n)}</span><span style="color:var(--mute);font-size:12px">${estF(q.v)} mov.</span><b style="min-width:52px;text-align:right">${estNum(q.v/tot*100,1)} %</b></div>`).join('');
+  return`<div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px"><svg viewBox="0 0 180 180" width="170" height="170" role="img" aria-label="Participación por proveedor" style="flex:none">${sg}<text x="${cx}" y="${cy+2}" text-anchor="middle" font-size="19" font-weight="800" fill="#16253f">${centro}</text><text x="${cx}" y="${cy+17}" text-anchor="middle" font-size="9.5" fill="#6b7a93">${sub}</text></svg><div style="flex:1;min-width:170px">${lg}</div></div>`}
 function resProv(C,prov,sems){
   const por=w=>{const f=prov.filter(p=>p.semana===w),t=f.reduce((a,p)=>a+p.mov,0);return{f,t}};
   const cur=por(C.semana);if(!cur.t)return`<h2 class="sc-sec">Participación de TPG por proveedor</h2><section class="card"><div class="empty">Aún no hay movimientos por proveedor para la semana ${C.semana}.${S.rol==='admin'?' Cárgalos con «Cargar datos», arriba.':''}</div></section>`;
@@ -2224,9 +2249,18 @@ function resProv(C,prov,sems){
   const lista=cur.f.slice().sort((a,b)=>b.mov-a.mov),tr=lista.map((p,k)=>{const pr=pv&&pv.f.find(q=>q.proveedor===p.proveedor),d=pr&&pr.mov?facArrow(resDv(p.mov,pr.mov)):'—',mine=p.proveedor===H;
     return`<tr${mine?' style="background:#eaf2fd;font-weight:700"':''}><td style="text-align:left">${k+1}. ${esc(p.proveedor)}</td><td>${estF(p.mov)}</td><td>${estPf(p.mov/cur.t)}</td><td>${d}</td></tr>`}).join('');
   const ws=sems.filter(w=>w<=C.semana).slice(-6),vals=ws.map(w=>sh(w,H)*100),av=sems.reduce((a,w)=>a+sh(w,H),0)/sems.length*100,rk=lista.findIndex(p=>p.proveedor===H)+1,mio=sh(C.semana,H);
+  const wl=sems.filter(w=>w<=C.semana).slice(-8),otros=w=>{const q=por(w),f=q.f.filter(p=>p.proveedor!==H);return q.t&&f.length?f.map(p=>p.mov/q.t*100):[0]};
+  const gLin=resLinea(wl,[{id:'a',n:H+' (nosotros)',c:'#1d6fd6',area:true,abajo:true,v:wl.map(w=>sh(w,H)*100)},
+    {id:'b',n:'Promedio de los demás',c:'#f26b21',dash:true,v:wl.map(w=>{const o=otros(w);return o.reduce((a,b)=>a+b,0)/o.length})},
+    {id:'c',n:'El mejor de los demás',c:'#16a6b6',dash:true,v:wl.map(w=>Math.max(...otros(w)))}]);
+  const top=lista.filter(p=>p.proveedor!==H).slice(0,5),resto=lista.filter(p=>p.proveedor!==H).slice(5).reduce((a,p)=>a+p.mov,0),
+    itD=[{n:H+' (nosotros)',v:(lista.find(p=>p.proveedor===H)||{mov:0}).mov,c:'#1d6fd6',me:true}].concat(top.map((p,k)=>({n:p.proveedor,v:p.mov,c:RES_PAL[k]})),resto?[{n:'Otros',v:resto,c:RES_PAL[5]}]:[]),
+    gDon=resDona(itD,estNum(mio*100,1)+' %','nuestra parte');
   return`<h2 class="sc-sec">Participación de TPG por proveedor</h2><div class="sc-grid">
   ${estSc('Participación de '+H,estPf(mio),pv?resPp(mio,sh(prevW,H))+' · sem '+C.semana+' vs '+prevW:'',`Puesto ${rk||'—'} de ${lista.length} · promedio ${estNum(av,1)}%`,'',null,'target')}
   ${estSc('Movimientos de '+H,estF((lista.find(p=>p.proveedor===H)||{mov:0}).mov),'',`Total de TPG: ${estF(cur.t)} movimientos`,'',null,'route')}</div>
+  <div class="res-2"><section class="card"><h2>Nosotros frente a los demás</h2><div class="est-nota">Participación en los movimientos de TPG, por semana (%)</div>${gLin}</section>
+  <section class="card"><h2>Participación de la semana ${C.semana}</h2><div class="est-nota">Reparto de los movimientos de TPG entre proveedores</div>${gDon}</section></div>
   <div class="res-2"><section class="card"><h2>Ranking de la semana ${C.semana}</h2><div class="scroll"><table class="est-t"><thead><tr><th>Proveedor</th><th>Mov.</th><th>Part.</th><th>vs ${prevW||'—'}</th></tr></thead><tbody>${tr}</tbody></table></div></section>
   <section class="card"><h2>Evolución de ${H} (%)</h2><div class="est-nota">Barra azul = semana elegida · línea naranja = promedio</div>${resBars(vals,ws,ws.length-1,av,'Promedio '+estNum(av,1)+'%',v=>estNum(v,1)+'%')}</section></div>`}
 function resNov(C,RS,sw){
