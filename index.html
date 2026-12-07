@@ -2937,8 +2937,7 @@ function turnoQuien(){const w=String(S.who||'').trim();return w?w.charAt(0).toUp
 function turnoExportHtml(tt,D,obs,quien,cuando){
   return `<div class="rc-h"><h1>REPORTE DE CIERRE DE TURNO</h1><div class="rc-m"><span>Fecha: <b>${esc(tt.fecha.split('-').reverse().join('/'))}</b></span><span>Turno: <b>${esc(tt.turno)}</b></span><span>Proyecto: <b>${esc(tt.proy||'Todos los proyectos')}</b></span></div></div>`+
     turnoCardsHtml(D)+
-    (D.rows.length?turnoTablaHtml(D):'<div class="mute" style="padding:10px 0">No hay viajes en este turno.</div>')+
-    flotaHtml(tt,D.rows,true)+
+    (D.rows.length?turnoTablaHtml(Object.assign({},D,{pres:null})):'<div class="mute" style="padding:10px 0">No hay viajes en este turno.</div>')+
     (obs?`<div class="rc-obs"><b>Observación del turno</b><div>${esc(obs)}</div></div>`:'')+
     `<div class="rc-f">Generado por: <b>${esc(quien)}</b> • Fecha y hora exacta: <b>${esc(cuando)}</b></div>`;
 }
