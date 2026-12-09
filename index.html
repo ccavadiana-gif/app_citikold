@@ -2181,7 +2181,7 @@ async function loadFac(){
     const r=await conTopeRun(TOPE_PESADA,'api_facturacion',S.pin);
     if(!r||!Array.isArray(r.rows)||!r.param)throw new Error('La respuesta del servidor llegó vacía.');
     S.fac={rows:r.rows,facturas:r.facturas||[],param:r.param,t:Date.now()};S.facErr='';
-    try{const q=await conTopeRun(TOPE_PESADA,'api_resumen',S.pin);S.res=q&&Array.isArray(q.sem)?{sem:q.sem,prov:q.prov||[]}:{sem:[],prov:[]};S.resErr=''}catch(e2){S.res=S.res||{sem:[],prov:[]};S.resErr=msg(e2)}
+    try{const q=await conTopeRun(TOPE_PESADA,'api_resumen',S.pin);S.res=q&&Array.isArray(q.sem)?{sem:q.sem,prov:q.prov||[],tpg:q.tpg||[]}:{sem:[],prov:[],tpg:[]};S.resErr=''}catch(e2){S.res=S.res||{sem:[],prov:[],tpg:[]};S.resErr=msg(e2)}
   }catch(e){
     if(/PIN/.test(msg(e))){S.facBusy=false;logout();toast('PIN incorrecto');return}
     S.facErr=msg(e);S.facFail=Date.now();
@@ -2278,13 +2278,21 @@ function resNov(C,RS,sw){
   <div class="res-2"><section class="card"><h2>Horas de espera por motivo</h2>${bar}</section>
   <section class="card"><h2>Horas de espera por semana</h2><div class="est-nota">Barra azul = semana elegida · línea naranja = promedio</div>${resBars(ws.map(tot),ws.map(r=>r.semana),ws.length-1,avg,'Promedio '+estF1(avg),estF)}</section></div>
   <section class="card"><h2>Incidencias de la semana</h2><p style="margin:0;font-size:14px;line-height:1.5">${txt}</p></section>`}
+/* Tipo y turno de la semana: se calculan de los reportes de TPG subidos en Conciliación (turno por la hora del movimiento) */
+function resTpgSem(sem){return((S.res&&S.res.tpg)||[]).find(r=>r.semana===sem)||null}
+function resRS(sem,s){
+  const t=resTpgSem(sem);if(!t)return s;
+  const o=Object.assign({semana:sem},s||{},{porteo:t.porteo,traslados:t.traslados,internos:t.internos});
+  if(!t.sin_hora){o.diurno=t.diurno;o.nocturno=t.nocturno}else if(!s){o.diurno=0;o.nocturno=0}
+  return o}
 function resForm(C,RS,prov){
   if(S.rol!=='admin')return'';
   const x=RS||{},ps=[...new Set(S.res.prov.map(p=>p.proveedor))],cur=Object.fromEntries(prov.filter(p=>p.semana===C.semana).map(p=>[p.proveedor,p.mov]));
   const dr=S.resDraft&&S.resDraft.s===C.semana?S.resDraft.v:{},dv=(k,v)=>dr[k]!==undefined?dr[k]:v;
-  const f=(k,t,v)=>`<label style="display:block;font-size:12px;color:var(--mute)">${t}<input data-rf="${k}" type="number" inputmode="decimal" step="any" min="0" value="${esc(String(dv(k,v)==null?'':dv(k,v)))}" style="width:100%;margin-top:3px"></label>`;
+  const tp=resTpgSem(C.semana),au=k=>!!tp&&(['porteo','traslados','internos'].includes(k)||(['diurno','nocturno'].includes(k)&&!tp.sin_hora));
+  const f=(k,t,v)=>au(k)?`<label style="display:block;font-size:12px;color:var(--mute)">${t} <span title="Sale de los reportes de TPG subidos en Conciliación">· del reporte TPG</span><input data-rf="${k}" type="number" value="${esc(String(v==null?'':v))}" readonly style="width:100%;margin-top:3px;background:#eef2f8;color:var(--mute)"></label>`:`<label style="display:block;font-size:12px;color:var(--mute)">${t}<input data-rf="${k}" type="number" inputmode="decimal" step="any" min="0" value="${esc(String(dv(k,v)==null?'':dv(k,v)))}" style="width:100%;margin-top:3px"></label>`;
   const c=[['porteo','Porteo'],['traslados','Traslados'],['internos','Mov. internos'],['diurno','Diurno'],['nocturno','Nocturno'],['inc_oper','Incid. operaciones'],['inc_dano','Daño estructural'],['esp_descarga','Espera descarga (h)'],['esp_muelle','Espera muelle (h)'],['esp_carga','Espera carga (h)'],['esp_cambio_mov','Cambio mov. (h)'],['esp_cambio_guardia','Cambio guardia (h)']];
-  return`<section class="card" id="resForm"><details${(S.resOpen!==undefined?S.resOpen:!(RS&&prov.some(p=>p.semana===C.semana)))?' open':''}><summary style="font-weight:700;cursor:pointer">Cargar o corregir datos de la semana ${C.semana}: tipo, turno, proveedores y novedades</summary>
+  return`<section class="card" id="resForm"><details${(S.resOpen!==undefined?S.resOpen:!(RS&&prov.some(p=>p.semana===C.semana)))?' open':''}><summary style="font-weight:700;cursor:pointer">Cargar o corregir datos de la semana ${C.semana}: ${tp?(tp.sin_hora?'proveedores, novedades y turno':'proveedores y novedades'):'tipo, turno, proveedores y novedades'}</summary>${tp?`<div class="est-nota" style="margin-top:8px">Porteo, traslados y movimientos internos salen de los reportes de TPG subidos en Conciliación${tp.sin_hora?`. El turno de esta semana no se puede calcular (${tp.sin_hora} filas sin hora): vuelve a subir los reportes o ingrésalo a mano`:' y el turno, de la hora de cada movimiento (diurno de 07:00 a 19:00)'}.</div>`:''}
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px">${c.map(q=>f(q[0],q[1],x[q[0]])).join('')}</div>
   <label style="display:block;font-size:12px;color:var(--mute);margin-top:10px">Incidencias de la semana<textarea data-rf="incidencia" rows="2" maxlength="400" style="width:100%;margin-top:3px">${esc(String(dv('incidencia',x.incidencia||'')))}</textarea></label>
   <h3 style="margin:14px 0 6px;font-size:14px">Movimientos por proveedor</h3>
@@ -2332,11 +2340,11 @@ function renderRes_(){
   <section class="card"><h2>Movimientos por semana</h2><div class="est-nota">Barra azul = semana elegida · línea naranja = promedio de las ${n} semanas</div>${resBars(win.map(m=>m.mov),win.map(m=>m.semana),win.length-1,av('mov'),'Promedio '+estF(av('mov')),estF)}</section></div>
   ${k2}
   <section class="card"><h2>Uso de las ${P.horasDia} horas por unidad y día</h2><div class="est-nota">Cada día de cada unidad se reparte entre horas pagadas, penalizadas, movimientos internos y horas sin movimiento.</div>${resUso(C)}</section>
-  ${resTipo(C,RX.sem.find(r=>r.semana===C.semana),win)}
+  ${resTipo(C,resRS(C.semana,RX.sem.find(r=>r.semana===C.semana)),win)}
   ${resProv(C,RX.prov,[...new Set(RX.prov.map(p=>p.semana))].sort((a,b)=>a-b))}
   ${resNov(C,RX.sem.find(r=>r.semana===C.semana),RX.sem)}
   ${tab}
-  ${resForm(C,RX.sem.find(r=>r.semana===C.semana),RX.prov)}`;
+  ${resForm(C,resRS(C.semana,RX.sem.find(r=>r.semana===C.semana)),RX.prov)}`;
   const fd0=box.querySelector('#resForm details');if(fd0){fd0.addEventListener('toggle',()=>{S.resOpen=fd0.open});
     box.querySelectorAll('#resForm [data-rf],#resForm [data-rp]').forEach(e=>e.addEventListener('input',()=>{if(!S.resDraft||S.resDraft.s!==C.semana)S.resDraft={s:C.semana,v:{}};S.resDraft.v[e.dataset.rf!==undefined?e.dataset.rf:'p:'+e.dataset.rp]=e.value}))}
   const gb=box.querySelector('[data-act="rsave"]');if(gb)gb.addEventListener('click',async()=>{const o={semana:C.semana};box.querySelectorAll('[data-rf]').forEach(e=>{o[e.dataset.rf]=e.value});const fl=[...box.querySelectorAll('[data-rp]')].filter(e=>e.value!=='').map(e=>({proveedor:e.dataset.rp,mov:e.value}));gb.disabled=true;try{await run('api_resSemanaGuardar',S.pin,o);if(fl.length)await run('api_resProvGuardar',S.pin,{semana:C.semana,filas:fl});toast('Semana '+C.semana+' guardada');S.resDraft=null;S.fac=null;S.facFail=0;loadFac()}catch(er){toast(msg(er));gb.disabled=false}});
