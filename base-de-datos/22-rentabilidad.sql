@@ -2,25 +2,25 @@
 -- Se puede ejecutar más de una vez. Es aditivo: crea tablas y funciones nuevas, agrega columnas con valor por defecto
 -- a `mantenimiento` y suma líneas a `api_core`. No cambia ni borra datos existentes.
 --
--- Qué calcula (por día, turno y cupo):
---   · Ingreso facturable  = movimientos pagados × (tarifa por hora ÷ mov por hora) = × $11,50, con tope de 2 mov por placa y hora.
---   · Ingreso potencial   = horas de jornada (tope «horas productivas por turno») × tarifa por hora.
---   · Ingreso perdido     = potencial − facturable; se reparte entre «paradas registradas» y «otras demoras».
---   · Costo total         = costo fijo del turno + combustible + mantenimiento (provisión) + llantas + viáticos + otros.
---   · Margen, punto de equilibrio (mov mínimos para cubrir fijos + diésel) y semáforo.
+-- Idea: el proyecto tiene asignadas ~15 unidades, pero casi siempre trabajan 5 (la semana pasada 10) y las demás están en otros
+-- proyectos. Por eso el costo se carga POR UNIDAD y SOLO los días y turnos en que la unidad trabaja en el proyecto:
+--   · Costos propios de la unidad (depreciación/alquiler, seguro, permisos, GPS, admin, provisión de mantenimiento):
+--     costo mensual ÷ días operativos, solo los días en que la unidad tuvo actividad en el proyecto.
+--   · Nómina: costo de un chofer por turno (sueldo + variable + KPI + recargo + beneficios de ley ÷ turnos al mes),
+--     solo en los turnos en que la unidad trabajó.
+--   · Variables del día: combustible, llantas, viáticos, otros (los cargas por placa y turno).
+-- Ingresos: movimientos pagados × (tarifa por hora ÷ mov por hora) = × $11,50, con tope de 2 mov por placa y hora.
 -- Día operativo = el mismo de la conciliación: día de (t6 − 7 horas), hora de Guayaquil.
 
 -- ---------------------------------------------------------------------------------------------
--- 1. Parámetros (dentro de config.datos -> 'rentab'; lo que ya exista se respeta)
+-- 1. Parámetros (config.datos -> 'rentab'; lo que ya exista se respeta)
 -- ---------------------------------------------------------------------------------------------
 update config
    set datos = jsonb_set(datos, '{rentab}',
          jsonb_build_object(
            'proyectos', jsonb_build_array('TPG'),
-           'cupos', 5,                 -- cupos autorizados (informativo; la lista real está en la tabla cupos)
            'diasOperativos', 26,       -- lunes a sábado
            'horasProdTurno', 11,       -- horas productivas máximas por turno (11 h × $23 = $253)
-           'turnosPorDia', 2,
            'margenAlertaPct', 10,      -- bajo este margen el turno sale en amarillo
            'iessPatronalPct', 11.15,
            'decimoTerceroPct', 8.33,   -- 1/12 de lo aportable
@@ -34,51 +34,36 @@ update config
 -- ---------------------------------------------------------------------------------------------
 -- 2. Tablas
 -- ---------------------------------------------------------------------------------------------
--- Cupos autorizados del proyecto. Un cupo agrupa la placa titular y sus suplentes.
-create table if not exists cupos (
-  n      int primary key check (n between 1 and 99),
-  nombre text not null default '',
-  activo boolean not null default true
+-- Nómina estándar de un chofer, por mes (rige hasta que se ingrese uno más nuevo).
+create table if not exists costos_nomina (
+  mes              date primary key check (mes = date_trunc('month', mes)::date),
+  sueldo_base      numeric not null default 0 check (sueldo_base between 0 and 100000),
+  variable_usd     numeric not null default 0 check (variable_usd between 0 and 100000),
+  bono_kpi         numeric not null default 0 check (bono_kpi between 0 and 100000),
+  recargo_nocturno numeric not null default 0 check (recargo_nocturno between 0 and 100000),
+  turnos_mes       numeric not null default 26 check (turnos_mes between 1 and 62),   -- turnos que trabaja un chofer al mes
+  nota             text not null default '',
+  actualizado      timestamptz not null default now(),
+  por              text not null default ''
 );
-insert into cupos (n, nombre)
-select g, 'Cupo ' || g from generate_series(1, coalesce((select (datos -> 'rentab' ->> 'cupos')::int from config where id = 1), 5)) g
- where not exists (select 1 from cupos)
-on conflict do nothing;
 
--- Qué placas ocupan cada cupo y desde/hasta cuándo (titular o suplente).
-create table if not exists cupo_placas (
-  id    text primary key default nuevo_id(),
-  cupo  int  not null references cupos (n) on update cascade on delete cascade,
-  placa text not null,
-  desde date not null default dia_ec(now()),
-  hasta date,
-  nota  text not null default '',
-  check (hasta is null or hasta >= desde)
-);
-create index if not exists cupo_placas_placa_ix on cupo_placas (upper(trim(placa)));
-
--- Costos fijos mensuales por cupo. Rige desde `mes` hasta que se ingrese uno más nuevo.
+-- Costos mensuales propios de cada unidad. placa = '*' es el costo estándar de toda unidad; una fila con la placa lo reemplaza.
 create table if not exists costos_fijos_unidad (
-  id                  text primary key default nuevo_id(),
-  cupo                int  not null references cupos (n) on update cascade on delete cascade,
-  mes                 date not null check (mes = date_trunc('month', mes)::date),
-  n_choferes          numeric not null default 2 check (n_choferes between 0 and 20),
-  sueldo_base         numeric not null default 0 check (sueldo_base between 0 and 100000),   -- por chofer, mensual
-  variable_usd        numeric not null default 0 check (variable_usd between 0 and 100000),  -- por chofer, mensual
-  bono_kpi            numeric not null default 0 check (bono_kpi between 0 and 100000),      -- por chofer, mensual
-  recargo_nocturno    numeric not null default 0 check (recargo_nocturno between 0 and 100000), -- total de la unidad
+  id                    text primary key default nuevo_id(),
+  placa                 text not null,
+  mes                   date not null check (mes = date_trunc('month', mes)::date),
   depreciacion_alquiler numeric not null default 0 check (depreciacion_alquiler between 0 and 100000),
-  seguros             numeric not null default 0 check (seguros between 0 and 100000),
-  permisos_portuarios numeric not null default 0 check (permisos_portuarios between 0 and 100000),
-  gps                 numeric not null default 0 check (gps between 0 and 100000),
-  admin_prorrateado   numeric not null default 0 check (admin_prorrateado between 0 and 100000),
-  prov_mant_mensual   numeric not null default 0 check (prov_mant_mensual between 0 and 100000), -- provisión de mantenimiento
-  dias_operativos     numeric check (dias_operativos is null or dias_operativos between 1 and 31),
-  nota                text not null default '',
-  actualizado         timestamptz not null default now(),
-  por                 text not null default '',
-  unique (cupo, mes)
+  seguros               numeric not null default 0 check (seguros between 0 and 100000),
+  permisos_portuarios   numeric not null default 0 check (permisos_portuarios between 0 and 100000),
+  gps                   numeric not null default 0 check (gps between 0 and 100000),
+  admin_prorrateado     numeric not null default 0 check (admin_prorrateado between 0 and 100000),
+  prov_mant_mensual     numeric not null default 0 check (prov_mant_mensual between 0 and 100000),  -- provisión de mantenimiento
+  dias_operativos       numeric check (dias_operativos is null or dias_operativos between 1 and 31),
+  nota                  text not null default '',
+  actualizado           timestamptz not null default now(),
+  por                   text not null default ''
 );
+create unique index if not exists costos_fijos_unidad_uq on costos_fijos_unidad (upper(trim(placa)), mes);
 
 -- Gastos variables del día por placa y turno.
 create table if not exists gastos_diarios_unidad (
@@ -98,7 +83,7 @@ create table if not exists gastos_diarios_unidad (
   unique (fecha, turno, placa)
 );
 
--- Historial real de mantenimiento con costo (alimenta el promedio que ayuda a fijar la provisión).
+-- Historial real de mantenimiento con costo (ayuda a fijar la provisión diaria).
 create table if not exists mantenimiento_gastos (
   id                 text primary key default nuevo_id(),
   fecha              date not null,
@@ -123,12 +108,11 @@ do $$ begin
 exception when duplicate_object then null; end $$;
 
 -- Como el resto de las tablas: nadie las lee directo, todo pasa por api().
-alter table cupos                 enable row level security;
-alter table cupo_placas           enable row level security;
+alter table costos_nomina         enable row level security;
 alter table costos_fijos_unidad   enable row level security;
 alter table gastos_diarios_unidad enable row level security;
 alter table mantenimiento_gastos  enable row level security;
-revoke all on cupos, cupo_placas, costos_fijos_unidad, gastos_diarios_unidad, mantenimiento_gastos from anon, authenticated;
+revoke all on costos_nomina, costos_fijos_unidad, gastos_diarios_unidad, mantenimiento_gastos from anon, authenticated;
 
 -- ---------------------------------------------------------------------------------------------
 -- 3. Ayudas de cálculo
@@ -146,48 +130,39 @@ create or replace function rentab_sbu(p_anio int) returns numeric language sql s
 create or replace function rentab_turno(t text, ts timestamptz) returns text language sql stable as
 $$ select case when t in ('Diurno', 'Nocturno') then t else turno_de(ts) end $$;
 
--- Cupo al que pertenece una placa en un día. 1) asignación directa; 2) cambio de placa ese día; 3) relevo con cambio de unidad.
--- Devuelve null si no se puede ubicar (el tablero lo muestra como «Sin cupo»).
-create or replace function cupo_de(p_placa text, p_dia date) returns int language sql stable as $$
-  select coalesce(
-    (select cp.cupo from cupo_placas cp
-      where upper(trim(cp.placa)) = upper(trim(p_placa)) and p_dia >= cp.desde and p_dia <= coalesce(cp.hasta, 'infinity'::date)
-      order by cp.desde desc limit 1),
-    (select cp.cupo from cambios_placa c
-       join cupo_placas cp on upper(trim(cp.placa)) = upper(trim(c.placa_ant)) and p_dia >= cp.desde and p_dia <= coalesce(cp.hasta, 'infinity'::date)
-      where upper(trim(c.placa_nueva)) = upper(trim(p_placa)) and dia_ec(c.creado - interval '7 hours') = p_dia
-      order by c.creado desc, cp.desde desc limit 1),
-    (select cp.cupo from relevos r
-       join cupo_placas cp on upper(trim(cp.placa)) = upper(trim(r.placa)) and p_dia >= cp.desde and p_dia <= coalesce(cp.hasta, 'infinity'::date)
-      where coalesce(trim(r.placa_nueva), '') <> '' and upper(trim(r.placa_nueva)) = upper(trim(p_placa))
-        and dia_ec(r.creado - interval '7 hours') = p_dia
-      order by r.creado desc limit 1)) $$;
-
--- Costo fijo mensual de un cupo en un mes (usa el último mes cargado igual o anterior).
-create or replace function rentab_fijo(p_cupo int, p_mes date) returns jsonb language plpgsql stable as $$
-declare f costos_fijos_unidad; nom numeric; apo numeric; ben numeric; tot numeric; dias numeric; sbu numeric;
-        iess numeric := coalesce(rentab_p('iessPatronalPct'), 11.15);
-        d13  numeric := coalesce(rentab_p('decimoTerceroPct'), 8.33);
-        d14  numeric := coalesce(rentab_p('decimoCuarto'), 1);
-        fr   numeric := coalesce(rentab_p('fondoReservaPct'), 8.33);
-        vac  numeric := coalesce(rentab_p('vacacionesPct'), 4.17);
+-- Costos propios de una unidad en un mes: la fila más reciente (de la placa o la estándar '*') igual o anterior al mes.
+create or replace function rentab_fijo(p_placa text, p_mes date) returns jsonb language plpgsql stable as $$
+declare f costos_fijos_unidad; tot numeric; dias numeric;
 begin
-  select * into f from costos_fijos_unidad where cupo = p_cupo and mes <= p_mes order by mes desc limit 1;
+  select * into f from costos_fijos_unidad
+   where (upper(trim(placa)) = upper(trim(p_placa)) or placa = '*') and mes <= p_mes
+   order by mes desc, (placa = '*') limit 1;
   if f.id is null then return null; end if;
-  sbu := rentab_sbu(extract(year from p_mes)::int);
-  nom := f.n_choferes * (f.sueldo_base + f.variable_usd + f.bono_kpi);       -- nómina del mes
-  apo := nom + f.recargo_nocturno;                                            -- base de los beneficios de ley
-  ben := apo * (iess + d13 + fr + vac) / 100 + d14 * f.n_choferes * sbu / 12;
-  tot := apo + ben + f.depreciacion_alquiler + f.seguros + f.permisos_portuarios + f.gps + f.admin_prorrateado;
+  tot := f.depreciacion_alquiler + f.seguros + f.permisos_portuarios + f.gps + f.admin_prorrateado;
   dias := coalesce(f.dias_operativos, rentab_p('diasOperativos'), 26);
-  return jsonb_build_object('desde', f.mes::text, 'nomina', round(nom, 2), 'recargo', f.recargo_nocturno, 'beneficios', round(ben, 2),
-    'depreciacion', f.depreciacion_alquiler, 'seguros', f.seguros, 'permisos', f.permisos_portuarios, 'gps', f.gps, 'admin', f.admin_prorrateado,
-    'total', round(tot, 2), 'dias', dias, 'fijo_dia', round(tot / dias, 4),
-    'prov_mant_mes', f.prov_mant_mensual, 'prov_mant_dia', round(f.prov_mant_mensual / dias, 4), 'sbu', sbu);
+  return jsonb_build_object('desde', f.mes::text, 'estandar', f.placa = '*', 'total', round(tot, 2), 'dias', dias,
+    'fijo_dia', round(tot / dias, 4), 'prov_mant_mes', f.prov_mant_mensual, 'prov_mant_dia', round(f.prov_mant_mensual / dias, 4));
+end $$;
+
+-- Costo de un chofer por turno en un mes (nómina + beneficios de ley ÷ turnos al mes).
+create or replace function rentab_nomina(p_mes date) returns jsonb language plpgsql stable as $$
+declare n costos_nomina; apo numeric; ben numeric; men numeric; sbu numeric;
+        iess numeric := coalesce(rentab_p('iessPatronalPct'), 11.15); d13 numeric := coalesce(rentab_p('decimoTerceroPct'), 8.33);
+        d14 numeric := coalesce(rentab_p('decimoCuarto'), 1); fr numeric := coalesce(rentab_p('fondoReservaPct'), 8.33);
+        vac numeric := coalesce(rentab_p('vacacionesPct'), 4.17);
+begin
+  select * into n from costos_nomina where mes <= p_mes order by mes desc limit 1;
+  if n.mes is null then return null; end if;
+  sbu := rentab_sbu(extract(year from p_mes)::int);
+  apo := n.sueldo_base + n.variable_usd + n.bono_kpi + n.recargo_nocturno;      -- base de los beneficios de ley
+  ben := apo * (iess + d13 + fr + vac) / 100 + d14 * sbu / 12;
+  men := apo + ben;
+  return jsonb_build_object('desde', n.mes::text, 'aportable', round(apo, 2), 'beneficios', round(ben, 2), 'mensual', round(men, 2),
+    'turnos_mes', n.turnos_mes, 'turno', round(men / n.turnos_mes, 4), 'sbu', sbu);
 end $$;
 
 -- ---------------------------------------------------------------------------------------------
--- 4. Tablero: una fila por día × turno × cupo
+-- 4. Tablero: una fila por día × turno × unidad (solo donde la unidad tuvo actividad en el proyecto)
 -- ---------------------------------------------------------------------------------------------
 create or replace function f_rentab(p_desde date, p_hasta date) returns jsonb language plpgsql stable
 set search_path to 'public', 'extensions' as $$
@@ -196,95 +171,82 @@ declare
   mh numeric := coalesce((select (datos -> 'tpg' ->> 'minMovHora')::numeric from config where id = 1), 2);
   pm numeric;
   hprod numeric := coalesce(rentab_p('horasProdTurno'), 11);
-  tpd numeric := greatest(coalesce(rentab_p('turnosPorDia'), 2), 1);
   malerta numeric := coalesce(rentab_p('margenAlertaPct'), 10);
   proys text[] := array(select jsonb_array_elements_text(datos -> 'rentab' -> 'proyectos') from config where id = 1);
   ini timestamptz;
   res jsonb;
 begin
   if p_desde is null or p_hasta is null or p_hasta < p_desde then perform e('Elige un rango de fechas válido.'); end if;
-  if p_hasta - p_desde > 124 then perform e('Elige un rango de máximo 4 meses.'); end if;
+  if p_hasta - p_desde > 92 then perform e('Elige un rango de máximo 3 meses.'); end if;
   if mh <= 0 then mh := 2; end if;
   if cardinality(proys) = 0 then proys := array['TPG']; end if;
   pm := case when tarifa > 0 then tarifa / mh else 11.5 end;
   ini := (p_desde::text || ' 00:00:00-05')::timestamptz - interval '2 days';
 
   with
-  cp as (select n, nombre from cupos where activo),
-  dias as (select g::date dia from generate_series(p_desde::timestamp, p_hasta::timestamp, interval '1 day') g),
   mv0 as (
-    select v.placa, rentab_turno(v.turno, v.t6) turno, dia_ec(v.t6 - interval '7 hours') dia,
+    select trim(v.placa) placa, rentab_turno(v.turno, v.t6) turno, dia_ec(v.t6 - interval '7 hours') dia,
            date_trunc('hour', v.t6 at time zone 'America/Guayaquil') hr, v.t6
       from viajes v
      where v.creado >= ini and v.proyecto = any (proys) and v.estado = 'finalizado' and v.t6 is not null
        and dia_ec(v.t6 - interval '7 hours') between p_desde and p_hasta),
   mv as (select m.*, row_number() over (partition by m.placa, m.hr order by m.t6) rn from mv0 m),
-  mvc as (select m.*, coalesce(cupo_de(m.placa, m.dia), 0) cupo, (m.rn <= mh) pag from mv m),
   mov_a as (
-    select dia, turno, cupo, count(*) mov, count(*) filter (where pag) mov_pag, count(*) filter (where not pag) mov_exc,
-           count(distinct (placa, hr)) h_mov, array_agg(distinct trim(placa) order by trim(placa)) placas
-      from mvc group by 1, 2, 3),
+    select placa, dia, turno, count(*) mov, count(*) filter (where rn <= mh) mov_pag, count(*) filter (where rn > mh) mov_exc,
+           count(distinct hr) h_mov
+      from mv group by 1, 2, 3),
   jo as (
-    select dia_ec(j.inicio - interval '7 hours') dia, rentab_turno(j.turno, j.inicio) turno,
-           coalesce(cupo_de(j.placa, dia_ec(j.inicio - interval '7 hours')), 0) cupo,
+    select trim(j.placa) placa, dia_ec(j.inicio - interval '7 hours') dia, rentab_turno(j.turno, j.inicio) turno,
            least(greatest(extract(epoch from coalesce(j.fin, now()) - j.inicio) / 3600, 0), hprod) h
       from jornadas j
      where j.inicio >= ini and j.proyecto = any (proys) and j.placa <> ''
        and dia_ec(j.inicio - interval '7 hours') between p_desde and p_hasta),
-  jor_a as (select dia, turno, cupo, sum(h) horas, count(*) jornadas from jo group by 1, 2, 3),
+  jor_a as (select placa, dia, turno, sum(h) horas, count(*) jornadas from jo group by 1, 2, 3),
   pa as (
-    select dia_ec(p.inicio - interval '7 hours') dia, rentab_turno(p.turno, p.inicio) turno, p.motivo,
-           coalesce(cupo_de(p.placa, dia_ec(p.inicio - interval '7 hours')), 0) cupo,
+    select trim(p.placa) placa, dia_ec(p.inicio - interval '7 hours') dia, rentab_turno(p.turno, p.inicio) turno, p.motivo,
            least(greatest(extract(epoch from coalesce(p.fin, now()) - p.inicio) / 3600, 0), hprod) h
       from paradas p
-     where p.inicio >= ini and p.proyecto = any (proys)
+     where p.inicio >= ini and p.proyecto = any (proys) and p.placa <> ''
        and dia_ec(p.inicio - interval '7 hours') between p_desde and p_hasta),
-  par_a as (select dia, turno, cupo, sum(h) h_par from pa group by 1, 2, 3),
+  par_a as (select placa, dia, turno, sum(h) h_par from pa group by 1, 2, 3),
   par_m as (select motivo, sum(h) h, count(*) n from pa group by 1),
-  ga as (
-    select g.fecha dia, g.turno, coalesce(cupo_de(g.placa, g.fecha), 0) cupo, g.galones, g.combustible_usd, g.llantas_usd,
-           g.viaticos_usd, g.otros_usd, g.mant_provision_usd
-      from gastos_diarios_unidad g where g.fecha between p_desde and p_hasta),
   gas_a as (
-    select dia, turno, cupo, sum(galones) gal, sum(combustible_usd) comb, sum(llantas_usd) llan, sum(viaticos_usd) viat,
-           sum(otros_usd) otros, sum(mant_provision_usd) mant_man, count(*) n_g
-      from ga group by 1, 2, 3),
-  meses as (select distinct date_trunc('month', dia)::date mes from dias),
-  fx as (select c.n cupo, m.mes, rentab_fijo(c.n, m.mes) f from cp c cross join meses m),
-  act as (
-    select dia, turno, cupo from mov_a union select dia, turno, cupo from jor_a
-    union select dia, turno, cupo from par_a union select dia, turno, cupo from gas_a),
-  grid as (
-    select d.dia, t.turno, c.n cupo from dias d cross join (values ('Diurno'), ('Nocturno')) t (turno) cross join cp c
-     where extract(dow from d.dia) <> 0
-    union select dia, turno, cupo from act),
+    select trim(g.placa) placa, g.fecha dia, g.turno, sum(g.galones) gal, sum(g.combustible_usd) comb, sum(g.llantas_usd) llan,
+           sum(g.viaticos_usd) viat, sum(g.otros_usd) otros, sum(g.mant_provision_usd) mant_man, count(*) n_g
+      from gastos_diarios_unidad g where g.fecha between p_desde and p_hasta group by 1, 2, 3),
+  act0 as (
+    select placa, dia, turno from mov_a union select placa, dia, turno from jor_a
+    union select placa, dia, turno from par_a union select placa, dia, turno from gas_a),
+  act as (select a.*, count(*) over (partition by upper(a.placa), a.dia) n_t from act0 a),   -- turnos que usó la unidad ese día
+  meses as (select distinct date_trunc('month', dia)::date mes from act),
+  nx as (select mes, rentab_nomina(mes) nm from meses),
+  fx as (select distinct upper(a.placa) up, date_trunc('month', a.dia)::date mes, rentab_fijo(a.placa, date_trunc('month', a.dia)::date) f from act a),
   r0 as (
-    select g.dia, g.turno, g.cupo,
+    select a.placa, a.dia, a.turno, a.n_t,
            coalesce(m.mov, 0) mov, coalesce(m.mov_pag, 0) mov_pag, coalesce(m.mov_exc, 0) mov_exc, coalesce(m.h_mov, 0) h_mov,
-           coalesce(m.placas, '{}'::text[]) placas,
            coalesce(j.horas, 0) horas, coalesce(j.jornadas, 0) jornadas, coalesce(p.h_par, 0) h_par,
-           coalesce(a.gal, 0) gal, coalesce(a.comb, 0) comb, coalesce(a.llan, 0) llan, coalesce(a.viat, 0) viat,
-           coalesce(a.otros, 0) otros, a.mant_man, coalesce(a.n_g, 0) n_g, x.f
-      from grid g
-      left join mov_a m on m.dia = g.dia and m.turno = g.turno and m.cupo = g.cupo
-      left join jor_a j on j.dia = g.dia and j.turno = g.turno and j.cupo = g.cupo
-      left join par_a p on p.dia = g.dia and p.turno = g.turno and p.cupo = g.cupo
-      left join gas_a a on a.dia = g.dia and a.turno = g.turno and a.cupo = g.cupo
-      left join fx x on x.cupo = g.cupo and x.mes = date_trunc('month', g.dia)::date),
+           coalesce(g.gal, 0) gal, coalesce(g.comb, 0) comb, coalesce(g.llan, 0) llan, coalesce(g.viat, 0) viat,
+           coalesce(g.otros, 0) otros, g.mant_man, coalesce(g.n_g, 0) n_g, x.f, n.nm
+      from act a
+      left join mov_a m on m.placa = a.placa and m.dia = a.dia and m.turno = a.turno
+      left join jor_a j on j.placa = a.placa and j.dia = a.dia and j.turno = a.turno
+      left join par_a p on p.placa = a.placa and p.dia = a.dia and p.turno = a.turno
+      left join gas_a g on g.placa = a.placa and g.dia = a.dia and g.turno = a.turno
+      left join fx x on x.up = upper(a.placa) and x.mes = date_trunc('month', a.dia)::date
+      left join nx n on n.mes = date_trunc('month', a.dia)::date),
   r1 as (
-    select r0.*, mov_pag * pm fact, horas * tarifa pot,
-           greatest(horas * tarifa - mov_pag * pm, 0) perd,
-           coalesce((f ->> 'fijo_dia')::numeric, 0) / tpd fijo_t,
-           coalesce(mant_man, coalesce((f ->> 'prov_mant_dia')::numeric, 0) / tpd) mant
+    select r0.*, mov_pag * pm fact, horas * tarifa pot, greatest(horas * tarifa - mov_pag * pm, 0) perd,
+           coalesce((f ->> 'fijo_dia')::numeric, 0) / n_t fijo_t,
+           case when mov > 0 or jornadas > 0 then coalesce((nm ->> 'turno')::numeric, 0) else 0 end nomina_t,
+           coalesce(mant_man, coalesce((f ->> 'prov_mant_dia')::numeric, 0) / n_t) mant
       from r0),
   r2 as (
     select r1.*, least(h_par * tarifa, perd) perd_par, perd - least(h_par * tarifa, perd) perd_otros,
-           fijo_t + comb + mant + llan + viat + otros costo,
-           case when horas > 0 then mov / horas end prod
+           fijo_t + nomina_t + comb + mant + llan + viat + otros costo, case when horas > 0 then mov / horas end prod
       from r1),
   r3 as (
     select r2.*, fact - costo margen, case when fact > 0 then (fact - costo) / fact * 100 end margen_pct,
-           ceil((fijo_t + comb) / pm) pe_mov, ceil(costo / pm) pe_tot
+           ceil((fijo_t + nomina_t + comb) / pm) pe_mov, ceil(costo / pm) pe_tot
       from r2),
   r4 as (
     select r3.*, case
@@ -294,22 +256,21 @@ begin
              else 'verde' end sem
       from r3)
   select jsonb_build_object(
-    'param', jsonb_build_object('tarifa', tarifa, 'movHora', mh, 'pm', pm, 'horasProdTurno', hprod, 'turnosPorDia', tpd,
+    'param', jsonb_build_object('tarifa', tarifa, 'movHora', mh, 'pm', pm, 'horasProdTurno', hprod,
                                 'margenAlertaPct', malerta, 'diasOperativos', rentab_p('diasOperativos')),
     'rows', coalesce((select jsonb_agg(jsonb_build_object(
-        'dia', dia::text, 'turno', turno, 'cupo', cupo, 'placas', to_jsonb(placas),
+        'dia', dia::text, 'turno', turno, 'placa', placa,
         'mov', mov, 'mov_pag', mov_pag, 'mov_exc', mov_exc, 'h_mov', h_mov, 'horas', round(horas, 2), 'jornadas', jornadas,
         'prod', round(prod, 3), 'fact', round(fact, 2), 'pot', round(pot, 2), 'perd', round(perd, 2),
         'perd_par', round(perd_par, 2), 'perd_otros', round(perd_otros, 2), 'h_par', round(h_par, 2),
-        'fijo', round(fijo_t, 2), 'comb', round(comb, 2), 'gal', round(gal, 2), 'llan', round(llan, 2), 'viat', round(viat, 2),
-        'otros', round(otros, 2), 'mant', round(mant, 2), 'costo', round(costo, 2), 'margen', round(margen, 2),
-        'margen_pct', round(margen_pct, 1), 'pe_mov', pe_mov, 'pe_tot', pe_tot, 'sem', sem, 'gastos', n_g > 0)
-        order by dia desc, cupo, turno desc) from r4), '[]'::jsonb),
-    'cupos', (select coalesce(jsonb_agg(jsonb_build_object('n', n, 'nombre', nombre) order by n), '[]'::jsonb) from cp),
+        'fijo', round(fijo_t, 2), 'nomina', round(nomina_t, 2), 'comb', round(comb, 2), 'gal', round(gal, 2),
+        'llan', round(llan, 2), 'viat', round(viat, 2), 'otros', round(otros, 2), 'mant', round(mant, 2),
+        'costo', round(costo, 2), 'margen', round(margen, 2), 'margen_pct', round(margen_pct, 1),
+        'pe_mov', pe_mov, 'pe_tot', pe_tot, 'sem', sem, 'gastos', n_g > 0)
+        order by dia desc, placa, turno desc) from r4), '[]'::jsonb),
     'motivos', (select coalesce(jsonb_agg(jsonb_build_object('motivo', motivo, 'horas', round(h, 1), 'n', n, 'usd', round(h * tarifa, 2)) order by h desc), '[]'::jsonb) from par_m),
-    'sinCupo', (select coalesce(jsonb_agg(jsonb_build_object('placa', placa, 'mov', n) order by n desc), '[]'::jsonb)
-                  from (select trim(placa) placa, count(*) n from mvc where cupo = 0 group by 1) s),
-    'sinCostos', (select coalesce(jsonb_agg(c.n order by c.n), '[]'::jsonb) from cp c where rentab_fijo(c.n, date_trunc('month', p_hasta)::date) is null),
+    'sinCostos', (select coalesce(jsonb_agg(distinct a.placa), '[]'::jsonb) from act a where rentab_fijo(a.placa, date_trunc('month', a.dia)::date) is null),
+    'sinNomina', exists (select 1 from meses m where rentab_nomina(m.mes) is null),
     'hoy', ms(now()))
     into res;
   return res;
@@ -329,18 +290,18 @@ begin
   if cardinality(proys) = 0 then proys := array['TPG']; end if;
   pm := case when tarifa > 0 then tarifa / mh else 11.5 end;
   with mv0 as (
-    select v.placa, dia_ec(v.t6 - interval '7 hours') dia, date_trunc('hour', v.t6 at time zone 'America/Guayaquil') hr, v.t6
+    select trim(v.placa) placa, dia_ec(v.t6 - interval '7 hours') dia, date_trunc('hour', v.t6 at time zone 'America/Guayaquil') hr, v.t6
       from viajes v
      where v.creado >= (d1::text || ' 00:00:00-05')::timestamptz - interval '2 days' and v.proyecto = any (proys)
        and v.estado = 'finalizado' and v.t6 is not null and dia_ec(v.t6 - interval '7 hours') between d1 and d2),
   mv as (select m.*, row_number() over (partition by m.placa, m.hr order by m.t6) rn from mv0 m),
   sem as (
     select date_trunc('week', dia)::date lunes, count(*) mov, count(*) filter (where rn <= mh) pag,
-           count(*) filter (where rn > mh) exc, count(distinct (placa, hr)) h_mov
+           count(*) filter (where rn > mh) exc, count(distinct (placa, hr)) h_mov, count(distinct placa) placas
       from mv group by 1)
   select coalesce(jsonb_agg(jsonb_build_object(
-      'semana', extract(week from s.lunes)::int, 'lunes', s.lunes::text, 'mov', s.mov, 'pag', s.pag, 'exc', s.exc, 'h_mov', s.h_mov,
-      'fact', round(s.pag * pm, 2),
+      'semana', extract(week from s.lunes)::int, 'lunes', s.lunes::text, 'mov', s.mov, 'pag', s.pag, 'exc', s.exc,
+      'h_mov', s.h_mov, 'placas', s.placas, 'fact', round(s.pag * pm, 2),
       'hoja', (select jsonb_build_object('unidades', f.unidades, 'dias', f.dias, 'horas_con_mov', f.horas_con_mov, 'mov_real', f.mov_real,
                                          'mov_exc', f.mov_exc, 'fact_horas', f.fact_horas, 'mov_int', f.mov_int, 'fact_int', f.fact_int)
                  from facturacion f where f.semana = extract(week from s.lunes)::int),
@@ -351,7 +312,6 @@ begin
   return res;
 end $$;
 
--- Lo que llama el tablero: texto → fechas, y tablero + conciliación en una sola respuesta.
 create or replace function rentab_fecha(v text, nombre text) returns date language plpgsql immutable as $$
 declare d date;
 begin
@@ -361,6 +321,7 @@ begin
   return d;
 end $$;
 
+-- Lo que llama el tablero: tablero + conciliación en una sola respuesta.
 create or replace function f_rentab_api(p_desde text, p_hasta text) returns jsonb language plpgsql stable as $$
 declare a date := rentab_fecha(p_desde, 'La fecha inicial'); b date := rentab_fecha(p_hasta, 'La fecha final');
 begin
@@ -381,6 +342,7 @@ begin
   return round(x, 4);
 end $$;
 
+-- p_mes: 'aaaa-mm'. Devuelve parámetros, nómina del mes, costo estándar y el costo de cada unidad del proyecto.
 create or replace function f_rentab_config(p_mes text) returns jsonb language plpgsql stable
 set search_path to 'public', 'extensions' as $$
 declare m date := case when coalesce(p_mes, '') ~ '^[0-9]{4}-[0-9]{2}' then (substr(p_mes, 1, 7) || '-01')::date
@@ -393,84 +355,69 @@ begin
     'param', (select datos -> 'rentab' from config where id = 1),
     'tarifa', (select datos -> 'tpg' -> 'tarifaHora' from config where id = 1),
     'movHora', (select datos -> 'tpg' -> 'minMovHora' from config where id = 1),
-    'cupos', (select coalesce(jsonb_agg(jsonb_build_object('n', n, 'nombre', nombre, 'activo', activo) order by n), '[]'::jsonb) from cupos),
-    'placasCupo', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'cupo', cupo, 'placa', trim(placa), 'desde', desde::text,
-                     'hasta', hasta::text, 'nota', nota) order by cupo, placa, desde), '[]'::jsonb) from cupo_placas),
-    'costos', (select coalesce(jsonb_agg(jsonb_build_object('cupo', c.n, 'nombre', c.nombre,
-                  'row', (select to_jsonb(x) - 'id' - 'actualizado' - 'por' from costos_fijos_unidad x where x.cupo = c.n and x.mes <= m order by x.mes desc limit 1),
-                  'calc', rentab_fijo(c.n, m)) order by c.n), '[]'::jsonb) from cupos c where c.activo),
+    'nomina', (select to_jsonb(n) - 'actualizado' - 'por' from costos_nomina n where n.mes <= m order by n.mes desc limit 1),
+    'nominaCalc', rentab_nomina(m),
+    'estandar', (select to_jsonb(x) - 'id' - 'actualizado' - 'por' from costos_fijos_unidad x where x.placa = '*' and x.mes <= m order by x.mes desc limit 1),
+    'unidades', (select coalesce(jsonb_agg(jsonb_build_object('placa', trim(p.placa), 'estado', p.estado, 'nota', p.estado_nota,
+                   'propio', (select to_jsonb(x) - 'id' - 'actualizado' - 'por' from costos_fijos_unidad x where upper(trim(x.placa)) = upper(trim(p.placa)) and x.mes <= m order by x.mes desc limit 1),
+                   'calc', rentab_fijo(p.placa, m)) order by trim(p.placa)), '[]'::jsonb)
+                   from placas p where p.habilitada and upper(p.proyecto) = any (select upper(z) from unnest(proys) z)),
     'placas', (select coalesce(jsonb_agg(trim(placa) order by trim(placa)), '[]'::jsonb) from placas where habilitada),
-    'top', (select coalesce(jsonb_agg(jsonb_build_object('placa', placa, 'mov', n, 'dias', d) order by n desc), '[]'::jsonb)
-              from (select trim(v.placa) placa, count(*) n, count(distinct dia_ec(v.t6 - interval '7 hours')) d
-                      from viajes v where v.proyecto = any (proys) and v.estado = 'finalizado' and v.t6 > now() - interval '14 days'
-                     group by 1 order by 2 desc limit 20) t),
-    'mantHist', (select coalesce(jsonb_agg(jsonb_build_object('cupo', cupo, 'total', round(tot, 2), 'n', n) order by cupo), '[]'::jsonb)
-                   from (select coalesce(cupo_de(g.placa, g.fecha), 0) cupo, sum(g.costo_usd) tot, count(*) n
+    'mantHist', (select coalesce(jsonb_agg(jsonb_build_object('placa', placa, 'total', round(tot, 2), 'n', n) order by placa), '[]'::jsonb)
+                   from (select trim(g.placa) placa, sum(g.costo_usd) tot, count(*) n
                            from mantenimiento_gastos g where g.fecha > dia_ec(now()) - 90 group by 1) h));
 end $$;
 
--- Cupos y qué placas los ocupan. o: {cupos:[{n,nombre,activo}], placas:[{cupo,placa,desde,hasta,nota}]}
--- Un cupo que ya no se lista queda inactivo (no se borra: conserva su historial de costos).
-create or replace function f_rentab_cupos_guardar(o jsonb) returns jsonb language plpgsql as $$
-declare c jsonb; p jsonb; cn int; pl text; d1 date; d2 date; k int := 0; hoy date := dia_ec(now()); arr jsonb := '[]'::jsonb; dup text;
-begin
-  if jsonb_typeof(o -> 'cupos') <> 'array' or jsonb_array_length(o -> 'cupos') = 0 then perform e('Agrega al menos un cupo.'); end if;
-  if jsonb_array_length(o -> 'cupos') > 30 then perform e('Máximo 30 cupos.'); end if;
-  if jsonb_typeof(coalesce(o -> 'placas', '[]'::jsonb)) <> 'array' then perform e('La lista de placas no es válida.'); end if;
-  update cupos set activo = false;
-  for c in select * from jsonb_array_elements(o -> 'cupos') loop
-    cn := rentab_num(c -> 'n', 'El número de cupo', 99)::int;
-    if cn < 1 then perform e('El número de cupo debe ser desde 1.'); end if;
-    insert into cupos (n, nombre, activo) values (cn, left(trim(coalesce(c ->> 'nombre', '')), 40), coalesce((c ->> 'activo')::boolean, true))
-    on conflict (n) do update set nombre = excluded.nombre, activo = excluded.activo;
-  end loop;
-  for p in select * from jsonb_array_elements(coalesce(o -> 'placas', '[]'::jsonb)) loop
-    pl := upper(trim(coalesce(p ->> 'placa', '')));
-    if pl = '' then continue; end if;
-    cn := rentab_num(p -> 'cupo', 'El cupo de la placa ' || pl, 99)::int;
-    if not exists (select 1 from cupos q where q.n = cn) then perform e('El cupo ' || cn || ' no existe.'); end if;
-    if not exists (select 1 from placas q where upper(trim(q.placa)) = pl) then perform e('La placa ' || pl || ' no está en Recursos › Placas.'); end if;
-    d1 := coalesce(nullif(p ->> 'desde', ''), hoy::text)::date; d2 := nullif(p ->> 'hasta', '')::date;
-    if d2 is not null and d2 < d1 then perform e('La placa ' || pl || ': «hasta» no puede ser anterior a «desde».'); end if;
-    arr := arr || jsonb_build_array(jsonb_build_object('ix', jsonb_array_length(arr), 'cupo', cn, 'placa', pl,
-             'desde', d1::text, 'hasta', d2::text, 'nota', left(trim(coalesce(p ->> 'nota', '')), 100)));
-  end loop;
-  select a.placa into dup
-    from jsonb_to_recordset(arr) a (ix int, cupo int, placa text, desde date, hasta date, nota text)
-    join jsonb_to_recordset(arr) b (ix int, cupo int, placa text, desde date, hasta date, nota text) on a.placa = b.placa and a.ix < b.ix
-   where a.desde <= coalesce(b.hasta, 'infinity'::date) and b.desde <= coalesce(a.hasta, 'infinity'::date) limit 1;
-  if dup is not null then perform e('La placa ' || dup || ' está en dos cupos al mismo tiempo. Corrige las fechas.'); end if;
-  delete from cupo_placas;
-  insert into cupo_placas (cupo, placa, desde, hasta, nota)
-  select r.cupo, r.placa, r.desde, r.hasta, r.nota from jsonb_to_recordset(arr) r (ix int, cupo int, placa text, desde date, hasta date, nota text);
-  get diagnostics k = row_count;
-  perform audit('rentab_cupos', jsonb_array_length(o -> 'cupos') || ' cupo(s), ' || k || ' placa(s) asignada(s)');
-  return to_jsonb(k);
-end $$;
-
--- Costos fijos de un cupo para un mes.
-create or replace function f_rentab_costo_guardar(o jsonb) returns jsonb language plpgsql as $$
-declare cu int := rentab_num(o -> 'cupo', 'El cupo', 99)::int; m date;
+-- Nómina estándar de un chofer para un mes.
+create or replace function f_rentab_nomina_guardar(o jsonb) returns jsonb language plpgsql as $$
+declare m date;
 begin
   if coalesce(o ->> 'mes', '') !~ '^[0-9]{4}-[0-9]{2}' then perform e('Elige el mes.'); end if;
   m := (substr(o ->> 'mes', 1, 7) || '-01')::date;
-  if not exists (select 1 from cupos where n = cu) then perform e('Ese cupo no existe.'); end if;
-  insert into costos_fijos_unidad (cupo, mes, n_choferes, sueldo_base, variable_usd, bono_kpi, recargo_nocturno, depreciacion_alquiler,
-                                   seguros, permisos_portuarios, gps, admin_prorrateado, prov_mant_mensual, dias_operativos, nota, por)
-  values (cu, m, rentab_num(o -> 'n_choferes', 'Número de choferes', 20), rentab_num(o -> 'sueldo_base', 'Sueldo base'),
-          rentab_num(o -> 'variable_usd', 'Variable'), rentab_num(o -> 'bono_kpi', 'Bono KPI'),
-          rentab_num(o -> 'recargo_nocturno', 'Recargo nocturno'), rentab_num(o -> 'depreciacion_alquiler', 'Depreciación / alquiler'),
-          rentab_num(o -> 'seguros', 'Seguros'), rentab_num(o -> 'permisos_portuarios', 'Permisos portuarios'),
-          rentab_num(o -> 'gps', 'GPS'), rentab_num(o -> 'admin_prorrateado', 'Gastos administrativos'),
-          rentab_num(o -> 'prov_mant_mensual', 'Provisión de mantenimiento'),
+  insert into costos_nomina (mes, sueldo_base, variable_usd, bono_kpi, recargo_nocturno, turnos_mes, nota, por)
+  values (m, rentab_num(o -> 'sueldo_base', 'Sueldo base'), rentab_num(o -> 'variable_usd', 'Variable'), rentab_num(o -> 'bono_kpi', 'Bono KPI'),
+          rentab_num(o -> 'recargo_nocturno', 'Recargo nocturno'), greatest(rentab_num(o -> 'turnos_mes', 'Turnos al mes', 62), 1),
+          left(trim(coalesce(o ->> 'nota', '')), 200), actor())
+  on conflict (mes) do update set sueldo_base = excluded.sueldo_base, variable_usd = excluded.variable_usd, bono_kpi = excluded.bono_kpi,
+    recargo_nocturno = excluded.recargo_nocturno, turnos_mes = excluded.turnos_mes, nota = excluded.nota, actualizado = now(), por = excluded.por;
+  perform audit('rentab_nomina', 'Nómina por chofer · ' || to_char(m, 'YYYY-MM'));
+  return rentab_nomina(m);
+end $$;
+
+-- Costos propios de una unidad (o de todas, con placa '*') para un mes.
+create or replace function f_rentab_costo_guardar(o jsonb) returns jsonb language plpgsql as $$
+declare pl text := trim(coalesce(o ->> 'placa', '')); m date;
+begin
+  if coalesce(o ->> 'mes', '') !~ '^[0-9]{4}-[0-9]{2}' then perform e('Elige el mes.'); end if;
+  m := (substr(o ->> 'mes', 1, 7) || '-01')::date;
+  if pl <> '*' then
+    select trim(placa) into pl from placas where upper(trim(placa)) = upper(pl) limit 1;
+    if pl is null then perform e('La placa no está en Recursos › Placas.'); end if;
+  end if;
+  insert into costos_fijos_unidad (placa, mes, depreciacion_alquiler, seguros, permisos_portuarios, gps, admin_prorrateado, prov_mant_mensual,
+                                   dias_operativos, nota, por)
+  values (pl, m, rentab_num(o -> 'depreciacion_alquiler', 'Depreciación / alquiler'), rentab_num(o -> 'seguros', 'Seguros'),
+          rentab_num(o -> 'permisos_portuarios', 'Permisos portuarios'), rentab_num(o -> 'gps', 'GPS'),
+          rentab_num(o -> 'admin_prorrateado', 'Gastos administrativos'), rentab_num(o -> 'prov_mant_mensual', 'Provisión de mantenimiento'),
           rentab_num(o -> 'dias_operativos', 'Días operativos', 31, true), left(trim(coalesce(o ->> 'nota', '')), 200), actor())
-  on conflict (cupo, mes) do update set n_choferes = excluded.n_choferes, sueldo_base = excluded.sueldo_base,
-    variable_usd = excluded.variable_usd, bono_kpi = excluded.bono_kpi, recargo_nocturno = excluded.recargo_nocturno,
-    depreciacion_alquiler = excluded.depreciacion_alquiler, seguros = excluded.seguros, permisos_portuarios = excluded.permisos_portuarios,
-    gps = excluded.gps, admin_prorrateado = excluded.admin_prorrateado, prov_mant_mensual = excluded.prov_mant_mensual,
-    dias_operativos = excluded.dias_operativos, nota = excluded.nota, actualizado = now(), por = excluded.por;
-  perform audit('rentab_costos', 'Costos fijos del cupo ' || cu || ' · ' || to_char(m, 'YYYY-MM'));
-  return rentab_fijo(cu, m);
+  on conflict (upper(trim(placa)), mes) do update set depreciacion_alquiler = excluded.depreciacion_alquiler, seguros = excluded.seguros,
+    permisos_portuarios = excluded.permisos_portuarios, gps = excluded.gps, admin_prorrateado = excluded.admin_prorrateado,
+    prov_mant_mensual = excluded.prov_mant_mensual, dias_operativos = excluded.dias_operativos, nota = excluded.nota,
+    actualizado = now(), por = excluded.por;
+  perform audit('rentab_costos', case when pl = '*' then 'Costo estándar de unidad' else pl end || ' · ' || to_char(m, 'YYYY-MM'));
+  return rentab_fijo(pl, m);
+end $$;
+
+-- Quita el costo propio de una unidad para un mes (vuelve a regir el estándar).
+create or replace function f_rentab_costo_quitar(p_placa text, p_mes text) returns jsonb language plpgsql as $$
+declare m date;
+begin
+  if coalesce(p_mes, '') !~ '^[0-9]{4}-[0-9]{2}' then perform e('Elige el mes.'); end if;
+  m := (substr(p_mes, 1, 7) || '-01')::date;
+  delete from costos_fijos_unidad where upper(trim(placa)) = upper(trim(p_placa)) and mes = m;
+  if not found then perform e('Esa unidad no tiene un costo propio en ese mes.'); end if;
+  perform audit('rentab_costos_quitar', trim(p_placa) || ' · ' || to_char(m, 'YYYY-MM'));
+  return 'true'::jsonb;
 end $$;
 
 -- Parámetros del módulo (días operativos, horas productivas, ley laboral, SBU…). La tarifa y los mov/hora no se tocan aquí.
@@ -479,13 +426,13 @@ declare k text; v numeric; r jsonb := '{}'::jsonb; s jsonb;
 begin
   for k, v in
     select x.k, rentab_num(o -> x.k, x.n, x.mx) from (values
-      ('diasOperativos', 'Días operativos', 31::numeric), ('horasProdTurno', 'Horas productivas por turno', 24), ('turnosPorDia', 'Turnos por día', 3),
-      ('margenAlertaPct', 'Margen de alerta', 100), ('iessPatronalPct', 'Aporte patronal IESS', 30), ('decimoTerceroPct', 'Décimo tercero', 20),
-      ('decimoCuarto', 'Décimo cuarto', 1), ('fondoReservaPct', 'Fondos de reserva', 20), ('vacacionesPct', 'Vacaciones', 10)) x (k, n, mx)
+      ('diasOperativos', 'Días operativos', 31::numeric), ('horasProdTurno', 'Horas productivas por turno', 24),
+      ('margenAlertaPct', 'Margen de alerta', 100), ('iessPatronalPct', 'Aporte patronal IESS', 30),
+      ('decimoTerceroPct', 'Décimo tercero', 20), ('decimoCuarto', 'Décimo cuarto', 1),
+      ('fondoReservaPct', 'Fondos de reserva', 20), ('vacacionesPct', 'Vacaciones', 10)) x (k, n, mx)
      where o ? x.k
   loop
     if k in ('diasOperativos', 'horasProdTurno') and v < 1 then perform e('Ese valor debe ser al menos 1.'); end if;
-    if k = 'turnosPorDia' and (v < 1 or v <> floor(v)) then perform e('Los turnos por día deben ser un entero desde 1.'); end if;
     r := r || jsonb_build_object(k, v);
   end loop;
   if o ? 'sbu' then
@@ -513,9 +460,9 @@ declare f date := rentab_fecha(p_fecha, 'La fecha');
 begin
   if cardinality(proys) = 0 then proys := array['TPG']; end if;
   return jsonb_build_object('fecha', f::text, 'rows', (
-    select coalesce(jsonb_agg(jsonb_build_object('id', id, 'placa', placa, 'turno', turno, 'jornada', jornada, 'cupo', coalesce(cupo_de(placa, f), 0),
+    select coalesce(jsonb_agg(jsonb_build_object('id', id, 'placa', placa, 'turno', turno, 'jornada', jornada,
              'galones', galones, 'combustible_usd', combustible_usd, 'llantas_usd', llantas_usd, 'viaticos_usd', viaticos_usd,
-             'otros_usd', otros_usd, 'mant_provision_usd', mant_provision_usd, 'nota', nota) order by coalesce(cupo_de(placa, f), 99), placa, turno), '[]'::jsonb)
+             'otros_usd', otros_usd, 'mant_provision_usd', mant_provision_usd, 'nota', nota) order by placa, turno), '[]'::jsonb)
       from (
         select g.id, coalesce(g.placa, b.placa) placa, coalesce(g.turno, b.turno) turno, (b.placa is not null) jornada,
                g.galones, coalesce(g.combustible_usd, 0) combustible_usd, coalesce(g.llantas_usd, 0) llantas_usd,
@@ -566,7 +513,7 @@ create or replace function f_rentab_mant(p_desde text, p_hasta text) returns jso
 declare a date := rentab_fecha(p_desde, 'La fecha inicial'); b date := rentab_fecha(p_hasta, 'La fecha final');
 begin
   return jsonb_build_object(
-    'rows', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'fecha', fecha::text, 'placa', trim(placa), 'cupo', coalesce(cupo_de(placa, fecha), 0),
+    'rows', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'fecha', fecha::text, 'placa', trim(placa),
                  'tipo', tipo_mantenimiento, 'descripcion', descripcion, 'proveedor', proveedor, 'costo', costo_usd) order by fecha desc, creado desc), '[]'::jsonb)
                from mantenimiento_gastos where fecha between a and b),
     'tot', (select jsonb_build_object('preventivo', coalesce(sum(costo_usd) filter (where tipo_mantenimiento = 'preventivo'), 0),
@@ -606,11 +553,11 @@ begin
 end $$;
 
 -- Nadie las llama directo: solo api_core (como el resto de las f_*).
-revoke all on function rentab_p(text), rentab_sbu(int), rentab_turno(text, timestamptz), cupo_de(text, date), rentab_fijo(int, date),
+revoke all on function rentab_p(text), rentab_sbu(int), rentab_turno(text, timestamptz), rentab_fijo(text, date), rentab_nomina(date),
   f_rentab(date, date), f_rentab_concil(date, date), rentab_fecha(text, text), f_rentab_api(text, text),
-  rentab_num(jsonb, text, numeric, boolean), f_rentab_config(text), f_rentab_cupos_guardar(jsonb), f_rentab_costo_guardar(jsonb),
-  f_rentab_param_guardar(jsonb), f_rentab_gastos(text), f_rentab_gasto_guardar(jsonb), f_rentab_mant(text, text),
-  f_rentab_mant_guardar(jsonb), f_rentab_mant_eliminar(text) from public, anon, authenticated;
+  rentab_num(jsonb, text, numeric, boolean), f_rentab_config(text), f_rentab_nomina_guardar(jsonb), f_rentab_costo_guardar(jsonb),
+  f_rentab_costo_quitar(text, text), f_rentab_param_guardar(jsonb), f_rentab_gastos(text), f_rentab_gasto_guardar(jsonb),
+  f_rentab_mant(text, text), f_rentab_mant_guardar(jsonb), f_rentab_mant_eliminar(text) from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------------------------------
 -- 8. Enchufar a api_core. Sin permiso en auth(): entra solo el rol admin (despacho, jefatura y demás reciben «no tiene permiso»).
@@ -629,8 +576,9 @@ begin
     E'  -- rentabilidad (solo administrador)\n'
  || E'  when ''api_rentabilidad'' then perform auth(a ->> 0); return f_rentab_api(a ->> 1, a ->> 2);\n'
  || E'  when ''api_rentabConfig'' then perform auth(a ->> 0); return f_rentab_config(a ->> 1);\n'
- || E'  when ''api_rentabCuposGuardar'' then perform auth(a ->> 0); return f_rentab_cupos_guardar(coalesce(a -> 1, ''{}''));\n'
+ || E'  when ''api_rentabNominaGuardar'' then perform auth(a ->> 0); return f_rentab_nomina_guardar(coalesce(a -> 1, ''{}''));\n'
  || E'  when ''api_rentabCostoGuardar'' then perform auth(a ->> 0); return f_rentab_costo_guardar(coalesce(a -> 1, ''{}''));\n'
+ || E'  when ''api_rentabCostoQuitar'' then perform auth(a ->> 0); return f_rentab_costo_quitar(a ->> 1, a ->> 2);\n'
  || E'  when ''api_rentabParamGuardar'' then perform auth(a ->> 0); return f_rentab_param_guardar(coalesce(a -> 1, ''{}''));\n'
  || E'  when ''api_rentabGastos'' then perform auth(a ->> 0); return f_rentab_gastos(a ->> 1);\n'
  || E'  when ''api_rentabGastoGuardar'' then perform auth(a ->> 0); return f_rentab_gasto_guardar(coalesce(a -> 1, ''{}''));\n'
@@ -641,7 +589,6 @@ begin
   execute d;
 end $$;
 
--- Revisión: cupos y costos cargados
-select c.n, c.nombre, c.activo, (select count(*) from cupo_placas p where p.cupo = c.n) placas,
-       (select count(*) from costos_fijos_unidad f where f.cupo = c.n) meses_con_costos
-  from cupos c order by c.n;
+-- Revisión: lo cargado hasta ahora
+select (select count(*) from costos_nomina) meses_nomina, (select count(*) from costos_fijos_unidad) costos_unidad,
+       (select count(*) from gastos_diarios_unidad) gastos_cargados;
