@@ -978,6 +978,36 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
  body.adm .card,body.adm .est-k,body.adm #estBox section.card,body.adm #semBox section.card{background:var(--card) !important}
 }
 </style>
+<style id="rtCss">
+.rt-tabs{display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.rt-tabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+.rt-tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.rt-kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:8px}
+.rt-k{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.rt-k.ok{border-color:var(--ok);background:var(--okbg)}.rt-k.warn{border-color:var(--warn);background:var(--warnbg)}.rt-k.bad{border-color:var(--bad);background:var(--badbg)}
+.rt-kt{font-size:12px;color:var(--mute);font-weight:700}.rt-kv{font-size:22px;font-weight:800;margin:2px 0}.rt-ks{font-size:12px;color:var(--mute)}
+.rt-sc{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.rt-t{border-collapse:collapse;width:100%;font-size:13px}.rt-t th{text-align:left;font-size:12px;color:var(--mute);padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.rt-t td{padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.rt-sub{font-size:11px;color:var(--mute);font-weight:400}.rt-neg{color:var(--bad);font-weight:700}
+.rt-pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
+.rt-pill.ok{background:var(--okbg);color:var(--ok)}.rt-pill.warn{background:var(--warnbg);color:var(--warn)}.rt-pill.bad{background:var(--badbg);color:var(--bad)}.rt-pill.mute{background:var(--bg);color:var(--mute)}
+.rt-av{background:var(--warnbg);color:var(--ink);border:1px solid var(--warn);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px}
+.rt-in{width:78px;padding:5px 6px}
+.rt-l,.rt-fg label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--mute)}
+.rt-fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.rt-bar{padding:10px 16px}.rt-fbtn,.rt-bg,.rt-fil .fd-grip,.rt-fil .fd-top{display:none}
+@media(max-width:700px){
+ .rt-fbtn{display:block;width:100%}
+ .rt-fil{display:none}
+ .rt-fil.open{display:block;position:fixed;left:0;right:0;bottom:0;z-index:71;max-height:82vh;overflow-y:auto;background:var(--card);color:var(--ink);border-radius:24px 24px 0 0;padding:14px 18px 22px;box-shadow:0 -12px 40px rgba(0,0,0,.25)}
+ .rt-fil.open .fd-grip{display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+ .rt-fil.open .fd-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+ .rt-fil .fd-x{border:0;background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px}
+ .rt-bg.open{display:block;position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.4)}
+ .rt-fg{grid-template-columns:1fr 1fr}
+}
+</style>
 </head>
 <body>
 <header>
@@ -1081,6 +1111,7 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
   </section>
   <section id="v-res" hidden><div id="resBox"></div></section>
   <section id="v-fac" hidden><div id="facBox"></div></section>
+  <section id="v-rent" hidden><div id="rentBox"></div></section>
 
   <!-- MANTENIMIENTO -->
   <section id="v-mant" hidden><div id="mtBox"></div></section>
@@ -1442,7 +1473,7 @@ const refMs=v=>v.estado==='finalizado'?(v.t6||v.creado):(v.t1||v.creado);
 function ingresoCls(){try{document.body.classList.toggle('ingreso',(S.view==='driver'&&!S.driverId)||S.view==='login')}catch(_){}}
 function show(v){
   S.view=v;ingresoCls();try{renderFab()}catch(_){}
-  for(const t of['login','ops','turno','relevos','jor','hist','hfo','res','sem','est','fac','mant','conc','cmp','placas','choferes','driver','visor'])$('#v-'+t).hidden=(t!==v);
+  for(const t of['login','ops','turno','relevos','jor','hist','hfo','res','sem','est','fac','rent','mant','conc','cmp','placas','choferes','driver','visor'])$('#v-'+t).hidden=(t!==v);
   const btn=$('#btnRole'),adm=S.mode==='admin',vis=S.mode==='visor';$('#btnRefresh').hidden=!(adm||vis);if(!adm&&!vis){$('#upd').textContent='';$('#upd2').textContent=''}
   if(adm||vis){btn.hidden=false;btn.textContent=adm&&(!S.rol||S.rol==='admin'||S.rol==='despacho')?'Salir de despacho':'Salir'}
   else if(v==='driver'){btn.hidden=false;btn.textContent='Despacho'}
@@ -1470,7 +1501,7 @@ punto:'<circle cx="12" cy="12" r="4"/>'};
 const obsIco=o=>{o=String(o).toLowerCase();return/sin novedad/.test(o)?'check':/sobrecarg/.test(o)?'nosob':/gr[uú]a/.test(o)?'grua':/m[aá]quina|da[nñ]ad/.test(o)?'tools':/fila|ingreso|espera/.test(o)?'espera':/guardia/.test(o)?'users':/ruta/.test(o)?'desvio':/descarga/.test(o)?'download':/carga/.test(o)?'upload':/muelle/.test(o)?'anchor':/buque/.test(o)?'ship':/sistema/.test(o)?'wifioff':'check'};
 Object.assign(ICO,{money:'<circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>',chev:'<path d="m15 18-6-6 6-6"/>',refresh:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'});
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
-const MAS_K=['est','fac','conc','cmp','res','sem','hfo','mant','placas','choferes'];
+const MAS_K=['est','fac','rent','conc','cmp','res','sem','hfo','mant','placas','choferes'];
 /* Barra lateral (escritorio): botones circulares de acción rápida + filtros de Estadísticas dentro del menú */
 function navTop(){
   if(S.navCol===undefined)S.navCol=loadLocal('opsNavCol')==='1';
@@ -1524,7 +1555,7 @@ async function loadAdmin(quiet){
     if(quiet){setCarga(false);return}
     if(!puede(S.tab))S.tab=(PERM_TABS[S.rol]||[])[0];
     S.A=S.A||{placas:[],choferes:[],viajes:[],relevos:[],prog:[],jornadas:[],paradas:[],now:Date.now()};
-    if(S.forzar){if(S.tab==='est'||S.tab==='sem'){S.est=null;S.estFail=0}if(S.tab==='sem'){S.fac=null;S.estFacErr=''}if(S.tab==='fac'||S.tab==='res'){S.fac=null;S.facFail=0}if(S.tab==='mant'){S.mt=null;S.mtFail=0}if(S.tab==='conc'||S.tab==='cmp'){S.cc=null;S.ccFail=0}S.forzar=false}
+    if(S.forzar){if(S.tab==='est'||S.tab==='sem'){S.est=null;S.estFail=0}if(S.tab==='sem'){S.fac=null;S.estFacErr=''}if(S.tab==='fac'||S.tab==='res'){S.fac=null;S.facFail=0}if(S.tab==='mant'){S.mt=null;S.mtFail=0}if(S.tab==='rent'&&S.rt){S.rt.data=S.rt.gas=S.rt.mant=S.rt.cfg=null;S.rt.fail=0}if(S.tab==='conc'||S.tab==='cmp'){S.cc=null;S.ccFail=0}S.forzar=false}
     show(S.tab);$('#upd').textContent='Actualizado '+hora(Date.now());$('#upd2').textContent=$('#upd').textContent;setCarga(false);renderAdmin();return
   }
   if(quiet&&S.admLoading&&Date.now()-S.admLoading<45000)return;   // ya hay una consulta en camino: no se apila otra
@@ -1568,13 +1599,14 @@ const SEC_RES=new Seccion({k:'res',etiqueta:'Resumen',icono:'dash',nombre:'el re
 const SEC_SEM=new Seccion({k:'sem',etiqueta:'Comparativo',icono:'chart',nombre:'el comparativo entre semanas',render:()=>dibujarSem()});
 const SEC_EST=new Seccion({k:'est',etiqueta:'Estadísticas',icono:'chart',nombre:'las estadísticas',render:()=>dibujarEst()});
 const SEC_FAC=new Seccion({k:'fac',etiqueta:'Facturación',icono:'money',nombre:'la facturación',render:()=>dibujarFac()});
+const SEC_RENT=new Seccion({k:'rent',etiqueta:'Rentabilidad',icono:'money',nombre:'la rentabilidad',render:()=>dibujarRent()});   // solo administrador (no está en PERM_TABS)
 const SEC_MANT=new Seccion({k:'mant',etiqueta:'Mantenimiento',icono:'wrench',nombre:'mantenimiento',render:()=>dibujarMant()});
 const SEC_CONC=new Seccion({k:'conc',etiqueta:'Conciliación',icono:'swap',nombre:'la conciliación',render:()=>dibujarConc()});
 const SEC_PLACAS=new Seccion({k:'placas',etiqueta:'Placas',icono:'truck',nombre:'las placas',render:()=>{if(!editingCatalog())renderCatalog('placas')}});
 const SEC_CHOFERES=new Seccion({k:'choferes',etiqueta:'Choferes',icono:'user',nombre:'los choferes',render:()=>{if(!editingCatalog())renderCatalog('choferes')}});
 const SEC_HFO=new Seccion({k:'hfo',etiqueta:'Histórico Forms',icono:'hist',nombre:'el histórico del Forms',render:()=>dibujarHfo()});   // solo administrador (no está en PERM_TABS)
 const SEC_CMP=new Seccion({k:'cmp',etiqueta:'App vs TPG',icono:'swap',nombre:'la comparación con TPG',render:()=>dibujarCmp()});
-const GESTION=[SEC_OPS,SEC_TURNOS,SEC_RELEVOS,SEC_JORNADAS,SEC_HISTORIAL,SEC_EST,SEC_FAC,SEC_CONC,SEC_CMP,SEC_RES,SEC_SEM,SEC_HFO,SEC_MANT];
+const GESTION=[SEC_OPS,SEC_TURNOS,SEC_RELEVOS,SEC_JORNADAS,SEC_HISTORIAL,SEC_EST,SEC_FAC,SEC_RENT,SEC_CONC,SEC_CMP,SEC_RES,SEC_SEM,SEC_HFO,SEC_MANT];
 const RECURSOS=[SEC_PLACAS,SEC_CHOFERES];
 const GRUPOS=[{titulo:'GESTIÓN',secciones:GESTION},{titulo:'RECURSOS',secciones:RECURSOS}];
 const SECCIONES={};GRUPOS.forEach(gr=>gr.secciones.forEach(s=>{SECCIONES[s.k]=s}));
@@ -2189,6 +2221,173 @@ async function loadFac(){
   }finally{S.facBusy=false;renderFac();renderRes()}
 }
 function dibujarFac(){const falla=S.facFail&&Date.now()-S.facFail<90000;if((!S.fac||Date.now()-S.fac.t>300000)&&!falla)loadFac();else renderFac()}
+/* ================================================================== */
+/* Rentabilidad (solo administrador): cuánto cuesta y cuánto deja cada unidad cuando trabaja en el proyecto */
+const RT_TABS=[['res','Resumen'],['gas','Gastos del día'],['cos','Costos'],['man','Mantenimiento'],['con','Conciliación']];
+const rtHoy=()=>new Date(Date.now()-12*3600e3).toISOString().slice(0,10);   // día operativo (hora de Guayaquil − 7 h)
+const rtSuma=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const rtM=v=>v==null||isNaN(v)?'—':(v<0?'−':'')+'$ '+estNum(Math.abs(v),2);
+const rtV=v=>v==null||Number(v)===0?'':String(v);
+const rtDia=d=>{const x=new Date(d+'T12:00:00Z');return ['dom','lun','mar','mié','jue','vie','sáb'][x.getUTCDay()]+' '+d.slice(8)+'/'+d.slice(5,7)};
+const RT_SEM={verde:['Cubre costos','ok'],amarillo:['Margen bajo','warn'],rojo:['Bajo equilibrio','bad'],gris:['Sin gastos cargados','mute']};
+function rtS(){if(!S.rt){const h=rtHoy();S.rt={tab:'res',desde:rtSuma(h,-6),hasta:h,turno:'',placa:'',mes:h.slice(0,7),gdia:h,fdOpen:false}}return S.rt}
+function rtFalta(R){return R.tab==='res'||R.tab==='con'?!R.data:R.tab==='gas'?!R.gas||!R.cfg:R.tab==='cos'?!R.cfg||R.cfg.mes.slice(0,7)!==R.mes:R.tab==='man'?!R.mant||!R.cfg:false}
+async function rtLoad(){
+  const R=rtS();if(R.busy)return;R.busy=true;R.err='';renderRent();
+  try{
+    const llamar=(fn,...a)=>conTopeRun(TOPE_PESADA,fn,S.pin,...a);
+    if(R.tab==='res'||R.tab==='con'){const r=await llamar('api_rentabilidad',R.desde,R.hasta);if(!r||!Array.isArray(r.rows))throw new Error('La respuesta del servidor llegó vacía.');R.data=r}
+    else{
+      if(R.tab==='gas'){R.gas=await llamar('api_rentabGastos',R.gdia)}
+      if(R.tab==='man'){R.mant=await llamar('api_rentabMant',rtSuma(rtHoy(),-120),rtHoy())}
+      if(R.tab==='cos'||!R.cfg){R.cfg=await llamar('api_rentabConfig',R.mes)}
+    }
+  }catch(e){
+    if(/PIN/.test(msg(e))){R.busy=false;logout();toast('PIN incorrecto');return}
+    R.err=msg(e);R.fail=Date.now();
+  }finally{R.busy=false;renderRent()}
+}
+function dibujarRent(){const R=rtS();const falla=R.fail&&Date.now()-R.fail<90000;if(rtFalta(R)&&!falla&&!R.busy)rtLoad();else renderRent()}
+function renderRent(){dibujoSeguro_('#rentBox',renderRent_,'la rentabilidad','data-act="rtReload"')}
+function rtTbl(heads,rows,vacio){
+  if(!rows.length)return`<div class="empty">${vacio||'Sin datos en este periodo.'}</div>`;
+  return`<div class="rt-sc"><table class="rt-t"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+}
+const rtPill=s=>{const x=RT_SEM[s]||RT_SEM.gris;return`<span class="rt-pill ${x[1]}">${x[0]}</span>`};
+function rtK(t,v,sub,tono){return`<div class="rt-k${tono?' '+tono:''}"><div class="rt-kt">${t}</div><div class="rt-kv">${v}</div>${sub?`<div class="rt-ks">${sub}</div>`:''}</div>`}
+function renderRent_(){
+  const box=$('#rentBox');if(!box||S.tab!=='rent')return;
+  const R=rtS();
+  const head=`<div class="card est-head hb"><div class="row" style="justify-content:space-between;align-items:center;gap:12px">
+    <div><h2 style="margin:0">Rentabilidad</h2><div class="est-nota" style="margin:3px 0 0">Cuánto cuesta y cuánto deja cada unidad cuando trabaja en el proyecto${R.busy?' · actualizando…':''}</div></div>
+    <button class="btn sm" data-act="rtReload"${R.busy?' disabled':''}>Actualizar</button></div>
+    <div class="rt-tabs" role="tablist">${RT_TABS.map(([k,n])=>`<button role="tab" aria-selected="${R.tab===k}" class="${R.tab===k?'on':''}" data-act="rtTab" data-k="${k}">${n}</button>`).join('')}</div></div>`;
+  let cuerpo='';
+  if(rtFalta(R)){cuerpo=R.err?`<div class="card"><div class="empty">No se pudo cargar.<br><span class="mono">${esc(R.err)}</span><br><button class="btn pri" data-act="rtReload" style="margin-top:12px">Reintentar</button></div></div>`:cargaHtml('Cargando…')}
+  else cuerpo=R.tab==='res'?rtResumen(R):R.tab==='gas'?rtGastos(R):R.tab==='cos'?rtCostos(R):R.tab==='man'?rtMant(R):rtConcil(R);
+  box.innerHTML=head+cuerpo;
+  rtEventos(box);
+}
+/* ---------- Resumen ---------- */
+function rtFiltradas(R){return R.data.rows.filter(r=>(!R.turno||r.turno===R.turno)&&(!R.placa||r.placa===R.placa))}
+function rtResumen(R){
+  const D=R.data,P=D.param,rows=rtFiltradas(R);
+  const placas=[...new Set(D.rows.map(r=>r.placa))].sort();
+  const filtros=`<div class="rt-fil${R.fdOpen?' open':''}" id="rtFil"><div class="fd-grip"></div><div class="fd-top"><b>Filtros</b><button class="fd-x" data-act="rtFx">Listo</button></div>
+    <div class="rt-fg"><label>Desde<input type="date" id="rtDesde" value="${R.desde}"></label><label>Hasta<input type="date" id="rtHasta" value="${R.hasta}"></label>
+    <label>Turno<select id="rtTurno"><option value="">Todos</option><option${R.turno==='Diurno'?' selected':''}>Diurno</option><option${R.turno==='Nocturno'?' selected':''}>Nocturno</option></select></label>
+    <label>Unidad<select id="rtPlaca"><option value="">Todas</option>${placas.map(p=>`<option${R.placa===p?' selected':''}>${esc(p)}</option>`).join('')}</select></label></div></div><div class="rt-bg${R.fdOpen?' open':''}" data-act="rtFx"></div>`;
+  const barra=`<div class="card rt-bar">${filtros}<button class="btn rt-fbtn" data-act="rtFx">Filtros · ${R.desde.slice(5)} → ${R.hasta.slice(5)}${R.turno?' · '+R.turno:''}${R.placa?' · '+esc(R.placa):''}</button></div>`;
+  if(!rows.length)return barra+`<div class="card"><div class="empty">No hay actividad del proyecto en este filtro.</div></div>`;
+  const T={fact:0,pot:0,perd:0,pp:0,costo:0,fijo:0,nom:0,comb:0,otros:0,mov:0,exc:0,rojo:0,sinG:0},U={},UD=new Set();
+  rows.forEach(r=>{T.fact+=r.fact;T.pot+=r.pot;T.perd+=r.perd;T.pp+=r.perd_par;T.costo+=r.costo;T.fijo+=r.fijo;T.nom+=r.nomina;T.comb+=r.comb;T.otros+=r.llan+r.viat+r.otros+r.mant;T.mov+=r.mov;T.exc+=r.mov_exc;if(r.sem==='rojo')T.rojo++;if(!r.gastos)T.sinG++;
+    UD.add(r.placa+'|'+r.dia);const u=U[r.placa]=U[r.placa]||{placa:r.placa,dias:new Set(),t:0,mov:0,fact:0,costo:0,fijo:0,nom:0,comb:0,horas:0,perd:0};
+    u.dias.add(r.dia);u.t++;u.mov+=r.mov;u.fact+=r.fact;u.costo+=r.costo;u.fijo+=r.fijo;u.nom+=r.nomina;u.comb+=r.comb;u.horas+=r.horas;u.perd+=r.perd});
+  const mg=T.fact-T.costo,mp=T.fact>0?mg/T.fact*100:null,nUd=UD.size,nU=Object.keys(U).length;
+  const kp=`<div class="rt-kg">
+    ${rtK('Facturable',rtM(T.fact),`${estNum(T.mov-T.exc,0)} mov pagados × ${rtM(P.pm)}`)}
+    ${rtK('Costo total',rtM(T.costo),`Fijos ${rtM(T.fijo)} · choferes ${rtM(T.nom)} · diésel ${rtM(T.comb)} · otros ${rtM(T.otros)}`)}
+    ${rtK('Margen neto',rtM(mg),mp==null?'':estNum(mp,1)+' % del facturable',mg<0?'bad':mp!=null&&mp<P.margenAlertaPct?'warn':'ok')}
+    ${rtK('Cuesta por unidad-día',rtM(nUd?T.costo/nUd:0),`${nU} unidades · ${nUd} días de trabajo`)}
+    ${rtK('Ingreso perdido',rtM(T.perd),`${rtM(T.pp)} explicado por paradas · potencial ${rtM(T.pot)}`,T.perd>0?'warn':'')}
+    ${rtK('Turnos bajo equilibrio',String(T.rojo),`de ${rows.length} turnos de unidad${T.sinG?` · ${T.sinG} sin gastos cargados`:''}`,T.rojo?'bad':'ok')}</div>`;
+  const aviso=(D.sinNomina?`<div class="rt-av">Falta cargar la nómina del chofer del mes: el costo de choferes sale en $0. Ve a <b>Costos</b>.</div>`:'')+((D.sinCostos||[]).length?`<div class="rt-av">Sin costos propios ni estándar de unidad: ${D.sinCostos.map(esc).join(', ')}. Ve a <b>Costos</b>.</div>`:'')+(T.sinG?`<div class="rt-av">Hay ${T.sinG} turnos sin combustible/gastos cargados (salen en gris y el margen está sobrestimado). Ve a <b>Gastos del día</b>.</div>`:'');
+  const porU=Object.values(U).sort((a,b)=>b.costo-a.costo).map(u=>{const m=u.fact-u.costo,d=u.dias.size;return`<tr><td><b>${esc(u.placa)}</b></td><td>${d}</td><td>${u.t}</td><td>${u.mov}</td><td>${rtM(u.fact)}</td><td>${rtM(u.costo)}</td><td class="${m<0?'rt-neg':''}">${rtM(m)}</td><td>${u.fact>0?estNum(m/u.fact*100,1)+' %':'—'}</td><td>${rtM(d?u.costo/d:0)}</td></tr>`});
+  const dets=rows.map(r=>`<tr><td>${rtDia(r.dia)}</td><td>${r.turno==='Diurno'?'Día':'Noche'}</td><td><b>${esc(r.placa)}</b></td><td>${r.mov}${r.mov_exc?` <span class="rt-sub">(${r.mov_exc} sobre tope)</span>`:''}</td><td>${r.prod==null?'—':estNum(r.prod,2)}</td><td>${rtM(r.fact)}</td><td>${rtM(r.perd)}</td><td>${rtM(r.costo)}</td><td class="${r.margen<0?'rt-neg':''}">${rtM(r.margen)}</td><td>${r.margen_pct==null?'—':estNum(r.margen_pct,1)+' %'}</td><td>${r.mov_pag}/${r.pe_mov}</td><td>${rtPill(r.sem)}</td></tr>`);
+  const mot=(D.motivos||[]).length?rtTbl(['Motivo de parada','Horas','Paradas','$ perdidos'],D.motivos.map(m=>`<tr><td>${esc(m.motivo||'Sin motivo')}</td><td>${estNum(m.horas,1)}</td><td>${m.n}</td><td>${rtM(m.usd)}</td></tr>`)):'';
+  return barra+aviso+`<section class="card"><h2>Resultado del periodo</h2>${kp}</section>
+  <section class="card"><h2>Por unidad</h2><div class="est-nota">Solo cuentan los días y turnos en que la unidad trabajó en el proyecto</div>${rtTbl(['Unidad','Días','Turnos','Mov.','Facturable','Costo','Margen','%','Costo por día'],porU)}</section>
+  <section class="card"><h2>Por día, turno y unidad</h2><div class="est-nota">«Equilibrio»: movimientos pagados / mínimo para cubrir fijos, choferes y diésel. Meta ${estNum(P.movHora,1)} mov/h</div>${rtTbl(['Día','Turno','Unidad','Mov.','Mov/h','Facturable','Perdido','Costo','Margen','%','Equilibrio','Estado'],dets)}</section>
+  ${mot?`<section class="card"><h2>Lucro cesante por paradas</h2>${mot}</section>`:''}`;
+}
+/* ---------- Gastos del día ---------- */
+function rtGastos(R){
+  const G=R.gas,placas=R.cfg.placas||[];
+  const filas=G.rows.map((r,i)=>`<tr data-p="${esc(r.placa)}" data-t="${esc(r.turno)}"><td><b>${esc(r.placa)}</b><div class="rt-sub">${r.turno==='Diurno'?'Día':'Noche'}${r.jornada?'':' · sin jornada'}</div></td>
+    ${[['galones','Galones'],['combustible_usd','Diésel $'],['llantas_usd','Llantas $'],['viaticos_usd','Viáticos $'],['otros_usd','Otros $'],['mant_provision_usd','Mant. $']].map(([k,n])=>`<td><input class="rt-in" inputmode="decimal" aria-label="${n} ${esc(r.placa)}" data-g="${k}" value="${esc(rtV(r[k]))}" placeholder="${k==='mant_provision_usd'?'auto':''}"></td>`).join('')}</tr>`);
+  return`<section class="card"><h2>Gastos del día</h2><div class="est-nota">Combustible y gastos variables por unidad y turno. «Mant.» vacío usa la provisión diaria de la unidad. Una fila sin valores se borra.</div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin:10px 0"><label class="rt-l">Día operativo<input type="date" id="rtGdia" value="${esc(G.fecha)}" max="${rtHoy()}"></label>
+    <label class="rt-l">Agregar unidad<select id="rtAddP"><option value="">Elegir…</option>${placas.map(p=>`<option>${esc(p)}</option>`).join('')}</select></label>
+    <label class="rt-l">Turno<select id="rtAddT"><option>Diurno</option><option>Nocturno</option></select></label><button class="btn sm" data-act="rtAddFila" style="align-self:flex-end">Agregar</button></div>
+    ${rtTbl(['Unidad','Galones','Diésel $','Llantas $','Viáticos $','Otros $','Mant. $'],filas,'No hubo jornadas ese día. Agrega una unidad si hubo gastos.')}
+    <div class="row" style="margin-top:12px"><button class="btn pri" data-act="rtGuardarGastos"${G.rows.length?'':' disabled'}>Guardar gastos</button></div></section>`;
+}
+function rtGasLeer(){
+  const R=rtS();if(!R.gas)return;
+  document.querySelectorAll('#rentBox tr[data-p]').forEach(tr=>{const r=R.gas.rows.find(x=>x.placa===tr.dataset.p&&x.turno===tr.dataset.t);if(!r)return;tr.querySelectorAll('[data-g]').forEach(i=>{r[i.dataset.g]=i.value})});
+}
+/* ---------- Costos ---------- */
+const RT_NOM=[['sueldo_base','Sueldo base del chofer (mes)'],['variable_usd','Variable (mes)'],['bono_kpi','Bono KPI (mes)'],['recargo_nocturno','Recargo nocturno (mes)'],['turnos_mes','Turnos que trabaja un chofer al mes']];
+const RT_UNI=[['depreciacion_alquiler','Depreciación / alquiler (mes)'],['seguros','Seguros (mes)'],['permisos_portuarios','Permisos portuarios (mes)'],['gps','GPS (mes)'],['admin_prorrateado','Gastos administrativos prorrateados (mes)'],['prov_mant_mensual','Provisión de mantenimiento (mes)'],['dias_operativos','Días operativos (vacío = valor general)']];
+const RT_PAR=[['diasOperativos','Días operativos al mes'],['horasProdTurno','Horas productivas máximas por turno'],['margenAlertaPct','Margen de alerta (%)'],['iessPatronalPct','Aporte patronal IESS (%)'],['decimoTerceroPct','Décimo tercero (%)'],['decimoCuarto','Décimo cuarto: 1 sí, 0 no'],['fondoReservaPct','Fondos de reserva (%)'],['vacacionesPct','Vacaciones (%)']];
+function rtCostos(R){
+  const C=R.cfg,N=C.nomina,NC=C.nominaCalc,E=C.estandar,tn=NC?NC.turno:0;
+  const unid=(C.unidades||[]).map(u=>{const c=u.calc,fd=c?c.fijo_dia+c.prov_mant_dia:null,propio=c&&!c.estandar;
+    return`<tr><td><b>${esc(u.placa)}</b><div class="rt-sub">${esc(u.estado||'')}</div></td><td>${c?(propio?'Propio':'Estándar'):'<span class="rt-neg">Sin costo</span>'}</td><td>${fd==null?'—':rtM(fd)}</td><td>${fd==null?'—':rtM(fd+tn)}</td><td>${fd==null?'—':rtM(fd+2*tn)}</td>
+    <td style="white-space:nowrap"><button class="btn sm" data-act="rtCostoU" data-p="${esc(u.placa)}">Editar</button>${propio?` <button class="btn sm" data-act="rtCostoQ" data-p="${esc(u.placa)}">Quitar</button>`:''}</td></tr>`});
+  return`<section class="card"><div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap"><label class="rt-l">Mes<input type="month" id="rtMes" value="${esc(R.mes)}"></label>
+    <div class="est-nota" style="margin:0">Rige el último costo cargado igual o anterior a este mes.</div></div></section>
+  <section class="card"><h2>Chofer por turno</h2>${N?`<div class="rt-kg">${rtK('Costo mensual con beneficios',rtM(NC.mensual),`Aportable ${rtM(NC.aportable)} + beneficios de ley ${rtM(NC.beneficios)}`)}${rtK('Costo de un turno de chofer',rtM(NC.turno),`÷ ${estNum(N.turnos_mes,0)} turnos al mes · desde ${esc(NC.desde.slice(0,7))}`,'')}</div>`:'<div class="empty">Aún no hay nómina cargada.</div>'}
+    <div class="row" style="margin-top:10px"><button class="btn pri" data-act="rtNomina">${N?'Editar nómina':'Cargar nómina'}</button></div></section>
+  <section class="card"><h2>Costo estándar de unidad</h2><div class="est-nota">Se aplica a toda unidad que no tenga costo propio. Se cobra solo los días que la unidad trabaja.</div>
+    ${E?`<div class="rt-kg">${rtK('Fijos por día de trabajo',rtM(rtFijoE(E)),`Mensual ${rtM(E.depreciacion_alquiler+E.seguros+E.permisos_portuarios+E.gps+E.admin_prorrateado)}`)}${rtK('Provisión de mantenimiento por día',rtM(E.prov_mant_mensual/(E.dias_operativos||C.param.diasOperativos||26)),`Mensual ${rtM(E.prov_mant_mensual)}`)}</div>`:'<div class="empty">Sin costo estándar.</div>'}
+    <div class="row" style="margin-top:10px"><button class="btn pri" data-act="rtCostoU" data-p="*">${E?'Editar estándar':'Cargar estándar'}</button></div></section>
+  <section class="card"><h2>Cuánto cuesta cada unidad</h2><div class="est-nota">Día de trabajo = fijos + provisión de mantenimiento + chofer(es), sin diésel ni gastos variables.</div>${rtTbl(['Unidad','Costo','Fijos + mant. por día','Día de 1 turno','Día de 2 turnos',''],unid,'No hay placas del proyecto.')}</section>
+  <section class="card"><h2>Parámetros</h2><div class="est-nota">Días operativos ${esc(C.param.diasOperativos)} · horas productivas ${esc(C.param.horasProdTurno)} · IESS ${esc(C.param.iessPatronalPct)} % · SBU ${esc(JSON.stringify(C.param.sbu||{}))}</div>
+    <div class="row" style="margin-top:10px"><button class="btn" data-act="rtParam">Editar parámetros</button></div></section>`;
+}
+const rtFijoE=E=>(E.depreciacion_alquiler+E.seguros+E.permisos_portuarios+E.gps+E.admin_prorrateado)/(E.dias_operativos||(S.rt&&S.rt.cfg&&S.rt.cfg.param.diasOperativos)||26);
+/* ---------- Mantenimiento ---------- */
+function rtMant(R){
+  const M=R.mant,placas=R.cfg.placas||[],t=M.tot||{};
+  const filas=M.rows.map(m=>`<tr><td>${esc(m.fecha)}</td><td><b>${esc(m.placa)}</b></td><td>${m.tipo==='correctivo'?'Correctivo':'Preventivo'}</td><td>${esc(m.descripcion)}${m.proveedor?`<div class="rt-sub">${esc(m.proveedor)}</div>`:''}</td><td>${rtM(m.costo)}</td><td><button class="btn sm" data-act="rtMantDel" data-id="${esc(m.id)}">Borrar</button></td></tr>`);
+  return`<section class="card"><h2>Registrar mantenimiento</h2><div class="est-nota">Gasto real de taller o repuestos. Sirve para ajustar la provisión diaria por unidad.</div>
+    <div class="rt-fg" style="margin-top:10px"><label>Fecha<input type="date" id="mFecha" value="${rtHoy()}" max="${rtHoy()}"></label><label>Unidad<select id="mPlaca"><option value="">Elegir…</option>${placas.map(p=>`<option>${esc(p)}</option>`).join('')}</select></label>
+    <label>Tipo<select id="mTipo"><option value="preventivo">Preventivo</option><option value="correctivo">Correctivo</option></select></label><label>Costo $<input id="mCosto" inputmode="decimal"></label>
+    <label>Descripción<input id="mDesc" maxlength="200"></label><label>Proveedor<input id="mProv" maxlength="80"></label></div>
+    <div class="row" style="margin-top:10px"><button class="btn pri" data-act="rtMantGuardar">Guardar</button></div></section>
+  <section class="card"><h2>Últimos 120 días</h2><div class="rt-kg">${rtK('Preventivo',rtM(t.preventivo||0),'')}${rtK('Correctivo',rtM(t.correctivo||0),'')}</div>${rtTbl(['Fecha','Unidad','Tipo','Detalle','Costo',''],filas,'Aún no hay mantenimientos con costo.')}</section>`;
+}
+/* ---------- Conciliación ---------- */
+function rtConcil(R){
+  const C=R.data.concil||[];
+  const f=C.map(s=>{const h=s.hoja,dif=h?s.fact-h.fact_horas:null,ok=dif!=null&&Math.abs(dif)<=Math.max(5,h.fact_horas*0.01);
+    return`<tr><td><b>${s.semana}</b><div class="rt-sub">${esc(s.lunes)}</div></td><td>${s.mov}</td><td>${s.pag}</td><td>${s.exc}</td><td>${s.placas}</td><td>${rtM(s.fact)}</td><td>${h?rtM(h.fact_horas):'—'}</td><td class="${dif==null?'':ok?'':'rt-neg'}">${dif==null?'—':rtM(dif)}</td><td>${h?rtM(h.fact_int):'—'}</td><td>${s.facturas?rtM(s.facturas):'—'}</td><td>${s.rep_horas||'—'}</td></tr>`});
+  return`<section class="card"><h2>Conciliación semanal</h2><div class="est-nota">Lo que calcula la app con los movimientos finalizados (máx. ${estNum(R.data.param.movHora,0)} por unidad y hora a ${rtM(R.data.param.pm)}) frente a la hoja de Facturación y a las facturas emitidas. Usa el periodo del Resumen (${R.desde} a ${R.hasta}).</div>
+    ${rtTbl(['Semana','Mov. app','Pagables','Sobre tope','Unidades','Facturable app','Hoja por horas','Diferencia','Hoja mov. interno','Facturas','Filas TPG'],f,'No hay semanas en el periodo.')}</section>`;
+}
+/* ---------- Eventos ---------- */
+async function rtGuardar(fn,...a){try{const r=await conTopeRun(TOPE_PESADA,fn,S.pin,...a);return{ok:true,r}}catch(e){if(/PIN/.test(msg(e))){logout();toast('PIN incorrecto');return{ok:false}}toast(msg(e));return{ok:false}}}
+function rtEventos(box){
+  box.onchange=e=>{const R=rtS(),id=e.target.id;
+    if(id==='rtDesde'||id==='rtHasta'){const d=$('#rtDesde').value,h=$('#rtHasta').value;if(!d||!h||h<d){toast('Revisa las fechas');return}R.desde=d;R.hasta=h;R.data=null;R.fail=0;dibujarRent()}
+    else if(id==='rtTurno'){R.turno=e.target.value;renderRent()}
+    else if(id==='rtPlaca'){R.placa=e.target.value;renderRent()}
+    else if(id==='rtGdia'){if(R.gas&&e.target.value){R.gdia=e.target.value;R.gas=null;R.fail=0;dibujarRent()}}
+    else if(id==='rtMes'){if(e.target.value){R.mes=e.target.value;R.cfg=null;R.fail=0;dibujarRent()}}};
+  box.onclick=async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,R=rtS();
+    if(a==='rtReload'){R.err='';R.fail=0;R.data=null;R.gas=null;R.mant=null;R.cfg=null;rtLoad()}
+    else if(a==='rtTab'){R.tab=b.dataset.k;R.err='';R.fail=0;R.fdOpen=false;dibujarRent()}
+    else if(a==='rtFx'){R.fdOpen=!R.fdOpen;renderRent()}
+    else if(a==='rtAddFila'){const p=$('#rtAddP').value,t=$('#rtAddT').value;if(!p){toast('Elige la unidad');return}rtGasLeer();if(!R.gas.rows.some(r=>r.placa===p&&r.turno===t))R.gas.rows.push({placa:p,turno:t,jornada:false});renderRent()}
+    else if(a==='rtGuardarGastos'){rtGasLeer();b.disabled=true;const x=await rtGuardar('api_rentabGastoGuardar',{fecha:R.gas.fecha,rows:R.gas.rows.map(r=>({placa:r.placa,turno:r.turno,galones:r.galones,combustible_usd:r.combustible_usd,llantas_usd:r.llantas_usd,viaticos_usd:r.viaticos_usd,otros_usd:r.otros_usd,mant_provision_usd:r.mant_provision_usd}))});
+      b.disabled=false;if(x.ok){toast('Gastos guardados');R.gas=null;R.data=null;rtLoad()}}
+    else if(a==='rtNomina'){const N=R.cfg.nomina||{};const v=await dlg({titulo:'Nómina del chofer · '+R.mes,texto:'Valores mensuales de UN chofer. El sistema suma IESS, décimos, fondos de reserva y vacaciones.',campos:RT_NOM.map(([k,l])=>({k,label:l,val:rtV(N[k])||(k==='turnos_mes'?'26':'')})),si:'Guardar'});if(!v)return;
+      const x=await rtGuardar('api_rentabNominaGuardar',Object.assign({mes:R.mes},v));if(x.ok){toast('Nómina guardada');R.cfg=null;R.data=null;rtLoad()}}
+    else if(a==='rtCostoU'){const p=b.dataset.p,u=p==='*'?R.cfg.estandar:(R.cfg.unidades.find(x=>x.placa===p)||{}).propio||R.cfg.estandar||{};
+      const v=await dlg({titulo:(p==='*'?'Costo estándar de unidad':'Costo de '+p)+' · '+R.mes,texto:'Valores mensuales. Se cobran divididos entre los días operativos, solo los días que la unidad trabaja.',campos:RT_UNI.map(([k,l])=>({k,label:l,val:rtV((u||{})[k])})),si:'Guardar'});if(!v)return;
+      const x=await rtGuardar('api_rentabCostoGuardar',Object.assign({mes:R.mes,placa:p},v));if(x.ok){toast('Costo guardado');R.cfg=null;R.data=null;rtLoad()}}
+    else if(a==='rtCostoQ'){if(!(await dlg({tono:'warn',titulo:'¿Quitar el costo propio de '+b.dataset.p+'?',texto:'Vuelve a regir el costo estándar en '+R.mes+'.',si:'Sí, quitar'})))return;
+      const x=await rtGuardar('api_rentabCostoQuitar',b.dataset.p,R.mes);if(x.ok){toast('Listo');R.cfg=null;R.data=null;rtLoad()}}
+    else if(a==='rtParam'){const P=R.cfg.param||{};const anio=R.mes.slice(0,4);const v=await dlg({titulo:'Parámetros de rentabilidad',texto:'Cambian el cálculo de todos los meses.',campos:RT_PAR.map(([k,l])=>({k,label:l,val:P[k]==null?'':String(P[k])})).concat([{k:'sbu',label:'Salario básico '+anio,val:String((P.sbu||{})[anio]||'')}]),si:'Guardar'});if(!v)return;
+      const o={};RT_PAR.forEach(([k])=>{if(String(v[k]).trim()!=='')o[k]=v[k]});if(String(v.sbu).trim()!==''){o.sbu=Object.assign({},P.sbu||{});o.sbu[anio]=v.sbu}
+      const x=await rtGuardar('api_rentabParamGuardar',o);if(x.ok){toast('Parámetros guardados');R.cfg=null;R.data=null;rtLoad()}}
+    else if(a==='rtMantGuardar'){const o={fecha:$('#mFecha').value,placa:$('#mPlaca').value,tipo:$('#mTipo').value,costo:$('#mCosto').value,descripcion:$('#mDesc').value,proveedor:$('#mProv').value};
+      b.disabled=true;const x=await rtGuardar('api_rentabMantGuardar',o);b.disabled=false;if(x.ok){toast('Mantenimiento guardado');R.mant=null;R.cfg=R.cfg;rtLoad()}}
+    else if(a==='rtMantDel'){if(!(await dlg({tono:'bad',titulo:'¿Borrar este registro?',texto:'Esta acción no se puede deshacer.',si:'Sí, borrar'})))return;
+      const x=await rtGuardar('api_rentabMantEliminar',b.dataset.id);if(x.ok){toast('Borrado');R.mant=null;rtLoad()}}
+  };
+}
 /* ================================================================== */
 /* GESTIÓN › Resumen                                                  */
 /* Los indicadores de las diapositivas gerenciales (resumen ejecutivo */
@@ -3927,7 +4126,7 @@ function renderVisor(){
 
 /* ====================== EVENTOS ====================== */
 function driverLogout(){S.driverId=null;S.dpin=null;S.ds=null;S.edit=null;saveLocal('opsDriver',null);pickKey='';renderDriverMain(true)}
-function logout(){S.hc=null;S.hcErr='';S.hcQ='';try{$('#hcQ').value='';renderHc()}catch(_){}S.facDraft=null;S.facEdit=null;S.fac=null;setCarga(false);S.bellOpen=false;S.rol='';S.mode='driver';S.pin=null;S.A=null;S.V=null;show('driver');renderDriverMain(true)}
+function logout(){S.rt=null;S.hc=null;S.hcErr='';S.hcQ='';try{$('#hcQ').value='';renderHc()}catch(_){}S.facDraft=null;S.facEdit=null;S.fac=null;setCarga(false);S.bellOpen=false;S.rol='';S.mode='driver';S.pin=null;S.A=null;S.V=null;show('driver');renderDriverMain(true)}
 document.addEventListener('click',e=>{if(S.bellOpen&&e.target.closest&&!e.target.closest('#alertas')&&!e.target.closest('#bell')){S.bellOpen=false;const b=$('#alertas');if(b)b.hidden=true}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.bellOpen){S.bellOpen=false;const b=$('#alertas');if(b)b.hidden=true}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.progOpen&&S.mode==='admin'){S.progOpen=false;renderAdmin()}});
