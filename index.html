@@ -2279,7 +2279,7 @@ function resNov(C,RS,sw){
   <section class="card"><h2>Horas de espera por semana</h2><div class="est-nota">Barra azul = semana elegida · línea naranja = promedio</div>${resBars(ws.map(tot),ws.map(r=>r.semana),ws.length-1,avg,'Promedio '+estF1(avg),estF)}</section></div>
   <section class="card"><h2>Incidencias de la semana</h2><p style="margin:0;font-size:14px;line-height:1.5">${txt}</p></section>`}
 /* Tipo y turno de la semana: se calculan de los reportes de TPG subidos en Conciliación (turno por la hora del movimiento) */
-function resTpgSem(sem){return((S.res&&S.res.tpg)||[]).find(r=>r.semana===sem)||null}
+function resTpgSem(sem){const t=((S.res&&S.res.tpg)||[]).find(r=>r.semana===sem);return t&&!t.sin_hora?t:null}/* solo semanas con la hora de cada movimiento; las anteriores siguen manuales */
 function resRS(sem,s){
   const t=resTpgSem(sem);if(!t)return s;
   const o=Object.assign({semana:sem},s||{},{porteo:t.porteo,traslados:t.traslados,internos:t.internos});
