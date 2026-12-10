@@ -271,25 +271,15 @@ body.adm.lectura .card.est-head.hb select option{color:#16253f}
 /* loader al cambiar de pestaña */
 .loader{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:300px;background:var(--card);border:1px solid var(--line);border-radius:13px;box-shadow:0 6px 22px rgba(8,43,92,.06);color:var(--mute);font-weight:700;font-size:14px}
 .loader[hidden]{display:none}
-.spin{width:38px;height:38px;border-radius:50%;border:4px solid color-mix(in srgb,var(--acc) 18%,transparent);border-top-color:var(--orange);animation:giro .8s linear infinite}
-@keyframes giro{to{transform:rotate(360deg)}}
 
-/* Indicador de carga: camión de carga animado (SVG, estilo flat line) */
-.loader.camion-loader{background:#FFFFFF;gap:6px}
-.camion-loader>span{color:#475569;font-weight:600;font-size:14px;letter-spacing:.1px}
-.camion-svg{width:190px;max-width:70%;height:auto;display:block;overflow:visible}
-.camion-svg .cm-bob{animation:cm-bob .45s ease-in-out infinite alternate}
-.camion-svg .cm-rot{transform-origin:0 0;animation:cm-giro .7s linear infinite}
-.camion-svg .cm-via{stroke-dasharray:16 12;animation:cm-via .5s linear infinite}
-.camion-svg .cm-v1{animation:cm-viento .9s linear infinite}
-.camion-svg .cm-v2{animation:cm-viento .9s linear .3s infinite}
-.camion-svg .cm-v3{animation:cm-viento .9s linear .6s infinite}
-@keyframes cm-bob{from{transform:translateY(1px)}to{transform:translateY(2px)}}
-@keyframes cm-giro{to{transform:rotate(360deg)}}
-@keyframes cm-via{to{stroke-dashoffset:28}}
-@keyframes cm-viento{0%{transform:translateX(14px);opacity:0}25%{opacity:1}100%{transform:translateX(-34px);opacity:0}}
-@media(prefers-reduced-motion:reduce){.camion-svg .cm-rot{animation-duration:2.4s}.camion-svg .cm-bob,.camion-svg .cm-via,.camion-svg .cm-v1,.camion-svg .cm-v2,.camion-svg .cm-v3{animation:none}}
-@media(prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
+/* Indicador de carga: isotipo Citikold (anillo de 8 piezas) girando sobre fondo blanco */
+.loader.iso-loader{background:#FFFFFF;gap:0}
+.iso-spin{width:64px;height:64px;flex:none;animation:iso-giro 1.8s linear infinite;will-change:transform}
+.iso-svg{display:block;width:64px;height:64px;overflow:visible;animation:iso-pulso 1.8s ease-in-out infinite}
+.iso-loader>span{margin-top:16px;color:#475569;font-family:inherit;font-weight:500;font-size:14px;letter-spacing:.1px;text-align:center}
+@keyframes iso-giro{to{transform:rotate(360deg)}}
+@keyframes iso-pulso{0%,100%{transform:scale(.96)}50%{transform:scale(1.02)}}
+@media(prefers-reduced-motion:reduce){.iso-spin{animation-duration:6s}.iso-svg{animation:none}}
 body.cargando main>section{display:none!important}
 /* ajustes de densidad y móvil */
 table{font-size:13px}td{padding:10px 9px}
@@ -1004,7 +994,7 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
 <main>
   <div id="banner"></div>
   <div id="alertas" class="alp" hidden></div>
-  <div id="tabLoader" class="loader camion-loader" role="status" aria-live="polite" hidden><span class="spin"></span><span id="tabLoaderTxt">Cargando turnos...</span></div>
+  <div id="tabLoader" class="loader iso-loader" role="status" aria-live="polite" hidden><span id="tabLoaderTxt">Cargando turnos...</span></div>
 
   <!-- INGRESO DESPACHO -->
   <section id="v-login" hidden>
@@ -2457,24 +2447,11 @@ function renderFac_(){
 /* Km y horómetro que registran los choferes + plan de la hoja        */
 /* «Mantenimiento» (una fila por placa y tarea)                       */
 /* ================================================================== */
-const CAMION_SVG=(()=>{
-  const K='#111827',rueda=x=>`<g transform="translate(${x} 96)"><circle r="14" fill="#334155" stroke="${K}" stroke-width="3"/><g class="cm-rot"><circle r="7.5" fill="#E2E8F0" stroke="${K}" stroke-width="2"/><path d="M0-6V6M-6 0H6" stroke="#64748B" stroke-width="2" stroke-linecap="round"/><circle cx="4.2" cy="0" r="1.6" fill="${K}"/><circle r="2" fill="#64748B" stroke="${K}" stroke-width="1.4"/></g></g>`;
-  const cor=Array.from({length:7},(_,i)=>`<path d="M${28+i*15} 34V70"/>`).join('');
-  return`<svg class="camion-svg" viewBox="0 0 240 124" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-  <g stroke="#CBD5E1" stroke-width="2.5"><path class="cm-v1" d="M4 40H34"/><path class="cm-v2" d="M0 58H26"/><path class="cm-v3" d="M8 76H32"/></g>
-  <path class="cm-via" d="M0 114H240" stroke="#CBD5E1" stroke-width="3"/>
-  <g class="cm-bob" stroke="${K}" stroke-width="3">
-    <rect x="12" y="24" width="120" height="56" rx="5" fill="#CBD5E1"/>
-    <g stroke="#475569" stroke-width="2.2">${cor}</g>
-    <path d="M136 44H170L194 66H204V82H136Z" fill="#38A169"/>
-    <path d="M145 52H167L182 66H145Z" fill="#63B3ED" stroke-width="2.4"/>
-    <rect x="197" y="69" width="7" height="7" rx="2" fill="#FFFFFF" stroke-width="2.2"/>
-    <rect x="8" y="80" width="198" height="9" rx="3" fill="#64748B"/>
-  </g>
-  <g stroke="${K}">${rueda(44)}${rueda(98)}${rueda(172)}</g>
-</svg>`})();
-(function(){const l=document.getElementById('tabLoader'),sp=l&&l.querySelector('.spin');if(sp)sp.outerHTML=CAMION_SVG})();
-const cargaHtml=t=>`<div class="loader camion-loader" role="status" aria-live="polite">${CAMION_SVG}<span>${t}</span></div>`;   // mismo indicador de carga que al cambiar de pestaña
+/* Isotipo Citikold: anillo de 8 piezas curvas idénticas, inclinadas en el mismo sentido (SVG sin ids, 64×64) */
+const ISO_D='M15.1 5.3L29.2 -4.2A29.5 29.5 0 0 1 26.4 13.1L12.2 10.4A16 16 0 0 0 15.1 5.3Z';
+const ISO_HTML=`<div class="iso-spin"><svg class="iso-svg" viewBox="0 0 64 64" width="64" height="64" fill="#E67E33" stroke="#E67E33" stroke-width="3" stroke-linejoin="round" aria-hidden="true" focusable="false"><g transform="translate(32 32)">${[0,1,2,3,4,5,6,7].map(k=>`<path d="${ISO_D}" transform="rotate(${k*45})"/>`).join('')}</g></svg></div>`;
+(function(){const l=document.getElementById('tabLoader');if(l)l.insertAdjacentHTML('afterbegin',ISO_HTML)})();
+const cargaHtml=t=>`<div class="loader iso-loader" role="status" aria-live="polite">${ISO_HTML}<span>${t}</span></div>`;   // mismo indicador de carga que al cambiar de pestaña
 const usd=n=>(n<0?'−$':'$')+Math.abs(n).toLocaleString('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2});
 const mtN=(n,d)=>Number(n).toLocaleString('es-EC',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
 async function loadMant(){
