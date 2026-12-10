@@ -2664,12 +2664,14 @@ function renderConc_(){
   <section class="card"><h2>Por unidad</h2><div class="est-nota">Viajes de la app y filas de TPG de la misma placa. Una placa que TPG no tiene casi siempre es un error de digitación del chofer.</div>
     <div class="scroll"><table class="est-t"><thead><tr><th>Placa</th><th>Viajes en la app</th><th>Filas de TPG</th></tr></thead><tbody>${
     D.placas.map(u=>`<tr><td><b>${esc(u.placa)}</b>${u.tpg===0?' <span class="b off">no está en TPG</span>':u.app===0?' <span class="b off">sin viajes en la app</span>':''}</td><td>${mtN(u.app)}</td><td>${mtN(u.tpg)}</td></tr>`).join('')}</tbody></table></div></section>
-  <section class="card"><h2>Solo en la app · ${mtN(D.soloApp.length)}</h2><div class="est-nota">Viajes que registró el chofer y TPG no reporta: o el contenedor está mal escrito, o hay que reclamarle a TPG que los pague. Se muestran los primeros 40.</div>
-    <div class="scroll"><table class="est-t"><thead><tr><th>Contenedor</th><th>Día</th><th>Placa</th><th>Chofer</th><th>Ruta</th><th>Motivo probable</th><th>Qué hacer</th></tr></thead><tbody>${
-    D.soloApp.slice(0,40).map(x=>{const dt=`data-id="${esc(x.id)}" data-c0="${esc(x.c)}"`;return`<tr><td class="mono" style="text-align:left">${esc(x.c)}</td><td>${esc(fd(x.dia))}</td><td>${esc(x.placa)}</td><td style="text-align:left">${esc(x.chofer)}</td><td style="text-align:left">${esc(x.ruta)}</td>${x.sug?cel('warn','Posible error de tipeo: TPG tiene <b class="mono">'+esc(x.sug.c)+'</b> ('+esc(x.sug.placa||'—')+' · '+esc(fd(x.sug.dia))+')'):cel(x.malo||x.iso?'warn':'bad',x.malo?'Formato de contenedor inválido':x.iso?'El último dígito no cuadra: revisar':'No aparece en TPG: reclamar')}<td style="text-align:left;white-space:nowrap">${x.sug?`<button class="btn sm pri" data-cc2="appUsar" ${dt} data-c="${esc(x.sug.c)}">Usar el de TPG</button> `:''}<button class="btn sm" data-cc2="appFix" ${dt}>Corregir</button> <button class="btn sm danger" data-cc2="appAnular" ${dt}>Anular viaje</button></td></tr>`}).join('')||'<tr><td colspan="7" class="mute">Todos los viajes de la app aparecen en TPG.</td></tr>'}</tbody></table></div></section>
-  <section class="card"><h2>Solo en TPG · ${mtN(D.soloTpg.length)}</h2><div class="est-nota">Contenedores que TPG reporta y que no están en los viajes de la app: el chofer no marcó el viaje, o el contenedor se escribió distinto. Se muestran los primeros 60.</div>
+  <div class="card" style="padding:12px 14px"><input type="search" id="ccQ" placeholder="Buscar contenedor, placa, chofer o día (ej. GBO7867, 05/12)" value="${esc(S.ccQ||'')}" autocomplete="off" style="width:100%;font-size:15px;padding:10px 12px;box-sizing:border-box"><div class="est-nota" style="margin:6px 0 0">Busca en «Solo en la app» y en «Solo en TPG» a la vez.</div></div>
+  <section class="card"><h2>Solo en la app · ${mtN(D.soloApp.length)}</h2><div class="est-nota">Viajes que registró el chofer y TPG no reporta: o el contenedor está mal escrito, o hay que reclamarle a TPG que los pague. <span class="cc-cnt" data-lim="40"></span></div>
+    <div class="scroll"><table class="est-t" id="ccTA"><thead><tr><th>Contenedor</th><th>Día</th><th>Placa</th><th>Chofer</th><th>Ruta</th><th>Motivo probable</th><th>Qué hacer</th></tr></thead><tbody>${
+    D.soloApp.map((x,i)=>{const dt=`data-id="${esc(x.id)}" data-c0="${esc(x.c)}"`;return`<tr class="cc-r" data-i="${i}" data-q="${esc(ccNorm([x.c,x.cn,x.placa,x.chofer,x.ruta,fd(x.dia),x.sug&&x.sug.c,x.sug&&x.sug.placa].join(' ')))}"><td class="mono" style="text-align:left">${esc(x.c)}</td><td>${esc(fd(x.dia))}</td><td>${esc(x.placa)}</td><td style="text-align:left">${esc(x.chofer)}</td><td style="text-align:left">${esc(x.ruta)}</td>${x.sug?cel('warn','Posible error de tipeo: TPG tiene <b class="mono">'+esc(x.sug.c)+'</b> ('+esc(x.sug.placa||'—')+' · '+esc(fd(x.sug.dia))+')'):cel(x.malo||x.iso?'warn':'bad',x.malo?'Formato de contenedor inválido':x.iso?'El último dígito no cuadra: revisar':'No aparece en TPG: reclamar')}<td style="text-align:left;white-space:nowrap">${x.sug?`<button class="btn sm pri" data-cc2="appUsar" ${dt} data-c="${esc(x.sug.c)}">Usar el de TPG</button> `:''}<button class="btn sm" data-cc2="appFix" ${dt}>Corregir</button> <button class="btn sm danger" data-cc2="appAnular" ${dt}>Anular viaje</button></td></tr>`}).join('')||'<tr><td colspan="7" class="mute">Todos los viajes de la app aparecen en TPG.</td></tr>'}</tbody></table></div></section>
+  <section class="card"><h2>Solo en TPG · ${mtN(D.soloTpg.length)}</h2><div class="est-nota">Contenedores que TPG reporta y que no están en los viajes de la app: el chofer no marcó el viaje, o el contenedor se escribió distinto. <span class="cc-cnt" data-lim="60"></span></div>
     <div class="scroll"><table class="est-t"><thead><tr><th>Contenedor</th><th>Día</th><th>Placa</th><th>Servicio</th><th>Qué hacer</th></tr></thead><tbody>${
-    D.soloTpg.slice(0,60).map(x=>{const dt=`data-v="${esc(x.c)}"`;return`<tr><td class="mono" style="text-align:left">${esc(x.c)}${x.sug?'<div class="mute" style="font-size:11.5px;font-family:inherit">Parecido al de la app: <b class="mono">'+esc(x.sug.c)+'</b> ('+esc(x.sug.placa||'—')+' · '+esc(fd(x.sug.dia))+')</div>':''}</td><td>${esc(fd(x.dia))}</td><td>${esc(x.placa||'—')}</td><td style="text-align:left">${esc(x.serv)}</td><td style="text-align:left;white-space:nowrap">${x.sug?`<button class="btn sm pri" data-cc2="repUsar" ${dt} data-n="${esc(x.sug.c)}">Usar el de la app</button> `:''}<button class="btn sm" data-cc2="repFix" ${dt}>Corregir</button> <button class="btn sm danger" data-cc2="repQuitar" ${dt}>Quitar del reporte</button></td></tr>`}).join('')||'<tr><td colspan="5" class="mute">Todo lo que cobra TPG está en la app.</td></tr>'}</tbody></table></div></section>`;
+    D.soloTpg.map((x,i)=>{const dt=`data-v="${esc(x.c)}"`;return`<tr class="cc-r" data-i="${i}" data-q="${esc(ccNorm([x.c,x.placa,x.serv,fd(x.dia),x.sug&&x.sug.c,x.sug&&x.sug.placa].join(' ')))}"><td class="mono" style="text-align:left">${esc(x.c)}${x.sug?'<div class="mute" style="font-size:11.5px;font-family:inherit">Parecido al de la app: <b class="mono">'+esc(x.sug.c)+'</b> ('+esc(x.sug.placa||'—')+' · '+esc(fd(x.sug.dia))+')</div>':''}</td><td>${esc(fd(x.dia))}</td><td>${esc(x.placa||'—')}</td><td style="text-align:left">${esc(x.serv)}</td><td style="text-align:left;white-space:nowrap">${x.sug?`<button class="btn sm pri" data-cc2="repUsar" ${dt} data-n="${esc(x.sug.c)}">Usar el de la app</button> `:''}<button class="btn sm" data-cc2="repFix" ${dt}>Corregir</button> <button class="btn sm danger" data-cc2="repQuitar" ${dt}>Quitar del reporte</button></td></tr>`}).join('')||'<tr><td colspan="5" class="mute">Todo lo que cobra TPG está en la app.</td></tr>'}</tbody></table></div></section>`;
+  ccFiltrar();
 }
 /* Descarga los viajes de la app de la semana, para compartir con el cliente y que los revise */
 async function ccDescargar(){
@@ -2690,6 +2692,23 @@ async function ccDescargar(){
     toast('Descargado: '+filas.length+' viajes');
   }catch(e){toast(msg(e))}
   S.ccDesc=false;renderConc();
+}
+/* Buscador de la conciliación: filtra las filas ya dibujadas (no vuelve a dibujar, así no pierde el cursor) */
+function ccNorm(t){return String(t==null?'':t).toLowerCase().replace(/[^a-z0-9]/g,'')}
+function ccFiltrar(){
+  const box=$('#ccBox');if(!box)return;
+  const q=ccNorm(S.ccQ);
+  box.querySelectorAll('.card').forEach(sec=>{
+    const cnt=sec.querySelector('.cc-cnt');if(!cnt)return;
+    const filas=Array.from(sec.querySelectorAll('tr.cc-r')),lim=+cnt.dataset.lim||40;
+    let hay=0;
+    filas.forEach((tr,i)=>{
+      const ok=!q||(tr.dataset.q||'').indexOf(q)>=0;
+      if(ok)hay++;
+      tr.style.display=(q?ok:i<lim)?'':'none';
+    });
+    cnt.textContent=q?('Con la búsqueda: '+hay+' de '+filas.length+'.'):(filas.length>lim?'Se muestran los primeros '+lim+'. Usa el buscador para ver el resto.':'');
+  });
 }
 /* Corregir o quitar lo que la conciliación encuentra: viajes de la app y filas del reporte de TPG */
 async function ccAccion(b){
@@ -2721,6 +2740,7 @@ async function ccAccion(b){
   S.busy=false;S.ccFail=0;ccCargar(lunes);
 }
 (function(){const box=$('#ccBox');if(!box)return;
+  box.addEventListener('input',e=>{if(e.target.id==='ccQ'){S.ccQ=e.target.value;ccFiltrar()}});
   box.addEventListener('click',e=>{const x=e.target.closest('[data-cc2]');if(x){ccAccion(x);return}const b=e.target.closest('[data-cc]');if(b&&b.dataset.cc==='reload'){S.ccErr='';S.ccFail=0;ccCargar(S.cc&&S.cc.sel||'')}else if(b&&b.dataset.cc==='descargar')ccDescargar()});
   box.addEventListener('change',e=>{
     if(e.target.id==='ccFile'){const f=Array.from(e.target.files||[]);e.target.value='';ccSubir(f)}
