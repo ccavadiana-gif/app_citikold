@@ -795,6 +795,12 @@ nav .mas-sheet .salir{display:none}
 .wl-v span{font-size:12px;font-weight:700;color:var(--mute)}
 .wl-v .up{color:var(--ok)}.wl-v .dn{color:var(--bad)}
 .est-ax{fill:var(--mute);font-size:11px}
+.est-axb{font-weight:700;fill:var(--ink)}.est-axs{font-size:10px}.est-axm{fill:var(--ok);font-weight:700}
+.est-dl{font-size:13px;font-weight:800}.est-dd{font-size:11px}
+.est-hl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:6px 0 4px;padding:9px 13px;border-radius:10px;background:var(--bg);color:var(--estp);font-size:14px}
+.est-hl.ok{background:var(--okbg);color:var(--ok)}.est-hl.bad{background:var(--badbg);color:var(--bad)}
+.est-hl .est-hls{font-weight:600;color:var(--mute);font-size:12.5px}.est-hln{font-size:11.5px;color:var(--mute);margin-top:2px}
+
 .est-val{fill:var(--ink,#0b2a5b);font-size:13px;font-weight:700}.est-val.sm{font-size:10px}.est-val.cero{fill:var(--mute);font-weight:600}
 .est-h{display:grid;grid-template-columns:minmax(70px,9rem) 1fr auto;gap:8px;align-items:center;font-size:13.5px;margin-bottom:8px}
 .est-track{position:relative;height:14px;background:var(--seg);border-radius:7px;overflow:hidden}
@@ -1720,22 +1726,42 @@ function estBars(rows,lab,tip,W,ceros){
   });
   return s+'</svg>';
 }
-function estLine(rows,val,fmt,ref,fixed,color,picked,W,unit){
+function estLine(rows,val,fmt,ref,fixed,color,picked,W,unit,enf){
   if(!rows.length)return'<div class="empty">Sin datos con estos filtros</div>';
-  const H=200,B=26,T=10,R=14,L=42,vals=rows.map(val);
+  const H=222,B=44,T=34,R=24,L=42,vals=rows.map(val),n=rows.length,mini=n>9;
   let lo=fixed?fixed[0]:Math.min(...vals,ref==null?Infinity:ref)*.9,hi=fixed?fixed[1]:Math.max(...vals,ref==null?0:ref)*1.1;
   if(hi<=lo)hi=lo+1;
-  const y=v=>H-B-(H-B-T)*(v-lo)/(hi-lo),x=i=>rows.length>1?L+10+(W-R-L-10)*i/(rows.length-1):(L+W-R)/2;
+  const y=v=>H-B-(H-B-T)*(v-lo)/(hi-lo),x=i=>n>1?L+34+(W-R-L-34)*i/(n-1):(L+W-R)/2;
+  const lab=v=>unit===' min'?fmt(v)+' min':fmt(v);
+  const bajaBien=ref!=null;   // ciclo: bajar es mejorar (verde); demora: sin juicio de color
   let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Tendencia">`;
   for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)}" dy=".32em" text-anchor="end" class="est-ax">${fmt(v)}</text>`}
-  rows.forEach((d,i)=>{s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" class="est-ax">${esc(d.lbl)}</text>`});
-  if(ref!=null)s+=`<line x1="${L}" x2="${W-R}" y1="${y(ref)}" y2="${y(ref)}" stroke="var(--mute)" stroke-dasharray="4 4"/><text x="${L+6}" y="${y(ref)-4}" class="est-ax">Meta ${fmt(ref)}</text>`;
-  s+=`<path d="${rows.map((d,i)=>(i?'L':'M')+x(i)+' '+y(val(d))).join('')}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  rows.forEach((d,i)=>{s+=`<text x="${x(i)}" y="${H-24}" text-anchor="middle" class="est-ax est-axb">${esc(d.lbl)}</text><text x="${x(i)}" y="${H-9}" text-anchor="middle" class="est-ax est-axs">${estF(d.viajes)} viajes</text>`});
+  if(ref!=null)s+=`<line x1="${L}" x2="${W-R}" y1="${y(ref)}" y2="${y(ref)}" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${L+6}" y="${y(ref)+14}" class="est-ax est-axm">Meta ${fmt(ref)} min</text>`;
+  const line=rows.map((d,i)=>(i?'L':'M')+x(i)+' '+y(val(d))).join('');
+  if(n>1)s+=`<path d="${line}L${x(n-1)} ${H-B}L${x(0)} ${H-B}Z" fill="${color}" opacity=".07"/>`;
+  s+=`<path d="${line}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if(!mini)for(let i=1;i<n;i++){   // cambio entre puntos consecutivos, sobre el tramo
+    const dv=vals[i]-vals[i-1];if(Math.abs(dv)<.5)continue;
+    const mx=(x(i)+x(i-1))/2,my=(y(vals[i])+y(vals[i-1]))/2,good=bajaBien?dv<0:null,col=good==null?'var(--mute)':good?'var(--ok)':'var(--bad)';
+    const tx=(dv>0?'▲ +':'▼ −')+(unit===' min'?Math.round(Math.abs(dv))+' min':Math.abs(Math.round(dv*100))+' pts');
+    s+=`<text x="${mx}" y="${my-9}" text-anchor="middle" class="est-dl est-dd" fill="${col}">${tx}</text>`;
+  }
   rows.forEach((d,i)=>{
-    const last=i===rows.length-1,tip=esc(d.semana+(last?' (en curso o incompleta)':'')+'\n'+fmt(val(d))+unit+' · '+estF(d.viajes)+' viajes');
-    s+=`<circle cx="${x(i)}" cy="${y(val(d))}" r="4.5" stroke="${color}" stroke-width="2" fill="${last?'var(--card)':color}" opacity="${picked&&d.semana!==picked?.45:1}"/><circle cx="${x(i)}" cy="${y(val(d))}" r="14" fill="transparent" data-tip="${tip}"/>`;
+    const v=val(d),last=i===n-1,tip=esc(d.semana+(last?' (en curso o incompleta)':'')+'\n'+lab(v)+(unit===' min'?'':unit)+' · '+estF(d.viajes)+' viajes'),
+      enMeta=ref!=null&&v<=ref,ptc=enMeta?'var(--ok)':color,yy=y(v),arriba=yy>T+4;
+    s+=`<circle cx="${x(i)}" cy="${yy}" r="${last?7:6}" stroke="${ptc}" stroke-width="3" fill="${last?'var(--card)':ptc}" opacity="${picked&&d.semana!==picked?.45:1}"/>`;
+    s+=`<text x="${x(i)}" y="${arriba?yy-14:yy+24}" text-anchor="middle" class="est-dl" fill="${enMeta?'var(--ok)':'var(--estp)'}">${lab(v)}</text>`;
+    s+=`<circle cx="${x(i)}" cy="${yy}" r="16" fill="transparent" data-tip="${tip}"/>`;
   });
-  return s+'</svg>';
+  s+='</svg>';
+  if(!enf||n<2)return s;
+  // Titular de mejora: último punto frente al anterior y frente al primero
+  const last=vals[n-1],prev=vals[n-2],first=vals[0],dP=last-prev,pc=prev?Math.round(Math.abs(dP)/prev*100):0,cls=dP<=-.5?'ok':dP>=.5?'bad':'';
+  const txt=dP<=-.5?`▼ ${Math.round(-dP)} min menos que ${esc(rows[n-2].lbl)} (−${pc}%)`:dP>=.5?`▲ ${Math.round(dP)} min más que ${esc(rows[n-2].lbl)} (+${pc}%)`:`Sin cambio frente a ${esc(rows[n-2].lbl)}`;
+  const meta=ref!=null&&last<=ref?`<span>✔ En meta (≤ ${fmt(ref)} min)</span>`:'';
+  const desde=n>2?`<span class="est-hls">${esc(rows[0].lbl)} → ${esc(rows[n-1].lbl)}: ${fmt(first)} → ${fmt(last)} min</span>`:'';
+  return`<div class="est-hl ${cls}"><b>${txt}</b>${meta}${desde}</div>${s}<div class="est-hln">${esc(rows[n-1].lbl)} es la semana o el mes en curso (puede estar incompleto)</div>`;
 }
 function estHbars(rows,label,value,valueText,meta,color){
   if(!rows.length)return'<div class="empty">Sin datos con estos filtros</div>';
@@ -2007,11 +2033,11 @@ function renderEst_(){
       estTbl(['Mes','Viajes','Viajes/hora','Ciclo mediano','Con demora','Cambio en el ciclo'],ms,[['mes',s=>s],['viajes',estF],['vph',v=>v==null?'—':estF2(v),r=>r.vph==null?'':estEst(r.vph/EST_VPH)],['ciclo',estMin,r=>estEst(EST_CICLO/r.ciclo)],['demora',estPf],
         ['delta',v=>v==null?'—':(v>0?'+':'')+Math.round(v)+' min',r=>r.delta==null?'':r.delta<=-1?'ok':r.delta>=1?'bad':'']])}</section>`;
     const pts=ms.map(x=>({semana:x.mes,lbl:estMesCorto(x.ym),viajes:x.viajes,ciclo:x.ciclo,demora:x.demora}));
-    tend=[estLine(pts,r=>r.ciclo,v=>String(Math.round(v)),EST_CICLO,null,'var(--estp)',null,Whalf,' min'),estLine(pts,r=>r.demora,estP0,null,[0,1],'var(--esto)',null,Whalf,' con demora')];
+    tend=[estLine(pts,r=>r.ciclo,v=>String(Math.round(v)),EST_CICLO,null,'var(--estp)',null,Whalf,' min',true),estLine(pts,r=>r.demora,estP0,null,[0,1],'var(--esto)',null,Whalf,' con demora')];
   }else if(!vivo){
     const bs=all.filter(r=>(!p.placa||r.placa===p.placa)&&(!p.chofer||r.chofer===p.chofer)&&(!p.turno||r.turno===p.turno));
     const wk=[...estGroup(bs,r=>r.sk)].map(([k,a])=>({k,semana:a[0].sl,lbl:a[0].sl.replace('Semana ','S'),d:a.map(r=>r.dia_op).sort()[0],viajes:a.length,ciclo:estTmed(a),demora:estPdem(a)})).sort((a,b)=>a.d<b.d?-1:1);
-    tend=[estLine(wk,r=>r.ciclo,v=>String(Math.round(v)),EST_CICLO,null,'var(--estp)',p.semana&&semFirst.get(p.semana)?semFirst.get(p.semana).l:null,Whalf,' min'),estLine(wk,r=>r.demora,estP0,null,[0,1],'var(--esto)',p.semana&&semFirst.get(p.semana)?semFirst.get(p.semana).l:null,Whalf,' con demora')];
+    tend=[estLine(wk,r=>r.ciclo,v=>String(Math.round(v)),EST_CICLO,null,'var(--estp)',p.semana&&semFirst.get(p.semana)?semFirst.get(p.semana).l:null,Whalf,' min',true),estLine(wk,r=>r.demora,estP0,null,[0,1],'var(--esto)',p.semana&&semFirst.get(p.semana)?semFirst.get(p.semana).l:null,Whalf,' con demora')];
   }
 
   // tablas
