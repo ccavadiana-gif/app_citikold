@@ -1050,7 +1050,6 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
   <section id="v-ops" hidden>
     <div class="hero"><div><p class="ey" id="heroEy"></p><div class="hh" id="heroH"></div><p class="hp">Monitorea y coordina la operación de transporte en tiempo real.</p><div class="hstats"><div class="stats" id="stats"></div><span id="upd2"></span></div></div></div>
     <div class="sc-grid" id="opsMetrics"></div>
-    <div class="card cch" id="opsCicloHora" hidden></div>
     <div class="row" id="opsBar" style="margin:0 0 14px;gap:8px;flex-wrap:wrap">
       <button class="btn ham" type="button" id="opsM2" aria-expanded="false" aria-controls="opsProg"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span id="opsM2T">Programación del turno</span></button>
       <span class="mute" id="opsInfo" style="font-size:13px"></span>
@@ -1184,6 +1183,7 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
       <div id="tKpi" style="margin-bottom:14px"></div>
       <div class="scroll" id="tPorChofer"></div>
     </div>
+    <div class="card cch" id="opsCicloHora" hidden></div>
     <div class="card"><h2>Estado de mis placas</h2><div id="tFlota"></div></div>
     <div class="card"><h2>Viajes del turno</h2><div class="scroll" id="tViajes"></div></div>
   </section>
@@ -2850,17 +2850,16 @@ function renderOpsHero(){
    estSc('Viajes finalizados',String(fin.length),'',`Turno ${esc(cur.turno.toLowerCase())}${fin.length&&pl.length?' · '+(fin.length/pl.length).toFixed(1)+' por unidad':''}`,'',null,'target')+
    estSc('Porteo · traslado · mov. internos',`<span class="tm" title="${nOt?esc('Otros: '+otTxt):'Viajes finalizados del turno por tipo'}">${tm(tip.Porteo,'Porteo')}${tm(tip.Traslado,'Traslado')}${tm(tip['Movimiento interno'],'Mov. int.')}</span>`,'',nOt?'Además '+nOt+' de otro tipo ('+esc(otTxt)+')':'Viajes finalizados del turno '+esc(cur.turno.toLowerCase()),'',null,'route')+
    estSc('Ciclo promedio',ciclo==null?'—':fdur(ciclo),'',ciclo==null?'Sin ciclos aún en el turno':`Meta ${META_CICLO/60000} min · ${ciclo>META_CICLO?'sobre la meta':'dentro de la meta'}`,eC,null,'cycle');
-  renderCicloHora();
 }
 /* Ciclo promedio por hora del turno en curso (mismo ciclo que las tarjetas: v.ciclo; se agrupa por hora de salida de descarga, t6). Se dibuja hasta la hora actual. */
-function renderCicloHora(){
+function renderCicloHora(tt){
   const box=$('#opsCicloHora');if(!box)return;
-  const cur=turnoNow(),hNow=ecParts(Date.now()).h;
+  const now=turnoNow(),cur=tt||now,esAhora=cur.fecha===now.fecha&&cur.turno===now.turno,hNow=esAhora?ecParts(Date.now()).h:-1;   // en Turnos sigue la fecha/turno/proyecto elegidos; la hora en curso solo existe en el turno actual
   const hs0=cur.turno==='Diurno'?[7,8,9,10,11,12,13,14,15,16,17,18]:[19,20,21,22,23,0,1,2,3,4,5,6];
-  let ix=hs0.indexOf(hNow);if(ix<0)ix=hs0.length-1;
+  let ix=esAhora?hs0.indexOf(hNow):hs0.length-1;if(ix<0)ix=hs0.length-1;
   const hs=hs0.slice(0,ix+1),falta=hs0.length-hs.length;
   const g={};hs.forEach(h=>{g[h]=[]});
-  (S.A.viajes||[]).forEach(v=>{if(v.estado!=='finalizado'||v.turno!==cur.turno||diaOp(refMs(v),cur.turno)!==cur.fecha)return;const c=dur(v,METRICAS[7]);if(c>0){const h=ecParts(refMs(v)).h;if(g[h])g[h].push(c)}});
+  (S.A.viajes||[]).forEach(v=>{if(v.estado!=='finalizado'||v.turno!==cur.turno||(cur.proy&&v.proyecto!==cur.proy)||diaOp(refMs(v),cur.turno)!==cur.fecha)return;const c=dur(v,METRICAS[7]);if(c>0){const h=ecParts(refMs(v)).h;if(g[h])g[h].push(c)}});
   const all=[].concat(...hs.map(h=>g[h])),tot=prom(all);
   const op=loadLocal('cchOpen');const abierto=op==null?innerWidth>700:op==='1';   // sin elección guardada: abierto en PC, cerrado en celular
   const cab=(res,t)=>`<details${abierto?' open':''}><summary><span class="cch-sm"><h2>Ciclo promedio por hora</h2><p class="cch-t" style="margin:0">${res}</p></span><svg class="cch-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>${t}</details>`;
@@ -2885,7 +2884,7 @@ function renderCicloHora(){
     svg+=`<g><title>${tip}</title><circle class="${now?'p-now '+cls(q.a):'p-'+cls(q.a)}" cx="${x}" cy="${Y(q.a)}" r="${now?6:5.5}"/><text class="vl" x="${x}" y="${Y(q.a)-11}">${mm(q.a)}</text>${now?`<text class="enc" x="${x}" y="${Y(q.a)-24}">en curso</text>`:''}</g>`;
   });
   box.hidden=false;
-  box.innerHTML=cab(`${nRoj} de ${con.length} hora${con.length===1?'':'s'} sobre la meta · promedio del turno ${fdur(tot)}`,`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ciclo promedio por hora del turno en curso">${svg}</svg><p class="cch-s">Turno ${esc(cur.turno.toLowerCase())} · minutos por ciclo · ${all.length} ciclos${nar?' (número bajo la hora = ciclos de esa hora)':''}${falta?' · faltan '+falta+' h de turno':''}</p>`);fin2();
+  box.innerHTML=cab(`${nRoj} de ${con.length} hora${con.length===1?'':'s'} sobre la meta · promedio del turno ${fdur(tot)}`,`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ciclo promedio por hora del turno">${svg}</svg><p class="cch-s">Turno ${esc(cur.turno.toLowerCase())} · minutos por ciclo · ${all.length} ciclos${nar?' (número bajo la hora = ciclos de esa hora)':''}${falta?' · faltan '+falta+' h de turno':''}</p>`);fin2();
 }
 function aplicaAsigPlegada(){const a=$('#opsAhora');if(a)a.classList.remove('cola')}
 function renderOpsBar(){
@@ -3119,6 +3118,7 @@ function renderTurnoTab(){
   const D=turnoDatos(tt),rows=D.rows;
   $('#tInfo').textContent=tt.turno==='Nocturno'?'Turno nocturno: los viajes registrados antes de las 12:00 cuentan en el día anterior.':'Turno diurno.';
   $('#tKpi').innerHTML=turnoCardsHtml(D);
+  renderCicloHora(tt);
   $('#tFlota').innerHTML=flotaHtml(tt,rows);
   if(!rows.length){$('#tPorChofer').innerHTML='<div class="empty">No hay viajes en este turno.</div>';$('#tViajes').innerHTML='';return}
   $('#tPorChofer').innerHTML=turnoTablaHtml(D);
