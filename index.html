@@ -466,6 +466,18 @@ html,body{overflow-x:clip;max-width:100%}
 @media(max-width:700px){input,select,textarea{font-size:16px}header .hright{min-width:0;gap:6px}header #upd{display:none}header .brand img{max-width:150px;object-fit:contain}body.adm nav{transform:translateZ(0);-webkit-transform:translateZ(0)}}
 /* Operación en pantalla grande: las 10 asignaciones caben sin bajar */
 @media(min-width:901px){
+.cch{margin-bottom:14px;padding:14px 18px}
+.cch .cch-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.cch h2{margin:0;font-size:15px}
+.cch .cch-s{font-size:12.5px;color:var(--mute)}
+.cch svg{width:100%;height:auto;display:block;overflow:visible}
+.cch .gl{stroke:var(--line);stroke-width:1}
+.cch .ax{fill:var(--mute);font-size:11px}
+.cch .vl{fill:var(--ink);font-size:11px;font-weight:700;text-anchor:middle}
+.cch .mt{stroke:var(--warn);stroke-width:1.5;stroke-dasharray:5 4}
+.cch .mtx{fill:var(--warn);font-size:10.5px;text-anchor:end}
+.cch .b-ok{fill:var(--ok)}.cch .b-bad{fill:var(--bad)}
+.cch .b-now{stroke:var(--ink);stroke-width:1.5}
 #v-ops .hero{padding:12px 22px!important;margin-bottom:10px!important;min-height:0!important;align-items:center!important}
 #v-ops .hero .hp,#v-ops .hero .ey{display:none!important}
 #v-ops .hero .hh{font-size:19px!important;margin:0!important}
@@ -1024,6 +1036,7 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
   <section id="v-ops" hidden>
     <div class="hero"><div><p class="ey" id="heroEy"></p><div class="hh" id="heroH"></div><p class="hp">Monitorea y coordina la operación de transporte en tiempo real.</p><div class="hstats"><div class="stats" id="stats"></div><span id="upd2"></span></div></div></div>
     <div class="sc-grid" id="opsMetrics"></div>
+    <div class="card cch" id="opsCicloHora" hidden></div>
     <div class="row" id="opsBar" style="margin:0 0 14px;gap:8px;flex-wrap:wrap">
       <button class="btn ham" type="button" id="opsM2" aria-expanded="false" aria-controls="opsProg"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span id="opsM2T">Programación del turno</span></button>
       <span class="mute" id="opsInfo" style="font-size:13px"></span>
@@ -2823,6 +2836,32 @@ function renderOpsHero(){
    estSc('Viajes finalizados',String(fin.length),'',`Turno ${esc(cur.turno.toLowerCase())}${fin.length&&pl.length?' · '+(fin.length/pl.length).toFixed(1)+' por unidad':''}`,'',null,'target')+
    estSc('Porteo · traslado · mov. internos',`<span class="tm" title="${nOt?esc('Otros: '+otTxt):'Viajes finalizados del turno por tipo'}">${tm(tip.Porteo,'Porteo')}${tm(tip.Traslado,'Traslado')}${tm(tip['Movimiento interno'],'Mov. int.')}</span>`,'',nOt?'Además '+nOt+' de otro tipo ('+esc(otTxt)+')':'Viajes finalizados del turno '+esc(cur.turno.toLowerCase()),'',null,'route')+
    estSc('Ciclo promedio',ciclo==null?'—':fdur(ciclo),'',ciclo==null?'Sin ciclos aún en el turno':`Meta ${META_CICLO/60000} min · ${ciclo>META_CICLO?'sobre la meta':'dentro de la meta'}`,eC,null,'cycle');
+  renderCicloHora();
+}
+/* Ciclo promedio por hora del turno en curso (mismo ciclo que las tarjetas: v.ciclo; se agrupa por hora de salida de descarga, t6) */
+function renderCicloHora(){
+  const box=$('#opsCicloHora');if(!box)return;
+  const cur=turnoNow(),hNow=ecParts(Date.now()).h;
+  const hs=cur.turno==='Diurno'?[7,8,9,10,11,12,13,14,15,16,17,18]:[19,20,21,22,23,0,1,2,3,4,5,6];
+  const g={};hs.forEach(h=>{g[h]=[]});
+  (S.A.viajes||[]).forEach(v=>{if(v.estado!=='finalizado'||v.turno!==cur.turno||diaOp(refMs(v),cur.turno)!==cur.fecha)return;const c=dur(v,METRICAS[7]);if(c>0){const h=ecParts(refMs(v)).h;if(g[h])g[h].push(c)}});
+  const all=[].concat(...hs.map(h=>g[h])),tot=prom(all);
+  if(!all.length){box.hidden=false;box.innerHTML='<div class="cch-h"><h2>Ciclo promedio por hora</h2><span class="cch-s">Turno '+esc(cur.turno.toLowerCase())+'</span></div><div class="empty">Aún no hay ciclos en el turno.</div>';return}
+  const W=720,H=210,L=34,R=8,T=18,Bm=26,pw=W-L-R,ph=H-T-Bm,bw=pw/hs.length;
+  const mx=Math.max(META_CICLO*1.2,...hs.map(h=>prom(g[h])||0)),Y=ms=>T+ph-ph*ms/mx;
+  const mm=ms=>Math.round(ms/60000);
+  const paso=mx>3600000?1800000:mx>2400000?900000:600000;
+  let svg='';
+  for(let t=0;t<=mx;t+=paso)svg+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}"/><text class="ax" x="${L-5}" y="${Y(t)+4}" text-anchor="end">${mm(t)}</text>`;
+  hs.forEach((h,i)=>{
+    const a=prom(g[h]),x=L+i*bw+bw*.18,w=bw*.64,hh=String(h).padStart(2,'0');
+    svg+=`<text class="ax" x="${L+i*bw+bw/2}" y="${H-8}" text-anchor="middle">${hh}h</text>`;
+    if(a==null)return;
+    svg+=`<g><title>${hh}:00 · ciclo promedio ${fdur(a)} · ${g[h].length} viaje${g[h].length===1?'':'s'}</title><rect class="${a>META_CICLO?'b-bad':'b-ok'}${h===hNow?' b-now':''}" x="${x}" y="${Y(a)}" width="${w}" height="${Math.max(1,T+ph-Y(a))}" rx="3"/><text class="vl" x="${x+w/2}" y="${Y(a)-4}">${mm(a)}</text></g>`;
+  });
+  svg+=`<line class="mt" x1="${L}" x2="${W-R}" y1="${Y(META_CICLO)}" y2="${Y(META_CICLO)}"/><text class="mtx" x="${W-R}" y="${Y(META_CICLO)-4}">Meta ${mm(META_CICLO)} min</text>`;
+  box.hidden=false;
+  box.innerHTML=`<div class="cch-h"><h2>Ciclo promedio por hora</h2><span class="cch-s">Turno ${esc(cur.turno.toLowerCase())} · minutos · promedio del turno <b>${fdur(tot)}</b> · ${all.length} ciclos</span></div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ciclo promedio por hora del turno en curso">${svg}</svg>`;
 }
 function aplicaAsigPlegada(){const a=$('#opsAhora');if(a)a.classList.remove('cola')}
 function renderOpsBar(){
