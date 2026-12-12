@@ -464,8 +464,7 @@ tr.prg td{background:#eef4ff}.b.prgb{background:#dfe9ff;color:#2a4fa8}.playb{whi
 /* Celular: sin desborde horizontal ni zoom automático, barra inferior siempre fija */
 html,body{overflow-x:clip;max-width:100%}
 @media(max-width:700px){input,select,textarea{font-size:16px}header .hright{min-width:0;gap:6px}header #upd{display:none}header .brand img{max-width:150px;object-fit:contain}body.adm nav{transform:translateZ(0);-webkit-transform:translateZ(0)}}
-/* Operación en pantalla grande: las 10 asignaciones caben sin bajar */
-@media(min-width:901px){
+/* Tarjeta «Ciclo promedio por hora» (Turnos): estilos para todas las pantallas, también celular */
 .cch{margin-bottom:12px;padding:10px 14px}
 .cch details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;justify-content:space-between}
 .cch details>summary::-webkit-details-marker{display:none}
@@ -492,6 +491,8 @@ html,body{overflow-x:clip;max-width:100%}
 .cch .p-bad{fill:var(--bad);stroke:var(--card);stroke-width:2}
 .cch .p-now{fill:var(--card);stroke-width:2.5}
 .cch .p-now.ok{stroke:var(--ok)}.cch .p-now.bad{stroke:var(--bad)}
+/* Operación en pantalla grande: las 10 asignaciones caben sin bajar */
+@media(min-width:901px){
 #v-ops .hero{padding:12px 22px!important;margin-bottom:10px!important;min-height:0!important;align-items:center!important}
 #v-ops .hero .hp,#v-ops .hero .ey{display:none!important}
 #v-ops .hero .hh{font-size:19px!important;margin:0!important}
