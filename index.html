@@ -887,6 +887,60 @@ table.est-t tr.tot td{font-weight:650;border-top:2px solid var(--line)}
 .cc-drop{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px dashed var(--line);border-radius:14px;padding:26px 14px;text-align:center;cursor:pointer;background:var(--bg)}
 .cc-drop b{font-size:15px}.cc-drop span{font-size:12.5px;color:var(--mute)}.cc-drop:hover{border-color:var(--acc)}.cc-drop.busy{opacity:.6;pointer-events:none}.cc-sem{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute)}.cc-sem select{width:auto;min-width:0}
 
+/* ===== Recursos (Placas y Choferes): directorio con tarjetas por proyecto, filtros y filas editables ===== */
+.rc-head{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-start;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.rc-eye{margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--orange)}
+.rc-t{margin:0;font-size:30px;font-weight:800;color:var(--navy);line-height:1.1}
+.rc-sub{margin:6px 0 0;font-size:14px;color:var(--mute)}
+.rc-acts{display:flex;flex-wrap:wrap;gap:8px}
+.rc-sum{display:flex;flex-wrap:wrap;gap:8px 26px;padding:18px 0;font-size:14px;color:var(--mute)}
+.rc-sum>span{display:inline-flex;align-items:center;gap:7px}.rc-sum strong{color:var(--ink)}.rc-sum svg{width:16px;height:16px}
+.rc-ic svg,.rc-av svg,.rc-sum svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#lote-placas{display:block}#lote-placas>div{padding:10px 12px;background:var(--card);border:1px solid var(--line);border-bottom:0}#lote-placas select,#lote-placas .btn{width:auto}
+.rc-sum .ok,.rc-sum .ok strong{color:var(--ok)}.rc-sum .br,.rc-sum .br strong{color:var(--navy)}
+.rc-proy{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+button.rc-pc{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;color:var(--ink);font:inherit;box-shadow:0 1px 2px rgba(8,43,92,.05);transition:border-color .15s,box-shadow .15s}
+button.rc-pc:hover{border-color:var(--navy)}
+button.rc-pc.on{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy);background:color-mix(in srgb,var(--navy) 5%,var(--card))}
+.rc-ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;flex:none;background:#e8eef8;color:var(--navy)}.rc-ic svg{width:20px;height:20px}
+.rc-ic.t1{background:var(--warnbg);color:var(--warn)}.rc-ic.t2{background:var(--okbg);color:var(--ok)}
+.rc-pt{min-width:0;flex:1}.rc-pn{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.rc-pn b{font-size:15px;font-weight:800;color:var(--navy)}.rc-pn strong{font-size:20px;font-variant-numeric:tabular-nums}
+.rc-ps{display:block;margin-top:3px;font-size:12px;color:var(--mute)}.rc-ps .ok{color:var(--ok);font-weight:700}
+.rc-dir{margin-top:26px}
+.rc-dirh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.rc-dirh h2{margin:0;font-size:17px;color:var(--navy)}.rc-dirh h2 small{font-weight:500;color:var(--mute);font-size:14px;margin-left:6px}
+.rc-add{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding:12px;background:var(--card);border:1px dashed var(--line);border-radius:12px}
+.rc-add input,.rc-add select{width:auto;flex:1 1 150px}
+.rc-filt{display:grid;grid-template-columns:minmax(200px,1fr) 190px 220px;gap:10px;padding:10px;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0}
+.rc-filt.p{grid-template-columns:minmax(200px,1fr) 200px}
+.rc-list{background:var(--card);border:1px solid var(--line);border-radius:0 0 12px 12px;overflow:hidden}
+.rc-gh,.rc-r{display:grid;gap:14px;align-items:center;padding:11px 16px}
+.rc-gh{background:color-mix(in srgb,var(--navy) 6%,var(--card));font-size:11px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line)}
+.rc-r{border-bottom:1px solid var(--line)}.rc-r:last-child{border-bottom:0}.rc-r:hover{background:color-mix(in srgb,var(--navy) 3%,var(--card))}
+.rc-c{grid-template-columns:minmax(230px,2.4fr) minmax(120px,1fr) minmax(110px,.9fr) minmax(190px,1.4fr) 120px 44px}
+.rc-p{grid-template-columns:minmax(210px,2fr) minmax(130px,1fr) minmax(190px,1.4fr) 130px 44px}
+.rc-id{display:flex;align-items:center;gap:12px;min-width:0}.rc-idt{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.rc-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:#e8eef8;color:var(--navy);font-size:12px;font-weight:800}
+.rc-av.ic svg{width:19px;height:19px}
+.rc-in{border-color:transparent;background:transparent;padding:3px 6px;border-radius:8px;min-width:0}.rc-in:hover{border-color:var(--line)}.rc-in:focus{background:var(--card)}
+.rc-nm{font-weight:700;font-size:14px}.rc-tel{font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}.rc-pin{font-variant-numeric:tabular-nums}
+.rc-sel{padding:6px 8px;font-size:13px}.rc-mini{width:auto;align-self:flex-start;padding:2px 6px;font-size:12px;color:var(--mute);border-color:transparent;background:transparent}.rc-mini:hover{border-color:var(--line)}
+select.est-ok{color:var(--ok);font-weight:600}select.est-warn{color:var(--warn);font-weight:600}select.est-bad{color:var(--bad);font-weight:600}
+.rc-note{margin-top:3px;font-size:11.5px;color:var(--mute)}
+.rc-b::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:middle}
+.rc-ac{display:flex;justify-content:flex-end}
+button.rc-del{display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:8px;border:0;background:transparent;color:var(--mute);cursor:pointer}
+button.rc-del svg{width:17px;height:17px}button.rc-del:hover{background:var(--badbg);color:var(--bad)}
+.rc-vacio{padding:36px 16px;text-align:center;color:var(--mute);font-size:14px}
+@media(max-width:900px){
+ .rc-gh{display:none}.rc-t{font-size:25px}.rc-filt,.rc-filt.p{grid-template-columns:1fr}
+ .rc-r,.rc-c,.rc-p{grid-template-columns:1fr 1fr;gap:10px 12px;align-items:start}
+ .rc-r>.rc-id{grid-column:1/-1}
+ .rc-r>[data-l]::before{content:attr(data-l);display:block;margin-bottom:3px;font-size:10.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--mute)}
+ .rc-r>.rc-ac{grid-column:1/-1}
+ button.rc-del{width:auto;padding:0 12px;gap:6px;grid-auto-flow:column}
+}
+
 /* ===== Barra lateral de escritorio: vidrio oscuro (estilo Centro de Control) ===== */
 .navtop,.navfil,.navchev{display:none}
 @media(min-width:901px){
@@ -1270,40 +1324,48 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
 
   <!-- PLACAS -->
   <section id="v-placas" hidden>
-    <div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:12px">
-        <h2 style="margin:0">Placas</h2>
-        <div class="row"><button class="btn" data-rec-xls>Reporte de recursos (Excel)</button><select id="p-placas" style="width:auto"></select><input id="q-placas" placeholder="Buscar placa…" style="width:200px"></div>
-      </div>
+   <div class="rc">
+    <div class="rc-head"><div><p class="rc-eye">Recursos · Flota</p><h1 class="rc-t">Placas</h1><p class="rc-sub">Estado de las unidades y asignación por proyecto</p></div>
+     <div class="rc-acts"><button class="btn" data-rec-xls>Reporte de recursos (Excel)</button></div></div>
+    <div class="rc-sum" id="sum-placas"></div>
+    <div class="rc-proy" id="proy-placas"></div>
+    <div class="rc-dir">
+      <div class="rc-dirh"><h2>Directorio <small id="cnt-placas"></small></h2></div>
+      <form class="rc-add" id="add-placas" autocomplete="off">
+        <input name="placa" placeholder="Nueva placa" required style="text-transform:uppercase">
+        <select name="tipo"></select>
+        <select name="proyecto"></select>
+        <button class="btn pri" type="submit">Agregar placa</button>
+      </form>
+      <div class="rc-filt p"><input id="q-placas" placeholder="Buscar placa…" aria-label="Buscar placa"><select id="p-placas" aria-label="Filtrar proyecto"></select></div>
       <div id="blank-placas"></div>
       <div id="lote-placas"></div>
-      <form class="row" id="add-placas" style="margin-bottom:12px" autocomplete="off">
-        <input name="placa" placeholder="Nueva placa" required style="width:150px;text-transform:uppercase">
-        <select name="tipo" style="width:130px"></select>
-        <select name="proyecto" style="width:150px"></select>
-        <button class="btn pri sm" type="submit">Agregar</button>
-      </form>
-      <div class="scroll" id="tb-placas"></div>
+      <div id="tb-placas"></div>
     </div>
+   </div>
   </section>
 
   <!-- CHOFERES -->
   <section id="v-choferes" hidden>
-    <div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:12px">
-        <h2 style="margin:0">Choferes</h2>
-        <div class="row"><button class="btn" data-rec-xls>Reporte de recursos (Excel)</button><button class="btn" id="btnPins">Copiar nombres y PIN</button><select id="p-choferes" style="width:auto"></select><select id="s-choferes" style="width:auto"><option value="">Todas las situaciones</option><option>Activo</option><option>Trabajando en otro proyecto</option><option>Sin permiso de ingreso</option><option>Desvinculado</option><option>Inactivo</option></select><input id="q-choferes" placeholder="Buscar chofer…" style="width:200px"></div>
-      </div>
+   <div class="rc">
+    <div class="rc-head"><div><p class="rc-eye">Recursos · Personal</p><h1 class="rc-t">Choferes</h1><p class="rc-sub">Disponibilidad y asignación por proyecto</p></div>
+     <div class="rc-acts"><button class="btn" data-rec-xls>Reporte de recursos (Excel)</button><button class="btn" id="btnPins">Copiar nombres y PIN</button></div></div>
+    <div class="rc-sum" id="sum-choferes"></div>
+    <div class="rc-proy" id="proy-choferes"></div>
+    <div class="rc-dir">
+      <div class="rc-dirh"><h2>Directorio <small id="cnt-choferes"></small></h2></div>
       <textarea id="pinOut" rows="6" hidden style="width:100%;margin-bottom:12px"></textarea>
-      <div id="blank-choferes"></div>
-      <form class="row" id="add-choferes" style="margin-bottom:12px" autocomplete="off">
-        <input name="nombre" placeholder="Nombre completo" required style="width:220px">
-        <input name="telefono" placeholder="Teléfono" style="width:130px">
-        <select name="proyecto" style="width:150px"></select>
-        <button class="btn pri sm" type="submit">Agregar</button>
+      <form class="rc-add" id="add-choferes" autocomplete="off">
+        <input name="nombre" placeholder="Nombre completo" required style="flex:2 1 220px">
+        <input name="telefono" placeholder="Teléfono">
+        <select name="proyecto"></select>
+        <button class="btn pri" type="submit">Agregar chofer</button>
       </form>
-      <div class="scroll" id="tb-choferes"></div>
+      <div class="rc-filt"><input id="q-choferes" placeholder="Buscar nombre o teléfono…" aria-label="Buscar chofer"><select id="p-choferes" aria-label="Filtrar proyecto"></select><select id="s-choferes" aria-label="Filtrar situación"><option value="">Todas las situaciones</option><option>Activo</option><option>Trabajando en otro proyecto</option><option>Sin permiso de ingreso</option><option>Desvinculado</option><option>Inactivo</option></select></div>
+      <div id="blank-choferes"></div>
+      <div id="tb-choferes"></div>
     </div>
+   </div>
   </section>
 
   <!-- CHOFER -->
@@ -3555,25 +3617,44 @@ const CFG={
   choferes:{main:'nombre',key:'chofer_id',cols:[{f:'nombre',t:'text'},{f:'telefono',t:'text'},{f:'proyecto',t:'proy'},{f:'pin',t:'text'}],th:['Nombre','Teléfono','Proyecto','Cédula / PIN']}
 };
 function editingCatalog(){const a=document.activeElement;return a&&(a.tagName==='INPUT'||a.tagName==='SELECT')&&a.closest('#tb-placas,#tb-choferes')}
+const RC_TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+const RC_USERS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
+const RC_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>';
 function renderCatalog(name){
-  const c=CFG[name],box=$('#tb-'+name),all=S.A[name],u=usados(),used=name==='placas'?u.p:u.c;
-  const q=($('#q-'+name).value||'').toLowerCase(),pf=$('#p-'+name).value,sf=name==='choferes'?($('#s-choferes').value||''):'';
+  const c=CFG[name],box=$('#tb-'+name),all=S.A[name],u=usados(),used=name==='placas'?u.p:u.c,esP=name==='placas';
+  const q=($('#q-'+name).value||'').toLowerCase(),pf=$('#p-'+name).value,sf=esP?'':($('#s-choferes').value||'');
   const blanks=all.filter(x=>!x.proyecto).length;
   $('#blank-'+name).innerHTML=blanks?`<div class="banner">Hay ${blanks} dato(s) sin proyecto. Asígnalos uno por uno en la tabla o <button class="btn sm pri" data-fill>repártelos en partes iguales</button></div>`:'';
-  if(!all.length){box.innerHTML=`<div class="empty">Aún no hay ${name}. Agrégalos arriba, pégalos en la hoja de Google Sheets o usa el menú Operaciones → Generar datos de prueba.</div>`;return}
+  /* disponibilidad de cada recurso */
+  const asign=x=>esP?(x.estado===undefined||x.estado==='Operativa'||x.estado===PL_OTRO)&&x.habilitada!==false&&(x.estado!==PL_OTRO):chSit(x)==='Activo';
+  const activos=all.filter(asign),libres=activos.filter(x=>!used.has(x.id));
+  $('#sum-'+name).innerHTML=`<span><span style="display:contents">${esP?ico('truck'):RC_USERS}</span><strong>${all.length}</strong> ${esP?'registradas':'registrados'}</span><span class="ok">${RC_OK}<strong>${activos.length}</strong> ${esP?'operativas':'activos'}</span><span class="br">${esP?ico('truck'):RC_USERS}<strong>${libres.length}</strong> ${esP?'libres':'libres'}</span><span><strong>${all.length-activos.length}</strong> no disponibles</span>`;
+  /* tarjetas por proyecto: al tocarlas filtran la lista */
+  const nombres=[...new Set(all.map(x=>x.proyecto||''))].sort((a,b)=>(a===''?1:0)-(b===''?1:0)||a.localeCompare(b));
+  $('#proy-'+name).innerHTML=nombres.map((pn,ix)=>{const m=all.filter(x=>(x.proyecto||'')===pn),a=m.filter(asign).length,val=pn||'__none';
+    return`<button type="button" class="rc-pc${pf===val?' on':''}" data-rcp="${esc(val)}" data-rcn="${name}" aria-pressed="${pf===val}"><span class="rc-ic t${ix%3}">${esP?ico('truck'):RC_USERS}</span><span class="rc-pt"><span class="rc-pn"><b>${esc(pn||'Sin proyecto')}</b><strong>${m.length}</strong></span><span class="rc-ps"><span class="ok">${a} ${esP?'operativas':'activos'}</span> · ${m.length-a} no disponibles</span></span></button>`}).join('');
+  if(!all.length){$('#cnt-'+name).textContent='';box.innerHTML=`<div class="empty">Aún no hay ${name}. Agrégalos arriba, pégalos en la hoja de Google Sheets o usa el menú Operaciones → Generar datos de prueba.</div>`;return}
   const rows=all.filter(x=>(!pf||(pf==='__none'?!x.proyecto:x.proyecto===pf))&&(!sf||chSit(x)===sf)&&(!q||String(x[c.main]).toLowerCase().includes(q)||String(x.telefono||'').includes(q))).sort(byText(c.main));
-  if(name==='placas')renderLotePlacas(rows);
-  box.innerHTML=(name==='choferes'?resumenChoferes(all):'')+`<table><thead><tr>${c.th.map(t=>`<th>${t}</th>`).join('')}<th>${name==='placas'?'Estado de la unidad':'Situación'}</th><th>${name==='placas'?'Ahora':'Estado'}</th><th></th></tr></thead><tbody>`+
-  rows.map(x=>`<tr data-id="${esc(x.id)}">`+c.cols.map(col=>
-    col.t==='tipo'?`<td><select data-f="tipo">${opts(B.tipos,null,x.tipo)}</select></td>`
-    :col.t==='proy'?`<td><select data-f="proyecto">${opts(proyTodos().concat(x.proyecto&&!proyTodos().includes(x.proyecto)?[x.proyecto]:[]),'—',x.proyecto)}</select></td>`
-    :col.t==='turno'?`<td><select data-f="turno">${opts(B.turnos,'—',x.turno)}</select></td>`
-    :`<td><input data-f="${col.f}" value="${esc(x[col.f]||'')}" ${col.upper?'style="text-transform:uppercase"':''}></td>`).join('')+
-  (name==='placas'?`<td><select data-f="estado" class="est-${estCls(x.estado)}">${opts(PL_EST,null,x.estado||'Operativa')}</select>${x.estado&&x.estado!=='Operativa'?`<div class="mute" style="font-size:11.5px;margin-top:3px">desde ${fecha(x.estado_desde)}${x.estado_nota?' · '+esc(x.estado_nota):''}</div>`:''}</td>
-   <td>${used.has(x.id)?'<span class="b busy">En viaje</span>':x.estado===PL_OTRO?`<span class="b busy">${esc(x.estado_nota?'En '+x.estado_nota:'En otro proyecto')}</span>`:x.estado&&x.estado!=='Operativa'?`<span class="b off">${esc(x.estado)}</span>`:!x.habilitada?'<span class="b off">Inactivo</span>':'<span class="b free">Libre</span>'}</td>`
-  :(()=>{const s=chSit(x);return`<td><select data-f="situacion" class="est-${sitCls(s)}">${opts(CH_SIT,null,s)}</select>${s!=='Activo'?`<div class="mute" style="font-size:11.5px;margin-top:3px">desde ${fecha(x.situacion_desde)}${x.situacion_nota?' · '+esc(x.situacion_nota):''}</div>`:''}</td>
-   <td>${used.has(x.id)?'<span class="b busy">En viaje</span>':s==='Activo'?'<span class="b free">Libre</span>':s==='Trabajando en otro proyecto'?`<span class="b busy">${esc(x.situacion_nota?'En '+x.situacion_nota:'En otro proyecto')}</span>`:`<span class="b off">${esc(s)}</span>`}</td>`})())+`
-   <td><button class="btn sm danger" data-del="${esc(x.id)}">Eliminar</button></td></tr>`).join('')+`</tbody></table>`;
+  $('#cnt-'+name).textContent=rows.length+' '+(esP?(rows.length===1?'placa':'placas'):(rows.length===1?'chofer':'choferes'));
+  if(esP)renderLotePlacas(rows);
+  const proySel=x=>`<select class="rc-sel" data-f="proyecto" aria-label="Proyecto">${opts(proyTodos().concat(x.proyecto&&!proyTodos().includes(x.proyecto)?[x.proyecto]:[]),'—',x.proyecto)}</select>`;
+  const nota=(d,n)=>`<div class="rc-note">desde ${fecha(d)}${n?' · '+esc(n):''}</div>`;
+  const del=x=>`<button class="rc-del" data-del="${esc(x.id)}" title="Eliminar" aria-label="Eliminar">${RC_TRASH}</button>`;
+  const cabeza=esP?['Placa / tipo','Proyecto','Estado de la unidad','Ahora','']:['Chofer / contacto','Proyecto','Cédula / PIN','Situación','Ahora',''];
+  const fila=esP?x=>{
+    const ahora=used.has(x.id)?'<span class="b busy rc-b">En viaje</span>':x.estado===PL_OTRO?`<span class="b busy rc-b">${esc(x.estado_nota?'En '+x.estado_nota:'En otro proyecto')}</span>`:x.estado&&x.estado!=='Operativa'?`<span class="b off rc-b">${esc(x.estado)}</span>`:!x.habilitada?'<span class="b off rc-b">Inactivo</span>':'<span class="b free rc-b">Libre</span>';
+    return`<div class="rc-r rc-p" data-id="${esc(x.id)}"><div class="rc-id"><span class="rc-av ic">${ico('truck')}</span><div class="rc-idt"><input class="rc-in rc-nm" data-f="placa" value="${esc(x.placa||'')}" style="text-transform:uppercase" aria-label="Placa"><select class="rc-sel rc-mini" data-f="tipo" aria-label="Tipo">${opts(B.tipos,null,x.tipo)}</select></div></div>`+
+    `<div data-l="Proyecto">${proySel(x)}</div>`+
+    `<div data-l="Estado de la unidad"><select class="rc-sel est-${estCls(x.estado)}" data-f="estado" aria-label="Estado">${opts(PL_EST,null,x.estado||'Operativa')}</select>${x.estado&&x.estado!=='Operativa'?nota(x.estado_desde,x.estado_nota):''}</div>`+
+    `<div data-l="Ahora">${ahora}</div><div class="rc-ac">${del(x)}</div></div>`}
+  :x=>{const sit=chSit(x),ini=String(x.nombre||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
+    const ahora=used.has(x.id)?'<span class="b busy rc-b">En viaje</span>':sit==='Activo'?'<span class="b free rc-b">Libre</span>':sit==='Trabajando en otro proyecto'?`<span class="b busy rc-b">${esc(x.situacion_nota?'En '+x.situacion_nota:'En otro proyecto')}</span>`:`<span class="b off rc-b">${esc(sit)}</span>`;
+    return`<div class="rc-r rc-c" data-id="${esc(x.id)}"><div class="rc-id"><span class="rc-av">${esc(ini)}</span><div class="rc-idt"><input class="rc-in rc-nm" data-f="nombre" value="${esc(x.nombre||'')}" aria-label="Nombre"><input class="rc-in rc-tel" data-f="telefono" value="${esc(x.telefono||'')}" placeholder="Teléfono" aria-label="Teléfono"></div></div>`+
+    `<div data-l="Proyecto">${proySel(x)}</div>`+
+    `<div data-l="Cédula / PIN"><input class="rc-in rc-pin" data-f="pin" value="${esc(x.pin||'')}" aria-label="Cédula o PIN"></div>`+
+    `<div data-l="Situación"><select class="rc-sel est-${sitCls(sit)}" data-f="situacion" aria-label="Situación">${opts(CH_SIT,null,sit)}</select>${sit!=='Activo'?nota(x.situacion_desde,x.situacion_nota):''}</div>`+
+    `<div data-l="Ahora">${ahora}</div><div class="rc-ac">${del(x)}</div></div>`};
+  box.innerHTML=(esP?'':'')+`<div class="rc-list"><div class="rc-gh ${esP?'rc-p':'rc-c'}" aria-hidden="true">${cabeza.map(h=>`<span>${h}</span>`).join('')}</div>`+(rows.length?rows.map(fila).join(''):`<div class="rc-vacio">No se encontraron ${esP?'placas':'choferes'} con esos filtros.</div>`)+`</div>`;
 }
 /* Placas por proyecto: cada placa tiene su proyecto (su casa), pero puede trabajar en cualquiera; al asignar salen primero las del proyecto */
 function proyTodos(){return B.proyectosHist||B.proyectos}
@@ -3652,8 +3733,7 @@ function renderLotePlacas(rows){
   const cnt={};all.forEach(x=>{const k=x.proyecto||'Sin proyecto';(cnt[k]=cnt[k]||{});const e=x.estado||(x.habilitada?'Operativa':'Fuera de servicio');cnt[k][e]=(cnt[k][e]||0)+1});
   const resumen=Object.keys(cnt).sort().map(k=>`<span class="stat"><b>${esc(k)}</b> ${PL_EST.filter(e=>cnt[k][e]).map(e=>estN(cnt[k][e],e)).join(' · ')}</span>`).join(' ');
   const pf=$('#p-placas').value;
-  box.innerHTML=`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${resumen}</div>`+
-   (rows.length?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center"><span>${rows.length} placa${rows.length===1?'':'s'} en la lista:</span>
+  box.innerHTML=(rows.length?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center"><span>${rows.length} placa${rows.length===1?'':'s'} en la lista:</span>
     <select id="lote-est" style="width:auto">${opts(PL_EST,'Marcar como…')}</select><button class="btn sm pri" data-lote-est>Marcar</button>
     <select id="lote-proy" style="width:auto">${opts(proyTodos().filter(p=>p!==pf),'Pasar a proyecto…')}</select>
     <button class="btn sm" data-lote-proy>Pasar</button></div>`:'');
@@ -3665,7 +3745,7 @@ async function placasLote(cambios,txt){
   await loadAdmin(true);renderCatalog('placas');
 }
 async function catalogEdit(name,e){
-  const t=e.target,tr=t.closest('tr');if(!tr||!t.dataset.f)return;
+  const t=e.target,tr=t.closest('[data-id]');if(!tr||!t.dataset.f)return;
   const val=t.type==='checkbox'?t.checked:t.value;
   const item=S.A[name].find(x=>x.id===tr.dataset.id);if(!item||item[t.dataset.f]===val)return;
   if(name==='placas'&&t.dataset.f==='estado'){
@@ -4148,6 +4228,7 @@ document.addEventListener('click',e=>{
     m.style.top=(r.bottom+4+h>innerHeight?Math.max(8,r.top-h-4):r.bottom+4)+'px';
     return}
   if(t.id==='bell'){S.bellOpen=!S.bellOpen;renderAlertas();return}
+  if(t.dataset.rcp!==undefined){const sel=$('#p-'+t.dataset.rcn);sel.value=sel.value===t.dataset.rcp?'':t.dataset.rcp;renderCatalog(t.dataset.rcn);return}
   if(t.id==='btnRefresh'||t.id==='btnRefresh2'){if(S.mode==='visor')loadVisor();else{S.forzar=true;loadAdmin()}}
   else if(t.id==='btnTHoy'){S.tt=null;renderTurnoTab()}
   else if(t.id==='btnCierre')cierreDlg();
