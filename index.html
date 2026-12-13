@@ -1760,7 +1760,8 @@ const BTN=['','1 · Llegué al punto de carga','2 · Estoy cargando','3 · Salie
 const METRICAS=[
   {k:'Aproximación',a:'creado',b:'t1'},{k:'Espera carga',a:'t1',b:'t2'},{k:'Carga',a:'t2',b:'t3'},
   {k:'Ruta',a:'t3',b:'t4'},{k:'Espera descarga',a:'t4',b:'t5'},{k:'Descarga',a:'t5',b:'t6'},{k:'Duración del viaje',a:'t1',b:'t6'},
-  {k:'Ciclo',f:v=>v.ciclo}   // ciclo = del paso 1 de un viaje al paso 1 del siguiente de la misma unidad (lo calcula el servidor; vacío si hubo parada o relevo en medio)
+  {k:'Ciclo',f:v=>v.ciclo},   // ciclo = del paso 1 de un viaje al paso 1 del siguiente de la misma unidad (lo calcula el servidor; vacío si hubo parada o relevo en medio)
+  {k:'Retorno',f:v=>{const c=v.ciclo,d=v.t6-v.t1;return typeof c==='number'&&c>0&&v.t1&&v.t6&&c>=d?c-d:null}}   // retorno = ciclo − duración: de la salida de descarga (paso 6) al inicio del siguiente viaje (paso 1) de la misma unidad; vacío cuando el ciclo está vacío
 ];
 
 let B=null;                                     // configuración y lista de choferes
@@ -2055,7 +2056,7 @@ function estPrep(raw){
     // tiempos por tramo (minutos, posiciones 13 a 17): espera en carga, cargando, recorrido, espera en descarga, descargando; solo cuentan si están los cinco y el viaje no pasa de 240 min
     const tm=i=>a[i]!=null&&a[i]!==''&&isFinite(+a[i])&&+a[i]>=0?+a[i]:null,tt=[13,14,15,16,17].map(tm),tOk=tt.every(x=>x!=null)&&tt.reduce((s,x)=>s+x,0)<=240;
     return{dia,hora,dia_op:op,sk:w.k,sl:w.l+(w.y!==yNow?' '+w.y:''),placa:estUp(a[3]),turno,chofer:estUp(a[2]),causa:c,origen,destino,tipo:estTipo(origen,destino),
-      ciclo:+a[12]>0?+a[12]:0,min_total:total,atipico:!isFinite(total)||total>240,demora:EST_DEM.includes(c),
+      ciclo:+a[12]>0?+a[12]:0,retorno:(+a[12]>0&&+a[12]<=240&&isFinite(total)&&total<=240&&+a[12]>=total)?+a[12]-total:null,min_total:total,atipico:!isFinite(total)||total>240,demora:EST_DEM.includes(c),
       t_ok:tOk,t_ec:tOk?tt[0]:null,t_car:tOk?tt[0]+tt[1]:null,t_tra:tOk?tt[2]:null,t_ed:tOk?tt[3]:null,t_des:tOk?tt[3]+tt[4]:null};
   });
 }
@@ -2067,6 +2068,7 @@ function estPrepPar(raw){   // paradas de la unidad: [día operativo, turno, pla
 const estGroup=(rows,key)=>{const g=new Map();for(const r of rows){const k=key(r);if(!g.has(k))g.set(k,[]);g.get(k).push(r)}return g};
 const estMed=a=>{a=a.slice().sort((x,y)=>x-y);const n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):0};
 const estTmed=a=>Math.round(estMed(a.filter(r=>r.ciclo>0&&r.ciclo<=240).map(r=>r.ciclo)));   // ciclo mediano: del inicio de un viaje al inicio del siguiente de la misma unidad
+const estRmed=a=>{const x=a.filter(r=>r.retorno!=null).map(r=>r.retorno);return x.length?Math.round(estMed(x)):0};   // retorno mediano: de la salida de descarga al inicio del siguiente viaje de la misma unidad (ciclo − duración del viaje)
 const estDmed=a=>Math.round(estMed(a.filter(r=>!r.atipico).map(r=>r.min_total)));   // duración del viaje: de inicio de carga a fin de descarga
 const estPdem=a=>a.filter(r=>r.demora).length/(a.length||1);
 function estShifts(rows,unit,ult){
@@ -2512,9 +2514,9 @@ function renderEst_(){
   // tablas
   const chTurnos=new Map(estPerUnit(estShifts(sel,'chofer',ult)).map(u=>[u.unit,u]));
   const choferes=[...estGroup(sel,r=>r.chofer)].map(([chofer,a])=>{
-    if(vivo)return{chofer,viajes:a.length,vph:a.length/SH.horas,esperado:EST_VPH*SH.horas,faltan_turno:Math.max(0,EST_TURNO-a.length),mediana_min:estTmed(a),pct_demora:estPdem(a)};
+    if(vivo)return{chofer,viajes:a.length,vph:a.length/SH.horas,esperado:EST_VPH*SH.horas,faltan_turno:Math.max(0,EST_TURNO-a.length),mediana_min:estTmed(a),retorno_med:estRmed(a),pct_demora:estPdem(a)};
     const u=chTurnos.get(chofer);
-    return{chofer,viajes:a.length,turnos:u?u.turnos:0,viajes_turno:u?u.viajes_turno:0,vph:u?u.vph:0,sin:!u,faltan_turno:u?u.faltan_turno:0,mediana_min:estTmed(a),pct_demora:estPdem(a)};
+    return{chofer,viajes:a.length,turnos:u?u.turnos:0,viajes_turno:u?u.viajes_turno:0,vph:u?u.vph:0,sin:!u,faltan_turno:u?u.faltan_turno:0,mediana_min:estTmed(a),retorno_med:estRmed(a),pct_demora:estPdem(a)};
   }).sort((a,b)=>b.viajes-a.viajes);
   const tipos=[...estGroup(sel,r=>r.tipo)].map(([tipo,a])=>({tipo,viajes:a.length,pct:a.length/(sel.length||1),mediana_min:estTmed(a)})).sort((a,b)=>b.viajes-a.viajes);
   const parSel=(S.est.par||[]).filter(r=>(vivo?(r.dia_op===SH.dia&&r.turno===SH.turno):(hist||((!p.desde||r.dia_op>=p.desde)&&(!p.hasta||r.dia_op<=p.hasta))))&&(!p.placa||r.placa===p.placa)&&(!p.chofer||r.chofer===p.chofer)&&(vivo||((!p.turno||r.turno===p.turno)&&(hist||!p.semana||r.sk===p.semana))));
@@ -2544,8 +2546,8 @@ function renderEst_(){
   const origen=S.est.hist?`Datos: ${estF(S.est.app)} viajes de la app${S.est.hist?` y ${estF(S.est.hist)} del formulario anterior${S.est.corte?' (hasta antes del '+estFd(S.est.corte)+')':''}`:''}. `:`Datos: ${estF(S.est.app)} viajes de la app. `;
   const HP=vivo?['Placa','Viajes','Viajes/hora','Esperado ahora','Faltan al cierre','% de la meta']:['Placa','Turnos','Viajes','Viajes/hora','Por turno','Faltan por turno','% de la meta'];
   const CP=vivo?[['unit',s=>s],['viajes',estF],['vph',estBarV,tonoVph,1],['esperado',estF1],['faltan_turno',estF1,tonoVph],['pct_meta',estPf]]:[['unit',s=>s],['turnos',estF],['viajes',estF],['vph',estBarV,tonoVph,1],['viajes_turno',estF1],['faltan_turno',estF1,tonoVph],['pct_meta',estPf,tonoVph]];
-  const HC=vivo?['Chofer','Viajes','Viajes/hora','Esperado ahora','Faltan al cierre','Ciclo mediano','Con demora']:['Chofer','Viajes','Turnos','Por turno','Faltan por turno','Ciclo mediano','Con demora'];
-  const CC=vivo?[['chofer',s=>s],['viajes',estF],['vph',estBarV,tonoVph,1],['esperado',estF1],['faltan_turno',estF1,tonoVph],['mediana_min',estMin],['pct_demora',estPf]]:[['chofer',s=>s],['viajes',estF],['turnos',estF],['viajes_turno',estF1],['faltan_turno',estF1,tonoVph],['mediana_min',estMin],['pct_demora',estPf]];
+  const HC=vivo?['Chofer','Viajes','Viajes/hora','Esperado ahora','Faltan al cierre','Ciclo mediano','Retorno mediano','Con demora']:['Chofer','Viajes','Turnos','Por turno','Faltan por turno','Ciclo mediano','Retorno mediano','Con demora'];
+  const CC=vivo?[['chofer',s=>s],['viajes',estF],['vph',estBarV,tonoVph,1],['esperado',estF1],['faltan_turno',estF1,tonoVph],['mediana_min',estMin],['retorno_med',estMin],['pct_demora',estPf]]:[['chofer',s=>s],['viajes',estF],['turnos',estF],['viajes_turno',estF1],['faltan_turno',estF1,tonoVph],['mediana_min',estMin],['retorno_med',estMin],['pct_demora',estPf]];
 
   const filInner=`
     <label>Desde<input type="date" data-f="desde" value="${esc(p.desde||'')}"${vivo||hist?' disabled':''}></label>
@@ -2570,7 +2572,8 @@ const PAN={
   <section class="card"><h2>${hTit}</h2><div class="est-nota">${hNota}</div>${chart}</section>
     ${vivo?'':`<section class="card"><h2>${hist?'Tendencia mensual':'Tendencia semanal'}</h2><div class="est-nota">${hist?'Mes a mes. Respeta los filtros de placa, chofer y turno. El último punto, hueco, es el mes en curso':'Semana a semana. Respeta los filtros de placa, chofer y turno. El último punto, hueco, es la semana en curso o incompleta'}</div>
     <div class="est-g2"><div><div class="est-sub2">Ciclo mediano por viaje, en minutos. Línea punteada: meta de 30</div>${tend[0]}</div><div><div class="est-sub2">Viajes con demora, como parte del total</div>${tend[1]}</div></div></section>`}`,
-    tie:()=>`${estTramosHtml(sel,p,Wfull)}
+    tie:()=>`<div class="sc-grid s2">${estSc('Retorno entre viajes',estMin(estRmed(sel)),'',(()=>{const n=sel.filter(r=>r.retorno!=null).length;return n?'Mediana, de la salida de descarga al inicio del siguiente viaje de la misma unidad. '+estF(n)+' de '+estF(sel.length)+' viajes con retorno medido':'Aún no hay viajes con retorno medido'})(),'',null,'route')}</div>
+  ${estTramosHtml(sel,p,Wfull)}
   <section class="card"><h2>Tipo de movimiento</h2><div class="est-nota">Porteo: muelle y T1. Traslado: muelle o T1 con T2, T3 y T4, y entre terminales. Movimiento interno: mismo terminal de origen y destino. Napotec: muelle o T1 hacia R8. Novedad: cualquier otra combinación</div>${estTbl(['Tipo','Viajes','% del total','Ciclo mediano'],tipos,[['tipo',s=>s],['viajes',estF],['pct',estPf],['mediana_min',estMin]])}</section>`,
     ren:()=>`${vivo?'':`<section class="card"><h2>Por turno</h2><div class="est-nota">Diurno frente a nocturno</div>${estTbl(['Turno','Viajes','Ciclo mediano','Con demora'],grupo('turno',(a,b)=>b.viajes-a.viajes),CG)}</section>`}
   <section class="card"><h2>Avance frente a la meta, por placa</h2><div class="est-nota">${vivo?'Esperado ahora = 2 viajes por cada hora transcurrida. Faltan al cierre = 22 menos los viajes de hoy':'Meta: 22 viajes por turno (2 por hora en 11 horas). Faltan = 22 menos el promedio de viajes por turno'}</div>${estTbl(HP,placas,CP)}</section>
@@ -2590,7 +2593,7 @@ const PAN={
 ${filInner}  </div>
   <div class="est-tabs" role="tablist">${TABS.map(([k,t])=>`<button type="button" role="tab" aria-selected="${k===tab}" class="${k===tab?'on':''}" data-act="tab" data-t="${k}">${t}</button>`).join('')}</div>
   <div class="est-panel" role="tabpanel">${PAN[tab]()}</div>
-  <p class="est-nota">${origen}El ciclo se mide del inicio de un viaje al inicio del siguiente de la misma unidad, en el mismo turno y sin paradas ni relevos en medio; el último viaje del turno no tiene ciclo. ${vivo?'El turno en curso se toma de la hora de Ecuador: diurno de 7:00 a 19:00 y nocturno de 19:00 a 7:00. ':'El día operativo más reciente (en curso) no entra en los viajes por hora ni en los faltantes. Con filtro de chofer, cada placa solo cuenta los viajes de ese chofer. '}${hist?'Modo histórico: junta todos los viajes y compara mes contra mes; ignora los filtros de fecha y de semana. ':''}El tipo de movimiento sale de origen y destino.</p>`;
+  <p class="est-nota">${origen}El ciclo se mide del inicio de un viaje al inicio del siguiente de la misma unidad, en el mismo turno y sin paradas ni relevos en medio; el último viaje del turno no tiene ciclo. El retorno es el ciclo menos la duración del viaje: de la salida de descarga al inicio del siguiente viaje de la misma unidad (a minuto, puede variar ±1 min). ${vivo?'El turno en curso se toma de la hora de Ecuador: diurno de 7:00 a 19:00 y nocturno de 19:00 a 7:00. ':'El día operativo más reciente (en curso) no entra en los viajes por hora ni en los faltantes. Con filtro de chofer, cada placa solo cuenta los viajes de ese chofer. '}${hist?'Modo histórico: junta todos los viajes y compara mes contra mes; ignora los filtros de fecha y de semana. ':''}El tipo de movimiento sale de origen y destino.</p>`;
   const wlB=box.querySelector('.wl-box');if(wlB&&wlSc)wlB.scrollTop=wlSc;
   pintaFiltrosEst();
   if(foco){const el=document.querySelector('#filDrawer [data-f="'+foco+'"]')||document.querySelector('#navFil [data-f="'+foco+'"]')||box.querySelector('[data-f="'+foco+'"]');if(el)el.focus()}
