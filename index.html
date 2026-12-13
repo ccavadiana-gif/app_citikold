@@ -1217,6 +1217,12 @@ body.adm:not(.lectura) #reporte-cierre-export .sc.alerta .sc-v{color:var(--bad)!
 body.adm:not(.lectura) #reporte-cierre-export .sc-n{font-size:10.5px!important;line-height:1.3!important}
 body.adm:not(.lectura) #reporte-cierre-export .sc-p{height:6px!important}
 body.adm:not(.lectura) #reporte-cierre-export .sc-t{white-space:nowrap!important;flex:none!important}
+/* Ciclo promedio con semáforo: verde < 30 min, amarillo 30 min, rojo > 30 min */
+body.adm:not(.lectura) #v-ops .sc.ok .sc-v,body.adm:not(.lectura) #v-ops .sc.warn .sc-v,body.adm:not(.lectura) #v-ops .sc.bad .sc-v{color:var(--sc)!important}
+body.adm:not(.lectura) #v-ops .sc.ok{background:color-mix(in srgb,var(--okbg) 55%,var(--card))!important;border-color:color-mix(in srgb,var(--ok) 35%,var(--line))!important}
+body.adm:not(.lectura) #v-ops .sc.warn{background:color-mix(in srgb,var(--warnbg) 60%,var(--card))!important;border-color:color-mix(in srgb,var(--warn) 40%,var(--line))!important}
+body.adm:not(.lectura) #v-ops .sc.bad{background:color-mix(in srgb,var(--badbg) 60%,var(--card))!important;border-color:color-mix(in srgb,var(--bad) 35%,var(--line))!important}
+@media(min-width:901px){body.adm:not(.lectura) .sc::after{top:6px!important;right:8px!important;width:13px!important;height:13px!important}}
 </style>
 </head>
 <body>
@@ -1649,6 +1655,9 @@ function fdur(ms){if(ms==null||isNaN(ms))return'—';const s=Math.max(0,Math.rou
 function dur(v,m){if(m.f){const x=m.f(v);return(x===''||x==null)?null:x}const a=v[m.a],b=v[m.b];return(a&&b)?b-a:null}
 const prom=a=>{a=a.filter(x=>x!=null&&x>0);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
 const META_CICLO=30*60000;
+/* Semáforo del ciclo promedio: menos de 30 min verde · 30 min (30:00 a 30:59) amarillo · más de 30 min rojo */
+const cicloCls=c=>c==null?'':c<META_CICLO?'ok':c<META_CICLO+60000?'warn':'bad';
+const cicloTxt=c=>c==null?'':c<META_CICLO?'Dentro de la meta':c<META_CICLO+60000?'En la meta':'Sobre la meta';
 const byText=f=>(x,y)=>String(x[f]||'').localeCompare(String(y[f]||''),'es',{numeric:true});
 const pj=p=>p?`<span class="pj ${esc(p)}">${esc(p)}</span>`:'<span class="mute">—</span>';
 function opts(list,ph,sel){return(ph!=null?`<option value="">${esc(ph)}</option>`:'')+list.map(x=>`<option ${x===sel?'selected':''}>${esc(x)}</option>`).join('')}
@@ -3111,12 +3120,12 @@ function renderOpsHero(){
   fin.forEach(v=>{const t=estTipo(String(v.origen||'').trim().toUpperCase(),String(v.destino||'').trim().toUpperCase());if(t in tip)tip[t]++;else otros[t]=(otros[t]||0)+1});
   const nOt=Object.values(otros).reduce((a,b)=>a+b,0),otTxt=Object.keys(otros).map(k=>k+' '+otros[k]).join(', ');
   const tm=(n,l)=>`<span class="tm-i"><b>${n}</b>${l}</span>`;
-  const ciclo=turnoDatos(cur).ciclo,eC=ciclo==null?'':ciclo>META_CICLO?'bad':'ok';
+  const ciclo=turnoDatos(cur).ciclo,eC=cicloCls(ciclo);
   $('#opsMetrics').innerHTML=
    estSc('Viajes en curso',String(act.length),'','Turno '+esc(cur.turno.toLowerCase())+(act.filter(v=>v.turno!==cur.turno).length?' · incluye '+act.filter(v=>v.turno!==cur.turno).length+' abierto'+(act.filter(v=>v.turno!==cur.turno).length===1?'':'s')+' de otro turno':''),'',null,'truck')+
    estSc('Viajes finalizados',String(fin.length),'',`Turno ${esc(cur.turno.toLowerCase())}${fin.length&&pl.length?' · '+(fin.length/pl.length).toFixed(1)+' por unidad':''}`,'',null,'target')+
    estSc('Porteo · traslado · mov. internos',`<span class="tm" title="${nOt?esc('Otros: '+otTxt):'Viajes finalizados del turno por tipo'}">${tm(tip.Porteo,'Porteo')}${tm(tip.Traslado,'Traslado')}${tm(tip['Movimiento interno'],'Mov. int.')}</span>`,'',nOt?'Además '+nOt+' de otro tipo ('+esc(otTxt)+')':'Viajes finalizados del turno '+esc(cur.turno.toLowerCase()),'',null,'route')+
-   estSc('Ciclo promedio',ciclo==null?'—':fdur(ciclo),'',ciclo==null?'Sin ciclos aún en el turno':`Meta ${META_CICLO/60000} min · ${ciclo>META_CICLO?'sobre la meta':'dentro de la meta'}`,eC,null,'cycle');
+   estSc('Ciclo promedio',ciclo==null?'—':fdur(ciclo),'',ciclo==null?'Sin ciclos aún en el turno':`Meta ${META_CICLO/60000} min · ${cicloTxt(ciclo).toLowerCase()}`,eC,null,'cycle');
 }
 /* Ciclo promedio por hora del turno en curso (mismo ciclo que las tarjetas: v.ciclo; se agrupa por hora de salida de descarga, t6). Se dibuja hasta la hora actual. */
 function renderCicloHora(tt){
@@ -3303,12 +3312,12 @@ function turnoCardsHtml(D){
   const{fin,act,ciclo,durm,unidades,vpu,I,meta}=D;
   const p1=meta?fin.length/meta:null,e1=p1==null?'':T_SEM[pctCls(p1)];
   const e2=unidades?T_SEM[pctCls(vpu/META_TURNO)]:'';
-  const eC=ciclo==null?'':ciclo>META_CICLO?'bad alerta':'ok';
+  const eC=cicloCls(ciclo)+(cicloCls(ciclo)==='bad'?' alerta':'');
   const tot=I.par+I.nov+I.reg;
   return `<div class="tk-grid">`+
     estSc('Producción total',`${fin.length} / ${meta}`,p1==null?'':T_ETQ[e1],`${p1==null?'—':Math.round(p1*100)} % de avance • ${act.length} en curso`,e1,p1,'target')+
     estSc('Ritmo por unidad',`${vpu.toFixed(1)}<span class="sc-u">viajes/und</span>`,e2?T_ETQ[e2]:'',`Meta: ${META_TURNO} • ${unidades} unidades activas`,e2,unidades?vpu/META_TURNO:null,'gauge')+
-    estSc('Ciclo promedio',fdur(ciclo),ciclo==null?'':ciclo>META_CICLO?'Sobre la meta':'Dentro de la meta',`Meta: ${META_CICLO/60000}m • Viaje puro: ${fdur(durm)}`,eC,null,'cycle')+
+    estSc('Ciclo promedio',fdur(ciclo),cicloTxt(ciclo),`Meta: ${META_CICLO/60000}m • Viaje puro: ${fdur(durm)}`,eC,null,'cycle')+
     estSc('Calidad e incidencias',String(tot),tot?(I.n?(tot/I.n*100).toFixed(1)+' por 100 viajes':''):'Sin novedades',`${I.par} ${I.par===1?'parada':'paradas'} • ${I.nov} ${I.nov===1?'novedad':'novedades'} checklist • ${I.reg} ${I.reg===1?'error':'errores'} registro`,tot?'warn':'ok',null,'alert')+
     `</div>`;
 }
