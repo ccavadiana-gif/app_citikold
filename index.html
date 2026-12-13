@@ -4483,7 +4483,7 @@ function tanqueoHtml0(t){
   const J=S.ds&&S.ds.jornada;if(!(J&&J.j))return'';
   if(t&&(t.paso||0)>0)return'';   // con un viaje en curso no se ofrece
   const q=S.tq;
-  if(!q||!q.open)return`<div class="card"><h2>Combustible</h2><div class="mute" style="font-size:13px;margin-bottom:10px">Si cargas combustible, regístralo aquí.</div><button class="btn pri" data-tq="abrir">Tanqueé</button></div>`;
+  if(!q||!q.open)return`<div class="card"><h2>Combustible</h2><div class="mute" style="font-size:13px;margin-bottom:10px">Si cargas combustible, regístralo aquí.</div><button class="btn pri" data-tq="abrir">Abastecer combustible</button></div>`;
   return`<div class="card"><h2>Registrar tanqueo</h2>
     <label style="margin-top:0">Galones que cargaste</label><div class="lec-in"><input id="tqGal" inputmode="decimal" autocomplete="off" value="${esc(q.gal||'')}" placeholder="0,0"><span>gal</span></div>
     <label>Costo total</label><div class="lec-in"><input id="tqCosto" inputmode="decimal" autocomplete="off" value="${esc(q.costo||'')}" placeholder="0,00"><span>$</span></div>
