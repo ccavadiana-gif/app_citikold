@@ -1334,10 +1334,11 @@ body.adm:not(.lectura) #estBox .card.est-fil .btn{height:36px;padding:0 14px;fon
 body.adm:not(.lectura) #estBox .card.est-fil .btn:hover{color:var(--ink);border-color:var(--mute)}
 }
 .emo-chip{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px}
-.emo-chip .emo-big{font-size:26px;line-height:1}
+.emo-circ{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;line-height:1;flex:none}
+.emo-chip .emo-circ{width:44px;height:44px;font-size:26px}
 .emo-chip button{margin-left:auto;font-size:12.5px;padding:6px 10px}
 .emo-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
-.emo-grid button{font-size:28px;line-height:1;padding:8px 0;border-radius:12px;border:2px solid transparent;background:var(--card,#fff)}
+.emo-grid button{display:flex;align-items:center;justify-content:center;margin:0 auto;width:52px;height:52px;font-size:28px;line-height:1;padding:0;border-radius:50%;border:3px solid transparent}
 .emo-grid button[disabled]{opacity:.25}
 .emo-grid button.sel{border-color:var(--pri,#0a7)}
 </style>
@@ -4395,17 +4396,18 @@ function renderExit(){
 function renderDriverMain(force){renderDriverMain_(force);renderEmoji();renderFab();renderExit()}
 /* Emoji de usuario del chofer: lo elige él, es único y solo es un avatar (el nombre sigue igual) */
 let emoSel=null,emoOpen=false,emoBusy=false;
+function emoBg(x){let h=0;for(const ch of String(x))h=(h*31+ch.codePointAt(0))%360;return`hsl(${h} 70% 85%)`}
 function renderEmoji(){
   const box=$('#drvEmoji');if(!box)return;
   const ds=S.ds,ch=B.choferes.find(c=>c.id===S.driverId);
   if(!ch||!ds||ds.error||ds.emoji===undefined){box.innerHTML='';return}
   const em=ds.emoji||'';
   if(em&&!emoOpen){
-    box.innerHTML=`<div class="card emo-chip"><span class="emo-big">${em}</span><b>${esc(ch.nombre)}</b><button type="button" class="btn" data-emo-abrir>Cambiar</button></div>`;
+    box.innerHTML=`<div class="card emo-chip"><span class="emo-circ" style="background:${emoBg(em)}">${em}</span><b>${esc(ch.nombre)}</b><button type="button" class="btn" data-emo-abrir>Cambiar</button></div>`;
     return}
   if(!emoSel){box.innerHTML=`<div class="card empty">Cargando emojis…</div>`;cargarEmojis();return}
   const E=emoSel;
-  box.innerHTML=`<div class="card"><b>${em?'Cambia tu emoji':'Elige tu emoji'}</b><div class="mute" style="font-size:12.5px">Es tu identificador en la app. Cada chofer tiene uno distinto.</div><div class="emo-grid">${E.lista.map(x=>{const t=E.tomados.includes(x);return`<button type="button" data-emo="${x}" class="${x===em?'sel':''}" ${t?'disabled aria-label="Ya elegido por otro chofer"':''}>${x}</button>`}).join('')}</div>${em?'<button type="button" class="btn" data-emo-cerrar>Cancelar</button>':''}</div>`;
+  box.innerHTML=`<div class="card"><b>${em?'Cambia tu emoji':'Elige tu emoji'}</b><div class="mute" style="font-size:12.5px">Es tu identificador en la app. Cada chofer tiene uno distinto.</div><div class="emo-grid">${E.lista.map(x=>{const t=E.tomados.includes(x);return`<button type="button" data-emo="${x}" style="background:${emoBg(x)}" class="${x===em?'sel':''}" ${t?'disabled aria-label="Ya elegido por otro chofer"':''}>${x}</button>`}).join('')}</div>${em?'<button type="button" class="btn" data-emo-cerrar>Cancelar</button>':''}</div>`;
 }
 async function cargarEmojis(){
   try{emoSel=await run('api_emojiLista',S.driverId,S.dpin)}catch(e){emoSel=null;toast(String(e&&e.message||'No pude cargar los emojis'));return}
