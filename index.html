@@ -1779,24 +1779,36 @@ function estTramosChart(rows,W){
   });
   return s+'</svg>'+`<div class="est-leg">${EST_TR.map(([,n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}</div>`;
 }
+/* Nota bajo el gráfico «Por ruta»: la más lenta y la que más minutos acumula por encima del promedio general */
+function estRutaNota(g,sumGen,nGen){
+  if(!g.length)return'';
+  const tot=r=>r.car+r.tra+r.des,lenta=g[0];
+  const acum=[...g].map(r=>({r,ex:(tot(r)-sumGen)*r.n})).sort((a,b)=>b.ex-a.ex)[0];
+  const ln=`<b>${esc(lenta.k)}</b> es la ruta más lenta: ${estF1(tot(lenta))} min en promedio (${estF(lenta.n)} viajes).`;
+  const an=acum&&acum.ex>0?` La que más minutos acumula por encima del promedio de ${estF1(sumGen)} min es <b>${esc(acum.r.k)}</b>: ${estF(acum.ex)} min en ${estF(acum.r.n)} viajes.`:'';
+  return`<div class="est-nota" style="margin:10px 0 0">${ln}${an} Solo se muestran rutas con 5 viajes o más.</div>`;
+}
 function estTramosHtml(sel,p,W){
   const rows=sel.filter(r=>r.t_ok),fuera=sel.length-rows.length;
   const avg=(a,k)=>a.length?a.reduce((s,r)=>s+r[k],0)/a.length:0;
   const agg=a=>({n:a.length,car:avg(a,'t_car'),tra:avg(a,'t_tra'),des:avg(a,'t_des'),ec:avg(a,'t_ec'),ed:avg(a,'t_ed')});
-  const ver=['dia','chofer','placa'].includes(p.tramoVer)?p.tramoVer:(p.chofer?'dia':'chofer');
+  const ver=['dia','chofer','placa','ruta'].includes(p.tramoVer)?p.tramoVer:(p.chofer?'dia':'chofer');
   const T=agg(rows),sum=T.car+T.tra+T.des;
   let g;
   if(ver==='dia'){
     const by=estGroup(rows,r=>r.dia_op),ds=[...by.keys()].sort(),dias=[];
     if(ds.length)for(let t=Date.parse(ds[0]+'T12:00:00Z'),fin=Date.parse(ds[ds.length-1]+'T12:00:00Z');t<=fin;t+=864e5)dias.push(new Date(t).toISOString().slice(0,10));
     g=dias.map(d=>({k:d,lbl:estFd(d).slice(0,5),tip:estFd(d),...agg(by.get(d)||[])}));
+  }else if(ver==='ruta'){
+    const MIN_RUTA=5;   // una ruta con muy pocos viajes no es representativa
+    g=[...estGroup(rows,r=>(r.origen||'—')+' → '+(r.destino||'—'))].filter(([,a])=>a.length>=MIN_RUTA).map(([k,a])=>({k,lbl:k,tip:'Ruta '+k,...agg(a)})).sort((a,b)=>(b.car+b.tra+b.des)-(a.car+a.tra+a.des));
   }else{
     const key=ver==='chofer'?'chofer':'placa';
     g=[...estGroup(rows,r=>r[key])].map(([k,a])=>({k,lbl:k.length>16?k.slice(0,15)+'…':k,tip:k,...agg(a)})).sort((a,b)=>(b.car+b.tra+b.des)-(a.car+a.tra+a.des));
   }
   const pc=v=>sum?estPf(v/sum)+' del viaje':'';
   const card=(t,v,esp,nota,ic)=>estSc(t,rows.length?estF1(v)+' min':'—',rows.length?pc(v):'',rows.length?nota.replace('{e}',estF1(esp)):'Aún no hay viajes con tiempos completos','',rows.length&&sum?v/sum:null,ic);
-  const opt=[['chofer','Por chofer'],['dia','Por día'],['placa','Por placa']].map(([v,t])=>`<option value="${v}"${v===ver?' selected':''}>${t}</option>`).join('');
+  const opt=[['chofer','Por chofer'],['dia','Por día'],['placa','Por placa'],['ruta','Por ruta']].map(([v,t])=>`<option value="${v}"${v===ver?' selected':''}>${t}</option>`).join('');
   return`<h2 class="sc-sec">Tiempos por tramo</h2>
   <div class="sc-grid s2">
     ${card('Carga',T.car,T.ec,'Promedio, de la llegada a carga a la salida de carga. {e} min son espera antes de cargar','layers')}
@@ -1804,7 +1816,7 @@ function estTramosHtml(sel,p,W){
     ${card('Descarga',T.des,T.ed,'Promedio, de la llegada a descarga a la salida de descarga. {e} min son espera antes de descargar','down')}
     ${estSc('Viaje completo',rows.length?estF1(sum)+' min':'—','',rows.length?estF(rows.length)+' viajes con los tres tramos medidos':'Aún no hay viajes con tiempos completos','',null,'timer')}
   </div>
-  <section class="card"><div class="row" style="justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0">Minutos por tramo</h2><div class="est-nota" style="margin:3px 0 0">Promedio de minutos de carga, traslado y descarga. Respeta los filtros de fecha, chofer, placa y turno${fuera?'. Se dejan fuera '+estF(fuera)+(fuera===1?' viaje':' viajes')+' sin alguna marcación o de más de 240 min':''}</div></div><label class="est-ver">Ver<select data-f="tramoVer">${opt}</select></label></div>${estTramosChart(g,W)}</section>`;
+  <section class="card"><div class="row" style="justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0">Minutos por tramo</h2><div class="est-nota" style="margin:3px 0 0">Promedio de minutos de carga, traslado y descarga. Respeta los filtros de fecha, chofer, placa y turno${fuera?'. Se dejan fuera '+estF(fuera)+(fuera===1?' viaje':' viajes')+' sin alguna marcación o de más de 240 min':''}</div></div><label class="est-ver">Ver<select data-f="tramoVer">${opt}</select></label></div>${estTramosChart(g,W)}${ver==='ruta'?estRutaNota(g,sum,T.n):''}</section>`;
 }
 function estLine(rows,val,fmt,ref,fixed,color,picked,W,unit,enf){
   if(!rows.length)return'<div class="empty">Sin datos con estos filtros</div>';
