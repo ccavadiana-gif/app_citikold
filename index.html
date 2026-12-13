@@ -2138,7 +2138,7 @@ function estTramosHtml(sel,p,W){
     ${card('Descarga',T.des,T.ed,'Promedio, de la llegada a descarga a la salida de descarga. {e} min son espera antes de descargar','down')}
     ${estSc('Viaje completo',rows.length?estF1(sum)+' min':'—','',rows.length?estF(rows.length)+' viajes con los tres tramos medidos':'Aún no hay viajes con tiempos completos','',null,'timer')}
   </div>
-  <section class="card"><div class="row" style="justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0">Minutos por tramo</h2><div class="est-nota" style="margin:3px 0 0">Promedio de minutos de carga, recorrido y descarga. Respeta los filtros de fecha, chofer, placa y turno${fuera?'. Se dejan fuera '+estF(fuera)+(fuera===1?' viaje':' viajes')+' sin alguna marcación o de más de 240 min':''}</div></div><label class="est-ver">Ver<select data-f="tramoVer">${opt}</select></label></div>${estTramosChart(g,W)}${ver==='ruta'?estRutaNota(g,sum,T.n):''}</section>`;
+  <section class="card"><div class="row" style="justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0">Minutos por tramo</h2><div class="est-nota" style="margin:3px 0 0">Promedio de minutos de carga, recorrido y descarga. Respeta los filtros de fecha, chofer, placa y turno${fuera?'. Se dejan fuera '+estF(fuera)+(fuera===1?' viaje':' viajes')+' sin alguna marcación o de más de 240 min':''}</div></div><label class="est-ver">Ver<select data-f="tramoVer">${opt}</select></label></div>${ver==='dia'?estTramosChart(g,W):tramosBarrasHtml(g)}${ver==='ruta'?estRutaNota(g,sum,T.n):''}</section>`;
 }
 function estLine(rows,val,fmt,ref,fixed,color,picked,W,unit,enf){
   if(!rows.length)return'<div class="empty">Sin datos con estos filtros</div>';
@@ -3515,15 +3515,20 @@ function tramosRutaDatos(rows){
   const tm=[['Carga',avg(ok,'car')],['Recorrido',avg(ok,'tra')],['Descarga',avg(ok,'des')]].sort((a,b)=>b[1]-a[1])[0];
   return{ok,fuera,g,tm};
 }
+/* Barras horizontales finas de minutos por tramo: una fila por ruta, chofer o placa (g: {k,n,car,tra,des}) */
+function tramosBarrasHtml(g){
+  if(!g.length)return'<div class="empty">Sin viajes con tiempos completos con estos filtros</div>';
+  const tot=r=>r.car+r.tra+r.des,mx=Math.max(...g.map(tot));
+  const seg=(v,c)=>{const w=100*v/mx;return`<i class="${c}" style="width:${w}%">${w>=8?estF(v):''}</i>`};
+  const fila=r=>`<div class="th-r"><div class="th-l" title="${esc(r.k)}">${esc(r.k)}<small>${estF(r.n)} viaje${r.n===1?'':'s'}</small></div><div class="th-b">${seg(r.car,'c')}${seg(r.tra,'r')}${seg(r.des,'d')}</div><div class="th-t">${estF(tot(r))} min</div></div>`;
+  return`<div class="th-leg"><span><i class="c"></i>Carga</span><span><i class="r"></i>Recorrido</span><span><i class="d"></i>Descarga</span></div><div class="th">${g.map(fila).join('')}</div>`;
+}
 function tramosRutaHtml(rows){
   const D=tramosRutaDatos(rows);
   if(!D.g.length)return{vacio:true,html:'<div class="empty">Aún no hay viajes finalizados con todas las marcaciones</div>',nota:'Promedio de minutos de carga, recorrido y descarga por ruta, en este turno'};
-  const tot=r=>r.car+r.tra+r.des,mx=Math.max(...D.g.map(tot)),lenta=D.g[0];
-  const seg=(v,c)=>{const w=100*v/mx;return`<i class="${c}" style="width:${w}%">${w>=8?estF(v):''}</i>`};
-  const fila=r=>`<div class="th-r"><div class="th-l" title="${esc(r.k)}">${esc(r.k)}<small>${estF(r.n)} viaje${r.n===1?'':'s'}</small></div><div class="th-b">${seg(r.car,'c')}${seg(r.tra,'r')}${seg(r.des,'d')}</div><div class="th-t">${estF(tot(r))} min</div></div>`;
-  const leg=`<div class="th-leg"><span><i class="c"></i>Carga</span><span><i class="r"></i>Recorrido</span><span><i class="d"></i>Descarga</span></div>`;
+  const tot=r=>r.car+r.tra+r.des,lenta=D.g[0];
   const nota=`<b>${D.tm[0]}</b> es el tramo que más tarda: ${estF1(D.tm[1])} min en promedio. Ruta más lenta: <b>${esc(lenta.k)}</b>, ${estF1(tot(lenta))} min (${estF(lenta.n)} viaje${lenta.n===1?'':'s'}).${D.fuera?' Se dejan fuera '+estF(D.fuera)+' viaje'+(D.fuera===1?'':'s')+' sin alguna marcación o de más de 240 min.':''}`;
-  return{vacio:false,html:leg+`<div class="th">${D.g.map(fila).join('')}</div>`,nota};
+  return{vacio:false,html:tramosBarrasHtml(D.g),nota};
 }
 function renderTramosTurno(tt,rows){
   const box=$('#tTramos');if(!box)return;
