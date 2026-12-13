@@ -1333,6 +1333,13 @@ body.adm:not(.lectura) #estBox .card.est-fil input:disabled,body.adm:not(.lectur
 body.adm:not(.lectura) #estBox .card.est-fil .btn{height:36px;padding:0 14px;font-size:12.5px;border-radius:10px;margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--mute);font-weight:600}
 body.adm:not(.lectura) #estBox .card.est-fil .btn:hover{color:var(--ink);border-color:var(--mute)}
 }
+/* Foto del ticket de tanqueo (app del chofer) */
+.tq-in{display:none}
+.tq-f{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.tq-f .btn{flex:1 1 140px}
+.tq-img{display:block;width:100%;max-height:220px;object-fit:contain;border-radius:12px;border:1px solid var(--line);background:#f3f6fb;margin-top:8px}
+.tq-pend{background:#fff8ec;border:1px solid #f1d9a8}
+.tq-pend h2{font-size:15px;margin:0 0 8px}
+.tq-pr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px}
 </style>
 </head>
 <body>
@@ -1564,6 +1571,7 @@ body.adm:not(.lectura) #estBox .card.est-fil .btn:hover{color:var(--ink);border-
       <div class="scroll" id="jTabla"></div>
     </div>
     <div class="card"><h2>Paradas (tiempos muertos)</h2><div class="scroll" id="jParadas"></div></div>
+    <div class="card"><h2>Tanqueos del turno</h2><div class="scroll" id="jTanq"></div></div>
     <div class="card"><h2>Motivos «Otro» · últimos 30 días</h2><div class="mute" style="font-size:12.5px;margin-bottom:10px">Si una misma situación se repite, conviértela en una opción nueva del catálogo de motivos.</div><div class="scroll" id="jOtro"></div></div>
   </section>
 
@@ -3626,10 +3634,41 @@ function renderRelevos(){
 
 
 /* -------- GESTIÓN › Jornadas -------------------------------------- */
+/* Jornadas › Tanqueos del turno, con la foto del ticket que sube el chofer (admin y asistentes) */
+function jTanqDibujar(){
+  const box=$('#jTanq');if(!box)return;
+  const L=S.jTq&&S.jTq.list;
+  if(!L){box.innerHTML='<div class="mute">Cargando…</div>';return}
+  if(!L.length){box.innerHTML=`<div class="empty">${S.jTq.err?esc(S.jTq.err):'Sin tanqueos en este turno'}</div>`;return}
+  const sin=L.filter(x=>!x.foto).length,gal=L.reduce((a,x)=>a+Number(x.gal||0),0),cos=L.reduce((a,x)=>a+Number(x.costo||0),0);
+  box.innerHTML=`<div class="mute" style="font-size:12.5px;margin-bottom:8px">${L.length} tanqueo${L.length===1?'':'s'} · ${horFmt(gal)} gal · ${usd(cos)}${sin?` · <b style="color:#b45309">${sin} sin foto del ticket</b>`:''}</div>
+  <table><thead><tr><th>Hora</th><th>Chofer</th><th>Placa</th><th>Galones</th><th>Costo</th><th>Tanque</th><th>Ticket</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(hora(x.t).slice(0,5))}</td><td>${esc(x.chofer)}</td><td><b>${esc(x.placa)}</b></td><td>${horFmt(x.gal)}</td><td>${usd(Number(x.costo))}</td><td>${x.lleno?'Lleno':'Parcial'}</td><td>${x.foto?`<button class="btn sm" type="button" data-tqv="${esc(x.id)}">Ver foto</button>`:'<span style="color:#b45309;font-weight:600">Sin foto</span>'}</td></tr>`).join('')}</tbody></table>`;
+}
+async function jTanqCargar(jt){
+  const k=jt.fecha+'|'+jt.turno,c=S.jTq;
+  if(c&&c.k===k&&Date.now()-c.t<60000){jTanqDibujar();return}
+  if(S.jTqBusy)return;S.jTqBusy=true;
+  if(!c||c.k!==k)S.jTq={k,t:0,list:null};jTanqDibujar();
+  try{const list=await run('api_tanqueosLista',S.pin,jt.fecha,jt.turno);S.jTq={k,t:Date.now(),list:list||[]}}
+  catch(e){S.jTq={k,t:Date.now(),list:[],err:'No se pudo cargar los tanqueos: '+msg(e)}}
+  S.jTqBusy=false;jTanqDibujar();
+}
+async function jTanqFoto(id){
+  const x=((S.jTq&&S.jTq.list)||[]).find(r=>r.id===id);if(!x)return;
+  const ov=document.createElement('div');ov.className='dlg-ov';
+  ov.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" style="max-width:560px;width:calc(100% - 24px)"><h3 style="margin:0 0 4px">Ticket de ${esc(x.placa)}</h3><div class="mute" style="font-size:12.5px;margin-bottom:10px">${esc(x.chofer)} · ${esc(hora(x.t).slice(0,5))} · ${horFmt(x.gal)} gal · ${usd(Number(x.costo))}</div><div id="tqvBox" style="min-height:120px;text-align:center" class="mute">Cargando foto…</div><div class="dbt" style="margin-top:12px"><button class="btn pri" type="button" data-x>Cerrar</button></div></div>`;
+  document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('in'));
+  const cerrar=()=>ov.remove();ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-x]'))cerrar()});
+  try{
+    const r=await run('api_tanqueoFotoVer',S.pin,id),b=ov.querySelector('#tqvBox');if(!b)return;
+    b.innerHTML=r&&r.foto?`<img src="${r.foto}" alt="Ticket" style="max-width:100%;max-height:70vh;border-radius:10px;border:1px solid var(--line)">`:'La foto ya no está disponible.';
+  }catch(e){const b=ov.querySelector('#tqvBox');if(b)b.textContent=msg(e)}
+}
+(function(){const b=document.getElementById('jTanq');if(b)b.addEventListener('click',e=>{const t=e.target.closest('[data-tqv]');if(t)jTanqFoto(t.dataset.tqv)})})();
 function renderJor(){
   if(!S.A)return;
   if(!S.jt)S.jt=turnoNow();
-  const jt=S.jt,now=Date.now();
+  const jt=S.jt,now=Date.now();jTanqCargar(jt);
   if($('#jFecha').value!==jt.fecha)$('#jFecha').value=jt.fecha;
   if($('#jTurno').value!==jt.turno)$('#jTurno').value=jt.turno;
   const dia=ms=>diaOp(ms,jt.turno)===jt.fecha;
@@ -4225,6 +4264,10 @@ function jornadaFin(t){
   return`<div class="card"><h2>Fin de jornada</h2><div class="mute" style="font-size:13px;margin-bottom:6px">Cuando termines de operar, anota lo que marca el tablero y finaliza. Se registra tu hora de fin.</div>${lecHtml('fin',(S.fl||{}).km||'',(S.fl||{}).hor||'','de cierre','')}<div class="lec-res" id="finRes">${J.j.km_ini!=null?finResTxt(J.j,S.fl):''}</div><div class="slide" id="slideFin"><span class="slide-t">Desliza para finalizar jornada</span><span class="slide-k" tabindex="0" role="button" aria-label="Desliza para finalizar jornada">»</span></div></div>`}
 /* Tanqueo: un solo botón; al tocarlo pide galones y costo (y si llenó el tanque) */
 function tanqueoHtml(t){
+  if(t&&(t.paso||0)>0)return'';
+  return tanqueoPendHtml()+tanqueoHtml0(t);
+}
+function tanqueoHtml0(t){
   const J=S.ds&&S.ds.jornada;if(!(J&&J.j))return'';
   if(t&&(t.paso||0)>0)return'';   // con un viaje en curso no se ofrece
   const q=S.tq;
@@ -4233,12 +4276,85 @@ function tanqueoHtml(t){
     <label style="margin-top:0">Galones que cargaste</label><div class="lec-in"><input id="tqGal" inputmode="decimal" autocomplete="off" value="${esc(q.gal||'')}" placeholder="0,0"><span>gal</span></div>
     <label>Costo total</label><div class="lec-in"><input id="tqCosto" inputmode="decimal" autocomplete="off" value="${esc(q.costo||'')}" placeholder="0,00"><span>$</span></div>
     <label class="ob ck"><span class="ck-t">Llené el tanque</span><span class="ck-n">Lleno</span><input type="checkbox" id="tqLleno" ${q.lleno!==false?'checked':''} aria-label="Llené el tanque"></label>
+    <label>Foto del ticket del surtidor</label>
+    ${TQF?`<img class="tq-img" src="${TQF}" alt="Foto del ticket">`:''}
+    <div class="tq-f"><button class="btn${TQF?'':' pri'}" type="button" data-tq="cam">${TQF?'Tomar otra':'Tomar foto del ticket'}</button><button class="btn" type="button" data-tq="gal">Elegir de la galería</button>${TQF?'<button class="btn" type="button" data-tq="quitarFoto">Quitar</button>':''}</div>
+    <div class="mute" style="font-size:12px;margin-top:6px">Si ahora no puedes, guarda igual: te quedará pendiente para subirla después.</div>
+    <input type="file" id="tqFotoCam" class="tq-in" accept="image/*" capture="environment"><input type="file" id="tqFotoGal" class="tq-in" accept="image/*">
     <div class="row" style="gap:10px;margin-top:12px"><button class="btn" data-tq="cancelar" style="flex:1">Cancelar</button><button class="btn pri" data-tq="guardar" style="flex:2">Guardar tanqueo</button></div></div>`;
 }
+/* Foto del ticket de tanqueo: se comprime en el teléfono (1280 px, JPG) y se sube; si no hay señal queda en cola y se envía sola */
+let TQF=null;   // foto elegida en el formulario (data URL); fuera de S para no pesar en cada pintado
+function tqComprimir(file){
+  return new Promise((ok,ko)=>{
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{
+      URL.revokeObjectURL(url);
+      const k=Math.min(1,1280/Math.max(img.naturalWidth||1,img.naturalHeight||1));let w=Math.max(1,Math.round(img.naturalWidth*k)),h=Math.max(1,Math.round(img.naturalHeight*k));
+      const cv=document.createElement('canvas'),cx=cv.getContext('2d');
+      const dibuja=()=>{cv.width=w;cv.height=h;cx.fillStyle='#fff';cx.fillRect(0,0,w,h);cx.drawImage(img,0,0,w,h)};
+      dibuja();let q=.72,u=cv.toDataURL('image/jpeg',q);
+      while(u.length>440000&&q>.42){q-=.1;u=cv.toDataURL('image/jpeg',q)}
+      if(u.length>440000){w=Math.round(w*.7);h=Math.round(h*.7);dibuja();u=cv.toDataURL('image/jpeg',.6)}
+      ok(u)};
+    img.onerror=()=>{URL.revokeObjectURL(url);ko(new Error('No pude leer la foto. Toma otra.'))};
+    img.src=url;
+  });
+}
+const tqSubir=(id,foto)=>run('api_tanqueoFoto',S.driverId,S.dpin,id,foto);
+function tqCola(){try{const q=JSON.parse(loadLocal('tqFotoQ')||'[]');return Array.isArray(q)?q:[]}catch(e){return[]}}
+function tqEncolar(id,foto){
+  let q=tqCola().filter(x=>x.id!==id);q.push({id,c:S.driverId,foto});
+  while(q.length>6)q.shift();
+  try{localStorage.setItem('tqFotoQ',JSON.stringify(q));return true}catch(e){return false}
+}
+async function tqSync(){
+  if(S.tqSyncBusy||!S.driverId||!S.dpin)return;
+  let q=tqCola();if(!q.some(x=>x.c===S.driverId))return;
+  S.tqSyncBusy=true;let hecho=0;
+  for(const it of q.filter(x=>x.c===S.driverId)){
+    try{await tqSubir(it.id,it.foto);hecho++;q=q.filter(x=>x.id!==it.id)}
+    catch(e){if(/No encontré|muy antiguo|no es válida|debe ser JPG|vacía|pesada/i.test(msg(e)))q=q.filter(x=>x.id!==it.id);else break}
+    saveLocal('tqFotoQ',q.length?JSON.stringify(q):'');
+  }
+  S.tqSyncBusy=false;
+  if(hecho){toast(hecho===1?'Foto del ticket enviada':hecho+' fotos de tickets enviadas');S.tqPend=undefined;renderDriverMain(true)}
+}
+async function tqPendCargar(){
+  if(S.tqPendBusy||!S.driverId)return;
+  S.tqPendBusy=true;S.tqPendFor=S.driverId;
+  try{S.tqPend=await run('api_tanqueosPend',S.driverId,S.dpin)||[]}catch(e){S.tqPend=[]}
+  S.tqPendBusy=false;renderDriverMain(true);tqSync();
+}
+function tanqueoPendHtml(){
+  if(S.tq&&S.tq.open)return'';
+  if((S.tqPend===undefined||S.tqPendFor!==S.driverId)&&!S.tqPendBusy){S.tqPend=undefined;setTimeout(tqPendCargar,0);return''}
+  const cola=tqCola().filter(x=>x.c===S.driverId).map(x=>x.id),L=(S.tqPend||[]).filter(x=>!cola.includes(x.id));
+  if(!L.length)return cola.length?`<div class="card tq-pend"><b>Foto del ticket por enviar</b><div class="mute" style="font-size:12.5px;margin-top:4px">Se enviará sola cuando haya señal.</div></div>`:'';
+  return`<div class="card tq-pend"><h2>Falta la foto del ticket</h2>${L.map(x=>`<div class="tq-pr"><span>${esc(hora(x.t).slice(0,5))} · ${horFmt(x.gal)} gal · ${esc(x.placa)}</span><button class="btn sm pri" type="button" data-tq="fotoPend" data-id="${esc(x.id)}">Subir foto</button></div>`).join('')}<input type="file" id="tqFotoPend" class="tq-in" accept="image/*"></div>`;
+}
+async function tqFotoElegida(inp){
+  const f=inp.files&&inp.files[0];if(!f)return;
+  try{
+    const u=await tqComprimir(f);
+    if(inp.id==='tqFotoPend'){
+      const id=S.tqPendId;if(!id)return;
+      try{await tqSubir(id,u);toast('Foto enviada');S.tqPend=undefined}
+      catch(e){toast(tqEncolar(id,u)?'La foto se enviará cuando haya señal':msg(e))}
+      renderDriverMain(true);
+    }else{TQF=u;(S.tq=S.tq||{open:true}).foto=true;renderDriverMain(true)}
+  }catch(e){toast(msg(e))}
+  inp.value='';
+}
+window.addEventListener('online',()=>{if(S.mode==='driver')tqSync()});
 async function tanqueoAcc(btn){
   const a=btn.dataset.tq;
-  if(a==='abrir'){S.tq={open:true,gal:'',costo:'',lleno:true};renderDriverMain(true);return}
-  if(a==='cancelar'){S.tq=null;renderDriverMain(true);return}
+  if(a==='abrir'){TQF=null;S.tq={open:true,gal:'',costo:'',lleno:true};renderDriverMain(true);return}
+  if(a==='cancelar'){TQF=null;S.tq=null;renderDriverMain(true);return}
+  if(a==='cam'){const i=$('#tqFotoCam');if(i)i.click();return}
+  if(a==='gal'){const i=$('#tqFotoGal');if(i)i.click();return}
+  if(a==='quitarFoto'){TQF=null;(S.tq=S.tq||{open:true}).foto=false;renderDriverMain(true);return}
+  if(a==='fotoPend'){S.tqPendId=btn.dataset.id;const i=$('#tqFotoPend');if(i){i.value='';i.click()}return}
   if(a!=='guardar'||S.busy)return;
   const q=S.tq||{},gal=lecNum(q.gal,1),costo=lecNum(q.costo,1);
   if(!isFinite(gal)||gal<=0){toast('Escribe los galones');const i=$('#tqGal');if(i)i.focus();return}
@@ -4247,7 +4363,18 @@ async function tanqueoAcc(btn){
   const ok=await dlg({tono:'warn',titulo:'¿Registrar este tanqueo?',texto:horFmt(gal)+' galones · $ '+Number(costo).toLocaleString('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2})+(lleno?' · tanque lleno':' · tanque NO lleno'),si:'Sí, guardar',no:'Revisar'});
   if(!ok)return;
   S.busy=true;btn.disabled=true;
-  try{S.ds=await run('api_tanqueo',S.driverId,S.dpin,gal,costo,lleno);S.tq=null;toast('Tanqueo registrado')}
+  try{
+    S.ds=await run('api_tanqueo',S.driverId,S.dpin,gal,costo,lleno);S.tq=null;
+    const foto=TQF;TQF=null;let aviso='Tanqueo guardado. Falta la foto del ticket: súbela cuando puedas.';
+    if(foto){
+      try{
+        const pend=await run('api_tanqueosPend',S.driverId,S.dpin),t=(pend||[]).find(x=>Math.abs(x.gal-gal)<.001&&Math.abs(x.costo-costo)<.001)||(pend||[])[0];
+        if(!t)throw new Error('sin id');
+        try{await tqSubir(t.id,foto);aviso='Tanqueo y foto guardados'}
+        catch(e2){aviso=tqEncolar(t.id,foto)?'Tanqueo guardado. La foto se enviará cuando haya señal.':'Tanqueo guardado. No pude guardar la foto en el teléfono: súbela luego.'}
+      }catch(e1){}
+    }
+    S.tqPend=undefined;toast(aviso)}
   catch(e){toast(msg(e));btn.disabled=false}
   S.busy=false;renderDriverMain(true);
 }
@@ -4442,7 +4569,7 @@ function renderDriverMain0_(force){
   if(!ch){box.innerHTML='';lastDrvKey='';return}
   if(!S.ds){box.innerHTML='<div class="card empty">Cargando…</div>';return}
   const t=S.ds.trip,e=t?curEdit(t):null;
-  const key=JSON.stringify([t,S.ds.last,e&&e.med,e&&e.obs,S.ds.relevo,S.rf,S.tq,S.ds.prog,S.ds.jornada,S.ds.semana,S.ds.error,Math.floor(Date.now()/60000)]);
+  const key=JSON.stringify([t,S.ds.last,e&&e.med,e&&e.obs,S.ds.relevo,S.rf,S.tq,S.tqPend,S.ds.prog,S.ds.jornada,S.ds.semana,S.ds.error,Math.floor(Date.now()/60000)]);
   if(!force&&key===lastDrvKey)return;
   const a=document.activeElement;
   if(!force&&a&&a.closest&&a.closest('#drvMain')&&(a.tagName==='INPUT'||a.tagName==='SELECT'))return;
@@ -4453,7 +4580,7 @@ function renderDriverMain0_(force){
   }
   if(!t){
     const last=S.ds.last;
-    box.innerHTML=topPlate(null)+jornadaHtml(null)+`<div class="card empty"><b style="color:var(--ink);font-size:17px">Sin asignación</b><br>Espera a que despacho te asigne una unidad.<br><br><button class="btn" data-refresh>Actualizar</button></div>`+
+    box.innerHTML=topPlate(null)+jornadaHtml(null)+tanqueoPendHtml()+`<div class="card empty"><b style="color:var(--ink);font-size:17px">Sin asignación</b><br>Espera a que despacho te asigne una unidad.<br><br><button class="btn" data-refresh>Actualizar</button></div>`+
       ((S.ds.prog||[]).length?`<div class="card"><h2>Programado para ti</h2>${S.ds.prog.map(x=>`<div style="margin:4px 0"><b>${esc(x.placa)}</b> · turno ${esc(x.turno.toLowerCase())} del ${esc(x.fecha.split('-').reverse().join('/'))} · ${pj(x.proyecto)}</div>`).join('')}<div class="mute" style="font-size:12.5px;margin-top:6px">Cuando empiece tu turno, despacho te asigna el viaje.</div></div>`:'')+
       (last?`<div class="card"><h2>Último viaje finalizado</h2><div>${esc(last.origen)} → ${esc(last.destino)}</div><div class="mute mono" style="margin-top:6px">Contenedor: ${esc(last.contenedor)||'—'} ${esc(last.medida)} · Duración: ${fdur(dur(last,METRICAS[6]))} · Fin: ${hora(last.t6)}</div>${((B.siguienteProyectos||[]).includes(last.proyecto)||last.auto)&&last.t6&&Date.now()-last.t6<14*3600*1000?`<button class="bigbtn" style="margin-top:14px" data-next="${esc(last.id)}">+ Agregar otro viaje<br><span style="font-size:13px;font-weight:500">mismo camión y operación</span></button>`:''}</div>`:'')+jornadaFin(null);
     return;
@@ -4772,6 +4899,7 @@ document.addEventListener('change',e=>{
   else if(e.target.id==='parMotivo'){S.pm=e.target.value;const bx=$('#parDetBox');if(bx)bx.hidden=S.pm!=='Otro'}
   else if(e.target.id==='tkLleno'){(S.rf=S.rf||{sel:'',items:{},nov:''}).lleno=e.target.checked}
   else if(e.target.id==='tqLleno'){(S.tq=S.tq||{open:true}).lleno=e.target.checked}
+  else if(e.target.id==='tqFotoCam'||e.target.id==='tqFotoGal'||e.target.id==='tqFotoPend'){tqFotoElegida(e.target)}
   else if(e.target.id==='relSel'){S.rf=S.rf||{sel:'',items:{},nov:''};S.rf.sel=e.target.value;renderDriverMain(true)}
   else if(e.target.id==='selMed')saveFields();
   else if(e.target.id==='inpCont')saveFields();
