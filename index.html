@@ -1089,6 +1089,89 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  body.adm .card,body.adm .est-k,body.adm #estBox section.card,body.adm #semBox section.card{background:var(--card) !important}
 }
+/* ===== Diseño tipo "Centro de control" (propuesta Base44): barra lateral plana, tarjetas compactas y tabla de asignación ===== */
+@media(min-width:901px){
+ body.adm:not(.lectura){--sw:248px;background:var(--bg)!important}
+ body.adm:not(.lectura).navcol{--sw:76px}
+ body.adm:not(.lectura) .card,body.adm:not(.lectura) .est-k,body.adm:not(.lectura) #estBox section.card,body.adm:not(.lectura) #semBox section.card{background:var(--card)!important;border:1px solid var(--line)!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 1px 2px rgba(8,43,92,.05)!important;border-radius:14px}
+ /* barra lateral */
+ body.adm:not(.lectura) nav{margin:0;top:var(--hh,68px);height:calc(100vh - var(--hh,68px));padding:12px 10px;gap:2px;border-radius:0;background:#15294b!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;border-right:1px solid #263f66!important;box-shadow:none!important}
+ body.adm:not(.lectura) nav .navtop{margin-bottom:4px}
+ body.adm:not(.lectura) nav .circ{width:30px;height:30px;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1)}
+ body.adm:not(.lectura) nav .circ svg{width:15px;height:15px}
+ body.adm:not(.lectura) nav .grp{color:rgba(214,226,243,.48)!important;display:flex;align-items:center;justify-content:space-between;margin:14px 8px 4px;padding:2px 0;font-size:10px;font-weight:700;letter-spacing:.16em;color:rgba(214,226,243,.48);cursor:pointer;user-select:none}
+ body.adm:not(.lectura) nav .grp:hover{color:rgba(214,226,243,.85)}
+ body.adm:not(.lectura) nav .grp::after{content:"";width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+ body.adm:not(.lectura) nav .grp.off::after{transform:rotate(-45deg)}
+ body.adm:not(.lectura) nav>button.goff{display:none}
+ body.adm:not(.lectura) nav>button{padding:8px 10px;gap:10px;font-size:13px;font-weight:500;border-radius:8px;background:transparent;border:0;color:rgba(214,226,243,.82);transform:none;box-shadow:none!important}
+ body.adm:not(.lectura) nav>button svg{width:16px;height:16px;opacity:.7}
+ body.adm:not(.lectura) nav>button:hover{background:rgba(255,255,255,.08)!important;color:#fff;transform:none}
+ body.adm:not(.lectura) nav>button:active{transform:none}
+ body.adm:not(.lectura) nav>button.on{background:#213d6a!important;color:#fff!important;box-shadow:none!important}
+ body.adm:not(.lectura) nav>button.on::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:99px;background:var(--orange)}
+ body.adm:not(.lectura) nav>button.on svg{color:var(--orange);opacity:1}
+ body.adm:not(.lectura) nav>button b.cnt{min-width:18px;height:18px;font-size:10px}
+ body.adm:not(.lectura).navcol nav{padding:10px 6px}
+ body.adm:not(.lectura).navcol nav>button{width:44px;height:44px;border-radius:10px}
+ body.adm:not(.lectura).navcol nav>button.on::before{top:9px;bottom:9px}
+ body.adm:not(.lectura).navcol nav>button.goff{display:flex}
+ /* banner del turno */
+ body.adm:not(.lectura) #v-ops .hero{background:#10294a!important;background-image:none!important;box-shadow:none!important;border-radius:12px;padding:14px 18px!important}
+ body.adm:not(.lectura) #v-ops .hero::before,body.adm:not(.lectura) #v-ops .hero::after{display:none!important}
+ body.adm:not(.lectura) #v-ops .hero .hh{font-size:20px!important;font-weight:600;letter-spacing:-.01em}
+ body.adm:not(.lectura) #v-ops .hero .stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:8px 12px;color:#c9d6ea;font-size:12px;-webkit-backdrop-filter:none;backdrop-filter:none}
+ body.adm:not(.lectura) #v-ops .hero .stat b{color:#fff}
+ /* tarjetas de indicadores compactas */
+ body.adm:not(.lectura) .sc-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))!important;gap:10px!important}
+ body.adm:not(.lectura) .sc{padding:12px 14px!important;gap:5px!important;border-radius:12px!important;box-shadow:none!important;border:1px solid var(--line)!important;background:var(--card)!important}
+ body.adm:not(.lectura) .sc .sc-bar,body.adm:not(.lectura) .sc .sc-i{display:none!important}
+ body.adm:not(.lectura) .sc h3{font-size:12px!important;font-weight:500!important;padding-right:24px}
+ body.adm:not(.lectura) .sc-v{font-size:24px!important;font-weight:500!important;color:var(--ink)!important;letter-spacing:-.01em!important}
+ body.adm:not(.lectura) .sc-n{font-size:11.5px!important}
+ body.adm:not(.lectura) .sc-p{height:5px!important}
+ body.adm:not(.lectura) .sc::after{content:"";position:absolute;top:10px;right:10px;width:18px;height:18px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='%23F36F21'><circle cx='14' cy='14' r='8'/><circle cx='38' cy='14' r='8'/><circle cx='62' cy='14' r='8'/><circle cx='86' cy='14' r='8'/><circle cx='38' cy='38' r='8'/><circle cx='62' cy='38' r='8'/><circle cx='86' cy='38' r='8'/><circle cx='62' cy='62' r='8'/><circle cx='86' cy='62' r='8'/><circle cx='86' cy='86' r='8'/></svg>") no-repeat center/contain}
+ /* asignación: viajes en curso */
+ body.adm:not(.lectura) #v-ops .vc-h{display:flex;flex-direction:column;gap:2px;min-width:0}
+ body.adm:not(.lectura) #v-ops .vc-h h2{font-size:17px;display:flex;align-items:center;gap:8px}
+ body.adm:not(.lectura) #v-ops .vc-n{font-size:12px;font-weight:600;padding:1px 9px;border-radius:99px;background:var(--bg);color:var(--mute)}
+ body.adm:not(.lectura) #v-ops .vc-n:empty{display:none}
+ body.adm:not(.lectura) #v-ops .vc-s{margin:0;font-size:13px;color:var(--mute)}
+ body.adm:not(.lectura) #v-ops .vc-l{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--mute)}
+ body.adm:not(.lectura) #v-ops .vc-l span{display:inline-flex;align-items:center;gap:5px}
+ body.adm:not(.lectura) #v-ops .vc-l i{width:7px;height:7px;border-radius:50%;display:inline-block}
+ body.adm:not(.lectura) #tbActivos table{width:100%!important;border-collapse:collapse!important}
+ body.adm:not(.lectura) #tbActivos thead th{background:color-mix(in srgb,var(--navy) 5%,var(--card))!important;font-size:11px!important;font-weight:700!important;letter-spacing:.05em!important;text-transform:uppercase!important;color:var(--mute)!important;padding:10px 14px!important;border-bottom:1px solid var(--line)!important}
+ body.adm:not(.lectura) #tbActivos td{padding:10px 14px!important;vertical-align:middle!important;border-bottom:1px solid var(--line)!important}
+ body.adm:not(.lectura) #tbActivos tbody tr:last-child td{border-bottom:0!important}
+ body.adm:not(.lectura) #tbActivos td:first-child b{display:block!important;font-size:14px!important;font-weight:600!important}
+ body.adm:not(.lectura) #tbActivos td:first-child .mute{margin-top:2px!important}
+ body.adm:not(.lectura) #tbActivos td:nth-child(2) b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;font-size:13px!important;font-weight:500!important}
+ body.adm:not(.lectura) #tbActivos td:nth-child(4){white-space:normal!important}
+ body.adm:not(.lectura) #tbActivos td:nth-child(4) .b{display:inline-flex!important;align-items:center!important;gap:6px!important;padding:4px 11px!important;font-size:12px!important;font-weight:600!important}
+ body.adm:not(.lectura) #tbActivos td:nth-child(4) .b::before{content:""!important;width:6px!important;height:6px!important;border-radius:50%!important;background:currentColor!important}
+ body.adm:not(.lectura) #tbActivos td:nth-child(4) .mono{display:inline-block!important;margin:0 0 0 8px!important;font-size:12px!important}
+ body.adm:not(.lectura) #tbActivos td:nth-child(4) .seg{display:flex!important;width:auto!important;max-width:150px!important;margin:9px 0 0!important;gap:4px!important}
+ body.adm:not(.lectura) #tbActivos td:nth-child(4) .seg i{height:5px!important;border-radius:99px!important}
+ body.adm:not(.lectura) #tbActivos td:nth-child(4) .seg i.f{background:var(--orange)!important}
+ body.adm:not(.lectura) #tbActivos .seg-t{margin-top:4px!important;font-size:11.5px!important;color:var(--mute)!important}
+ body.adm:not(.lectura) #tbActivos .acts .btn{padding:6px 12px!important}
+ body.adm:not(.lectura) #tbActivos td:nth-child(1){white-space:normal!important;max-width:240px!important;font-size:14px!important}
+ body.adm:not(.lectura) #tbActivos td:nth-child(1) .mute{display:block!important;margin:2px 0 0!important}
+ body.adm:not(.lectura) #tbActivos td:nth-child(3){white-space:normal!important}
+ body.adm:not(.lectura) #tbActivos td:nth-child(3) div{display:block!important;margin:2px 0 0!important}
+}
+/* encabezado de Viajes en curso (todas las vistas) */
+.vc-h{display:flex;flex-direction:column;gap:2px;min-width:0}
+.vc-h h2{display:flex;align-items:center;gap:8px}
+.vc-n{font-size:12px;font-weight:600;padding:1px 9px;border-radius:99px;background:var(--bg);color:var(--mute)}
+.vc-n:empty{display:none}
+.vc-s{margin:0;font-size:13px;color:var(--mute)}
+.vc-l{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--mute)}
+.vc-l span{display:inline-flex;align-items:center;gap:5px}
+.vc-l i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.seg-t{margin-top:4px;font-size:11.5px;color:var(--mute)}
+@media(max-width:900px){.vc-l{display:none}}
 </style>
 </head>
 <body>
@@ -1132,7 +1215,7 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
     <div class="grid">
       <div class="card">
         <div class="row" style="justify-content:space-between;margin-bottom:12px">
-          <h2 style="margin:0"><span id="tActTit">Viajes en curso</span></h2>
+          <div class="vc-h"><h2 style="margin:0"><span id="tActTit">Viajes en curso</span> <span class="vc-n" id="tActN"></span></h2><p class="vc-s" id="tActSub"></p><div class="vc-l" aria-hidden="true"><span><i style="background:#1d62c9"></i>En ruta</span><span><i style="background:#f36f21"></i>En descarga</span><span><i style="background:#9a6700"></i>En espera</span><span><i style="background:#b42318"></i>Demorado</span></div></div>
           <div class="row" style="gap:8px;flex-wrap:wrap"><input type="date" id="fFecha" style="width:auto" aria-label="Fecha (desde hoy en adelante)" title="Ver viajes de otra fecha"><button type="button" class="btn sm" id="fFechaX" hidden>Vigentes</button><select id="fTurno" style="width:auto" aria-label="Turno"></select><select id="fProy" style="width:auto"></select></div>
         </div>
         <div class="scroll" id="tbActivos"></div>
@@ -1616,7 +1699,7 @@ function renderNav(){
   const w=String(S.who||'').trim();
   setHtml($('#who'),S.mode==='admin'&&w?`<span class="av">${esc(w.charAt(0).toUpperCase())}</span><span>${esc(w.charAt(0).toUpperCase()+w.slice(1).toLowerCase())}</span>`:'');
   if(S.mode!=='admin'){setHtml(nav,'');return}
-  setHtml(nav,navTop()+GRUPOS.map(gr=>gr.secciones.some(sc=>puede(sc.k))?`<div class="grp">${gr.titulo}</div>`+gr.secciones.filter(sc=>puede(sc.k)).map(sc=>{const n=sc.insignia?sc.insignia():0;return`<button data-tab="${sc.k}" title="${sc.etiqueta}" class="${S.tab===sc.k?'on':''}${MAS_K.includes(sc.k)?' sec':''}">${ico(sc.icono)}<span>${sc.etiqueta}</span>${n?`<b class="cnt">${n}</b>`:''}${sc.k==='est'?'<span class="navchev" role="button" aria-label="Mostrar u ocultar filtros" title="Filtros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>':''}</button>`+(sc.k==='est'&&S.tab==='est'?'<div class="navfil" id="navFil"></div>':'')}).join(''):'').join(''));
+  setHtml(nav,navTop()+GRUPOS.map(gr=>gr.secciones.some(sc=>puede(sc.k))?`<div class="grp${(S.grpOff||{})[gr.titulo]?' off':''}" data-grp="${esc(gr.titulo)}" role="button" tabindex="0" aria-expanded="${(S.grpOff||{})[gr.titulo]?'false':'true'}">${gr.titulo}</div>`+gr.secciones.filter(sc=>puede(sc.k)).map(sc=>{const n=sc.insignia?sc.insignia():0;return`<button data-g="${esc(gr.titulo)}" data-tab="${sc.k}" title="${sc.etiqueta}" class="${S.tab===sc.k?'on':''}${MAS_K.includes(sc.k)?' sec':''}${(S.grpOff||{})[gr.titulo]&&S.tab!==sc.k?' goff':''}">${ico(sc.icono)}<span>${sc.etiqueta}</span>${n?`<b class="cnt">${n}</b>`:''}${sc.k==='est'?'<span class="navchev" role="button" aria-label="Mostrar u ocultar filtros" title="Filtros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>':''}</button>`+(sc.k==='est'&&S.tab==='est'?'<div class="navfil" id="navFil"></div>':'')}).join(''):'').join(''));
   filDrawerCrear();pintaFiltrosEst();
   let sh=document.getElementById('masSheet');if(!sh){sh=document.createElement('div');sh.id='masSheet';document.body.appendChild(sh)}
   sh.className='mas-sheet'+(S.masOpen?' open':'');
@@ -2621,6 +2704,9 @@ function renderFac_(){
         try{await run('api_facFacturaEliminar',S.pin,sem,c);toast('Factura quitada');S.fac=null;S.facFail=0;loadFac()}catch(er){toast(msg(er))}}
     })}
   const nv=$('#nav');if(nv){
+    const tg=g=>{S.grpOff=S.grpOff||{};S.grpOff[g]=!S.grpOff[g];renderNav()};
+    nv.addEventListener('click',e=>{const g=e.target.closest('.grp[data-grp]');if(g)tg(g.dataset.grp)});
+    nv.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.grp[data-grp]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tg(g.dataset.grp)}});
     nv.addEventListener('change',e=>{if(e.target.closest('#navFil'))onChange(e)});nv.addEventListener('click',e=>{if(e.target.closest('#navFil'))onClick(e)})}
   document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#filDrawer'))onChange(e)});document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#filDrawer'))onClick(e)})
   const mover=e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.hidden=true;return}
@@ -3049,7 +3135,7 @@ function renderOps(){
   const pab={};(S.A.paradas||[]).filter(x=>x.estado==='abierta'&&x.inicio>Date.now()-72e6).forEach(x=>{if(x.placa)pab[x.placa]=x});
   const FF=S.fFecha||'';fechasOpts();
   const act=activos().filter(v=>(!S.fProy||v.proyecto===S.fProy)&&(!tsl||v.turno===tsl)&&(!FF||diaOp(v.creado,v.turno)===FF)).sort((a,b)=>(pab[b.placa]?1:0)-(pab[a.placa]?1:0)),box=$('#tbActivos');
-  $('#tActTit').textContent=tsl?'Viajes en curso · turno '+tsl.toLowerCase():'Viajes en curso';
+  $('#tActTit').textContent='Viajes en curso';{const n=$('#tActN');if(n)n.textContent=act.length?String(act.length):'';const sb=$('#tActSub');if(sb)sb.textContent='Seguimiento en vivo'+(tsl?' · turno '+tsl.toLowerCase():'')}
   const cur=turnoNow(),todos=activos(),multiPj=!S.fProy&&new Set(todos.map(v=>v.proyecto)).size>1;
   const prg=(S.A.prog||[]).filter(x=>x.estado==='programado'&&(FF?x.fecha===FF:x.fecha<=cur.fecha)&&(!S.fProy||x.proyecto===S.fProy)&&(!tsl||x.turno===tsl)).filter(x=>!todos.some(v=>v.chofer_id===x.chofer_id&&v.placa_id===x.placa_id&&(!v.turno||v.turno===x.turno))).sort((a,b)=>byText('turno')(a,b)||byText('placa')(a,b));
   if(!act.length&&!prg.length){
@@ -3063,7 +3149,7 @@ function renderOps(){
   act.map(v=>{const p=v.paso||0,since=(p?v['t'+p]:0)||v.creado,canAuto=B.autoProyectos.includes(v.proyecto),pa=pab[v.placa];
     return`<tr data-rid="${esc(v.id)}" class="${pa?'enpar ':''}${S.rowOpen&&S.rowOpen[v.id]?'open':''}"><td><b>${esc(v.chofer)}</b><div class="mute" style="font-size:12px;margin-top:3px">Viaje #${v.viaje_no||1}</div></td><td><b>${esc(v.placa)}</b>${multiPj?`<div style="margin-top:3px">${pj(v.proyecto)}</div>`:''}</td>
     <td>${rutaTxt(v)}${v.operacion&&v.operacion!==v.proyecto?`<div class="mute" style="font-size:12px">${esc(v.operacion)}</div>`:''}<div class="mono" style="font-size:12px;margin-top:2px">${v.contenedor?esc(v.contenedor)+' · '+esc(v.medida):'<span class="mute">Sin contenedor</span>'}${v.observaciones?` · <span class="obsm">${esc(v.observaciones)}</span>`:''}</div></td>
-    <td>${pa?`<span class="b off pbad">EN PARADA</span><div class="pmot">${esc(pa.motivo)}</div><div class="mono" style="font-size:12px">desde ${hora(pa.inicio)} · <span class="pcrono" data-since="${pa.inicio}">${fdur(Date.now()-pa.inicio)}</span></div>`:`<span class="b ${['bl','bl','bl','free','busy','busy'][p]||'busy'}">${ESTADOS[p]}</span><div class="mono" style="font-size:12px;margin-top:3px"><span class="tmx ${((Date.now()-since)/60000)>=60?'r':((Date.now()-since)/60000)>=30?'a':'o'}" data-since="${since}">${fdur(Date.now()-since)}</span> <span class="mute">desde ${hora(since)}</span></div>`}<div class="seg" style="margin-top:6px">${[1,2,3,4,5,6].map(i=>`<i class="${i<=p?'f':''}"></i>`).join('')}</div></td>
+    <td>${pa?`<span class="b off pbad">EN PARADA</span><div class="pmot">${esc(pa.motivo)}</div><div class="mono" style="font-size:12px">desde ${hora(pa.inicio)} · <span class="pcrono" data-since="${pa.inicio}">${fdur(Date.now()-pa.inicio)}</span></div>`:`<span class="b ${['bl','bl','bl','free','busy','busy'][p]||'busy'}">${ESTADOS[p]}</span><div class="mono" style="font-size:12px;margin-top:3px"><span class="tmx ${((Date.now()-since)/60000)>=60?'r':((Date.now()-since)/60000)>=30?'a':'o'}" data-since="${since}">${fdur(Date.now()-since)}</span> <span class="mute">desde ${hora(since)}</span></div>`}<div class="seg" style="margin-top:6px">${[1,2,3,4,5,6].map(i=>`<i class="${i<=p?'f':''}"></i>`).join('')}</div><div class="seg-t">${p} de 6 pasos</div></td>
     <td><div class="acts"><button class="btn sm" data-amenu="${esc(v.id)}" data-aauto="${canAuto?(v.auto?1:0):-1}" data-apl="${p===0?1:0}">Acciones ▾</button></div></td></tr>`}).join('')+`</tbody></table>`;
 }
 /* Cambio de placa (despacho): la parada del chofer sigue corriendo */
