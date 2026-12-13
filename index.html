@@ -2138,7 +2138,7 @@ function estTramosHtml(sel,p,W){
     ${card('Descarga',T.des,T.ed,'Promedio, de la llegada a descarga a la salida de descarga. {e} min son espera antes de descargar','down')}
     ${estSc('Viaje completo',rows.length?estF1(sum)+' min':'—','',rows.length?estF(rows.length)+' viajes con los tres tramos medidos':'Aún no hay viajes con tiempos completos','',null,'timer')}
   </div>
-  <section class="card"><div class="row" style="justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0">Minutos por tramo</h2><div class="est-nota" style="margin:3px 0 0">Promedio de minutos de carga, recorrido y descarga. Respeta los filtros de fecha, chofer, placa y turno${fuera?'. Se dejan fuera '+estF(fuera)+(fuera===1?' viaje':' viajes')+' sin alguna marcación o de más de 240 min':''}</div></div><label class="est-ver">Ver<select data-f="tramoVer">${opt}</select></label></div>${ver==='dia'?estTramosChart(g,W):tramosBarrasHtml(g)}${ver==='ruta'?estRutaNota(g,sum,T.n):''}</section>`;
+  <section class="card"><div class="row" style="justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0">Minutos por tramo</h2><div class="est-nota" style="margin:3px 0 0">Promedio de minutos de carga, recorrido y descarga. Respeta los filtros de fecha, chofer, placa y turno${fuera?'. Se dejan fuera '+estF(fuera)+(fuera===1?' viaje':' viajes')+' sin alguna marcación o de más de 240 min':''}</div></div><label class="est-ver">Ver<select data-f="tramoVer">${opt}</select></label></div>${estTramosChart(g,W)}${ver==='ruta'?estRutaNota(g,sum,T.n):''}</section>`;
 }
 function estLine(rows,val,fmt,ref,fixed,color,picked,W,unit,enf){
   if(!rows.length)return'<div class="empty">Sin datos con estos filtros</div>';
