@@ -1172,6 +1172,26 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
 .vc-l i{width:7px;height:7px;border-radius:50%;display:inline-block}
 .seg-t{margin-top:4px;font-size:11.5px;color:var(--mute)}
 @media(max-width:900px){.vc-l{display:none}}
+/* Celular: mismo estilo Centro de control con tarjetas pequeñas */
+@media(max-width:900px){
+ body.adm:not(.lectura){background:var(--bg)!important}
+ body.adm:not(.lectura) .card{background:var(--card)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 1px 2px rgba(8,43,92,.05)!important;border:1px solid var(--line)!important;border-radius:14px}
+ body.adm:not(.lectura) #v-ops .hero{background:#10294a!important;background-image:none!important;box-shadow:none!important;border-radius:12px!important;padding:12px 14px!important;min-height:0!important}
+ body.adm:not(.lectura) #v-ops .hero::before,body.adm:not(.lectura) #v-ops .hero::after{display:none!important}
+ body.adm:not(.lectura) #v-ops .hero .hh{font-size:19px!important;margin:2px 0 6px!important}
+ body.adm:not(.lectura) #v-ops .hero p{display:none!important}
+ body.adm:not(.lectura) #v-ops .hero .stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:6px 10px;font-size:12px;-webkit-backdrop-filter:none;backdrop-filter:none}
+ body.adm:not(.lectura) .sc-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
+ body.adm:not(.lectura) .sc-grid .sc:nth-child(n+3){grid-column:1/-1}
+ body.adm:not(.lectura) .sc{position:relative;padding:10px 12px!important;gap:3px!important;border-radius:12px!important;box-shadow:none!important;border:1px solid var(--line)!important;background:var(--card)!important;min-height:0!important}
+ body.adm:not(.lectura) .sc .sc-bar,body.adm:not(.lectura) .sc .sc-i{display:none!important}
+ body.adm:not(.lectura) .sc h3{font-size:11.5px!important;font-weight:500!important;padding-right:22px}
+ body.adm:not(.lectura) .sc-v{font-size:22px!important;font-weight:500!important;color:var(--ink)!important;margin:0!important}
+ body.adm:not(.lectura) .sc-n{font-size:11px!important}
+ body.adm:not(.lectura) .sc::after{content:"";position:absolute;top:9px;right:9px;width:15px;height:15px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='%23F36F21'><circle cx='14' cy='14' r='8'/><circle cx='38' cy='14' r='8'/><circle cx='62' cy='14' r='8'/><circle cx='86' cy='14' r='8'/><circle cx='38' cy='38' r='8'/><circle cx='62' cy='38' r='8'/><circle cx='86' cy='38' r='8'/><circle cx='62' cy='62' r='8'/><circle cx='86' cy='62' r='8'/><circle cx='86' cy='86' r='8'/></svg>") no-repeat center/contain}
+ body.adm:not(.lectura) #tbActivos td:nth-child(4) .seg i.f{background:var(--orange)!important}
+ body.adm:not(.lectura) #tbActivos td:nth-child(4) .seg i{height:5px!important;border-radius:99px!important}
+}
 </style>
 </head>
 <body>
