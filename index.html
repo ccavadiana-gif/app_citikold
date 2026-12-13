@@ -1260,6 +1260,18 @@ body.adm:not(.lectura) #v-ops .sc.bad{background:color-mix(in srgb,var(--badbg) 
 .usr-dlg .usr-ck input{width:auto}
 .usr-dlg .usr-hint{margin:6px 2px 0;font-size:12.5px;color:var(--mute);min-height:0}
 .usr-dlg .usr-err{margin:10px 0 0;color:var(--bad);font-size:13px;font-weight:600;min-height:1em}
+/* Turnos en celular: las 4 tarjetas en 2 columnas y compactas */
+@media(max-width:700px){
+ #v-turno .tk-grid{grid-template-columns:1fr 1fr!important;gap:8px!important;margin-bottom:10px}
+ #v-turno .tk-grid .sc{padding:9px 10px!important;gap:3px!important;border-radius:12px!important}
+ #v-turno .tk-grid .sc h3{font-size:11px!important;line-height:1.2!important;padding-right:14px!important}
+ #v-turno .tk-grid .sc-v{font-size:20px!important}
+ #v-turno .tk-grid .sc-u{font-size:10px!important;margin-left:3px!important}
+ #v-turno .tk-grid .sc-p{height:4px!important}
+ #v-turno .tk-grid .sc-t{font-size:10.5px!important;padding:1px 8px!important}
+ #v-turno .tk-grid .sc-n{font-size:10px!important;line-height:1.25!important}
+ #v-turno .tk-grid .sc::after{width:11px!important;height:11px!important;top:7px!important;right:7px!important}
+}
 </style>
 </head>
 <body>
