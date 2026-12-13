@@ -1471,8 +1471,8 @@ body.adm:not(.lectura) #v-ops .sc.bad{background:color-mix(in srgb,var(--badbg) 
       <div class="scroll" id="tPorChofer"></div>
     </div>
     <div class="card cch" id="opsCicloHora" hidden></div>
-    <div class="card"><h2>Estado de mis placas</h2><div id="tFlota"></div></div>
-    <div class="card"><h2>Viajes del turno</h2><div class="scroll" id="tViajes"></div></div>
+    <div class="card" id="tTramos"></div>
+    <div hidden><div id="tFlota"></div><div id="tViajes"></div></div>   <!-- ocultos: el estado de placas está en Recursos y los viajes en Historial -->
   </section>
 
   <!-- PANTALLA DE SOLO CONSULTA (puerto) -->
@@ -3477,6 +3477,25 @@ function cierreDlg(){
   };
   setTimeout(()=>{const f=ov.querySelector('#cdObs');f&&f.focus()},60);
 }
+/* Turnos › Minutos por tramo del turno: dónde tardamos más (carga, recorrido, descarga), por ruta, chofer o placa */
+function renderTramosTurno(tt,rows){
+  const box=$('#tTramos');if(!box)return;
+  const ver=['ruta','chofer','placa'].includes(S.tTramoVer)?S.tTramoVer:'ruta';
+  const ok=(rows||[]).filter(v=>v.estado==='finalizado'&&v.t1&&v.t3&&v.t4&&v.t6).map(v=>({v,car:(v.t3-v.t1)/60000,tra:(v.t4-v.t3)/60000,des:(v.t6-v.t4)/60000})).filter(r=>r.car>=0&&r.tra>=0&&r.des>=0&&r.car+r.tra+r.des<=240);
+  const fuera=(rows||[]).filter(v=>v.estado==='finalizado').length-ok.length;
+  const cab=(nota,cuerpo)=>`<div class="row" style="justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0">Minutos por tramo del turno</h2><div class="est-nota" style="margin:3px 0 0">${nota}</div></div><label class="est-ver">Ver<select id="tTramoVer"><option value="ruta"${ver==='ruta'?' selected':''}>Por ruta</option><option value="chofer"${ver==='chofer'?' selected':''}>Por chofer</option><option value="placa"${ver==='placa'?' selected':''}>Por placa</option></select></label></div>${cuerpo}`;
+  if(!ok.length){box.innerHTML=cab('Promedio de minutos de carga, recorrido y descarga de los viajes finalizados en este turno','<div class="empty">Aún no hay viajes finalizados con todas las marcaciones</div>');return}
+  const key=r=>ver==='ruta'?String(r.v.origen||'').trim().toUpperCase()+' → '+String(r.v.destino||'').trim().toUpperCase():ver==='chofer'?String(r.v.chofer||'—'):String(r.v.placa||'—');
+  const by={};ok.forEach(r=>{(by[key(r)]=by[key(r)]||[]).push(r)});
+  const avg=(a,k)=>a.reduce((x,r)=>x+r[k],0)/a.length;
+  let g=Object.keys(by).map(k=>({k,lbl:k,tip:k,n:by[k].length,car:avg(by[k],'car'),tra:avg(by[k],'tra'),des:avg(by[k],'des')}));
+  const min=ver==='ruta'&&g.some(x=>x.n>=2)?2:1;g=g.filter(x=>x.n>=min).sort((a,b)=>(b.car+b.tra+b.des)-(a.car+a.tra+a.des)).slice(0,12);
+  const T={car:avg(ok,'car'),tra:avg(ok,'tra'),des:avg(ok,'des')},tm=[['Carga',T.car],['Recorrido',T.tra],['Descarga',T.des]].sort((a,b)=>b[1]-a[1])[0],lenta=g[0];
+  const nota=`<b>${tm[0]}</b> es el tramo que más tarda en este turno: ${estF1(tm[1])} min en promedio. ${ver==='ruta'?'Ruta':ver==='chofer'?'Chofer':'Placa'} más lenta: <b>${esc(lenta.k)}</b>, ${estF1(lenta.car+lenta.tra+lenta.des)} min (${estF(lenta.n)} viaje${lenta.n===1?'':'s'}).${fuera?' Se dejan fuera '+estF(fuera)+' viaje'+(fuera===1?'':'s')+' sin alguna marcación o de más de 240 min.':''}`;
+  const W=Math.max(300,Math.min(1600,(box.clientWidth||720)-28));
+  box.innerHTML=cab(nota,estTramosChart(g,W));
+}
+(function(){const b=document.getElementById('tTramos');if(b)b.addEventListener('change',e=>{if(e.target.id==='tTramoVer'){S.tTramoVer=e.target.value;renderTurnoTab()}})})();
 function renderTurnoTab(){
   if(!S.A)return;
   if(!S.tt)S.tt=Object.assign(turnoNow(),{proy:''});
@@ -3487,7 +3506,7 @@ function renderTurnoTab(){
   const D=turnoDatos(tt),rows=D.rows;
   $('#tInfo').textContent=tt.turno==='Nocturno'?'Turno nocturno: los viajes registrados antes de las 12:00 cuentan en el día anterior.':'Turno diurno.';
   $('#tKpi').innerHTML=turnoCardsHtml(D);
-  renderCicloHora(tt);
+  renderCicloHora(tt);renderTramosTurno(tt,rows);
   $('#tFlota').innerHTML=flotaHtml(tt,rows);
   if(!rows.length){$('#tPorChofer').innerHTML='<div class="empty">No hay viajes en este turno.</div>';$('#tViajes').innerHTML='';return}
   $('#tPorChofer').innerHTML=turnoTablaHtml(D);
