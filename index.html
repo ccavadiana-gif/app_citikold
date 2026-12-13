@@ -1192,6 +1192,19 @@ body.adm .card input,body.adm .card select,body.adm .est-fil input,body.adm .est
  body.adm:not(.lectura) #tbActivos td:nth-child(4) .seg i.f{background:var(--orange)!important}
  body.adm:not(.lectura) #tbActivos td:nth-child(4) .seg i{height:5px!important;border-radius:99px!important}
 }
+/* Celular: barra de pestañas superior estilo Centro de control (todas las secciones, desliza horizontal) */
+@media(max-width:700px){
+ body.adm:not(.lectura) nav{position:sticky!important;top:var(--hh,60px)!important;left:auto!important;right:auto!important;bottom:auto!important;z-index:29;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:4px!important;margin:0!important;padding:8px 10px!important;border-radius:0!important;background:#15294b!important;border:0!important;border-bottom:1px solid #263f66!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow-x:auto!important;overflow-y:hidden!important;height:auto!important;width:auto!important;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ body.adm:not(.lectura) nav::-webkit-scrollbar{display:none}
+ body.adm:not(.lectura) nav .grp,body.adm:not(.lectura) nav .navtop,body.adm:not(.lectura) nav .mas,body.adm:not(.lectura) nav .navfil{display:none!important}
+ body.adm:not(.lectura) nav>button,body.adm:not(.lectura) nav>button.sec,body.adm:not(.lectura) nav>button.goff,body.adm:not(.lectura) nav>button[data-tab="ops"]{display:inline-flex!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;order:0!important;gap:7px!important;width:auto!important;height:auto!important;margin:0!important;padding:8px 12px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:rgba(214,226,243,.82)!important;font-size:13.5px!important;font-weight:600!important;box-shadow:none!important;white-space:nowrap}
+ body.adm:not(.lectura) nav>button svg,body.adm:not(.lectura) nav>button[data-tab="ops"] svg{width:16px!important;height:16px!important;opacity:.8}
+ body.adm:not(.lectura) nav>button.on,body.adm:not(.lectura) nav>button[data-tab="ops"].on{background:#213d6a!important;color:#fff!important;box-shadow:none!important}
+ body.adm:not(.lectura) nav>button.on svg{color:var(--orange);opacity:1}
+ body.adm:not(.lectura) nav>button.on::after,body.adm:not(.lectura) nav>button.on::before{display:none!important}
+ body.adm:not(.lectura) nav>button b.cnt,body.adm:not(.lectura) nav>button[data-tab="ops"] b.cnt{position:static!important;margin:0 0 0 2px!important;min-width:17px;height:17px;font-size:10px;border:0!important;background:var(--orange)!important;color:#fff!important}
+ body.adm:not(.lectura) main{padding-bottom:24px!important}
+}
 </style>
 </head>
 <body>
