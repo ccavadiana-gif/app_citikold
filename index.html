@@ -1316,6 +1316,17 @@ body.adm:not(.lectura) #v-ops .sc.bad{background:color-mix(in srgb,var(--badbg) 
 .th-box{margin:12px 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}
 .th-h{font-size:14px;font-weight:700;color:var(--ink)}.th-n{font-size:11.5px;color:var(--mute);margin:2px 0 6px}
 @media(max-width:700px){.th-r{grid-template-columns:minmax(78px,110px) 1fr 52px;gap:8px}.th-l{font-size:11px}}
+/* Filtros de Estadísticas en la hoja principal (ya no en el menú lateral): barra fina, estilo Base44 */
+body.adm:not(.lectura) nav .navfil,body.adm:not(.lectura) nav .navchev{display:none!important}
+@media(min-width:701px){
+body.adm:not(.lectura) #estBox .card.est-fil{display:flex!important;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;padding:12px 16px!important;margin-bottom:14px}
+body.adm:not(.lectura) #estBox .card.est-fil::before{content:"Filtros";flex:0 0 100%;font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#e67e33;margin-bottom:-2px}
+body.adm:not(.lectura) #estBox .card.est-fil label{display:grid;gap:3px;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);flex:1 1 130px;min-width:0;max-width:200px}
+body.adm:not(.lectura) #estBox .card.est-fil input,body.adm:not(.lectura) #estBox .card.est-fil select{width:100%;min-width:0;height:36px;padding:0 10px;font-size:13px;font-weight:500;text-transform:none;letter-spacing:0;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+body.adm:not(.lectura) #estBox .card.est-fil input:disabled,body.adm:not(.lectura) #estBox .card.est-fil select:disabled{opacity:.55}
+body.adm:not(.lectura) #estBox .card.est-fil .btn{height:36px;padding:0 14px;font-size:12.5px;border-radius:10px;margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--mute);font-weight:600}
+body.adm:not(.lectura) #estBox .card.est-fil .btn:hover{color:var(--ink);border-color:var(--mute)}
+}
 </style>
 </head>
 <body>
