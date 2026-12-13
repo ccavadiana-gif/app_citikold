@@ -3697,6 +3697,7 @@ function lecVal(kmS,horS,ref,maxKm,maxH){
   if(ref&&hor<ref.hor)return{ok:false,err:'El horómetro no puede ser menor a '+horFmt(ref.hor)+' h',foco:'#lecHor'};
   return{ok:true,km,hor,dKm:ref?km-ref.km:0,dH:ref?hor-ref.hor:0,alto:!!ref&&(km-ref.km>maxKm||hor-ref.hor>maxH)};
 }
+async function lecRefGet(placa){if(!placa)return null;const r=await run('api_lecturaRef',S.driverId,S.dpin,placa);return r&&typeof r==='object'&&isFinite(+r.km)&&isFinite(+r.hor)?{km:+r.km,hor:+r.hor}:null}
 const lecHtml=(ctx,km,hor,tit,hint)=>`<div class="lec"><label>Kilometraje ${tit}<div class="lec-in"><input id="lecKm" data-lec="${ctx}" inputmode="numeric" autocomplete="off" value="${esc(km)}" placeholder="0"><span>km</span></div></label><label>Horómetro ${tit}<div class="lec-in"><input id="lecHor" data-lec="${ctx}" inputmode="decimal" autocomplete="off" value="${esc(hor)}" placeholder="0,0"><span>h</span></div></label></div>${hint?`<div class="lec-hint">${hint}</div>`:''}`;
 function finResTxt(j,fl){
   if(j.km_ini==null)return'';
@@ -3712,19 +3713,50 @@ async function finIr(sl){
   const J=S.ds&&S.ds.jornada,j=J&&J.j;if(!j)return;
   if(S.busy)return;
   if(J.p){dlg({tono:'warn',icono:'lock',titulo:'Tienes una parada técnica abierta',texto:'No puedes finalizar la jornada mientras la parada esté abierta.\nPrimero marca «Unidad en operación».',si:'Entendido',no:'Cerrar'});return}
-  const ok=await dlg({tono:'warn',titulo:'¿Finalizar la jornada?',texto:'Se registra tu hora de fin de operación. Cuando despacho te asigne una unidad podrás iniciar otra jornada.',si:'Sí, finalizar',no:'Cancelar'});
+  const lc=lecVal((S.fl||{}).km,(S.fl||{}).hor,j.km_ini!=null?{km:+j.km_ini,hor:+j.hor_ini}:null,500,14);
+  if(!lc.ok){toast(lc.err);const i=$(lc.foco);if(i)i.focus();return}
+  if(lc.alto&&!await lecConfirmaAlto(lc,true))return;
+  const ok=await dlg({tono:'warn',titulo:'¿Finalizar la jornada?',texto:'Se registra tu hora de fin de operación y las lecturas del tablero. Cuando despacho te asigne una unidad podrás iniciar otra jornada.',si:'Sí, finalizar',no:'Cancelar'});
   if(!ok)return;
   S.busy=true;
-  try{S.ds=await run('api_jornadaFinalizar',S.driverId,S.dpin);S.fl=null;toast('Jornada finalizada')}
+  try{S.ds=await run('api_jornadaFinalizar',S.driverId,S.dpin,lc.km,lc.hor);S.fl=null;toast('Jornada finalizada')}
   catch(e){toast(msg(e))}
   S.busy=false;renderDriverMain(true);
 }
-/* Finalizar jornada: solo registra la hora de fin. No es obligatorio ni bloquea nada; los relevos siguen en standby. */
+/* Finalizar jornada: registra la hora de fin y el km y horómetro de cierre. Los relevos siguen en standby. */
 function jornadaFin(t){
   const J=S.ds&&S.ds.jornada;if(!(J&&J.j))return'';
   if(t&&(t.paso||0)>0)return'';   // con un viaje en curso no se ofrece
   if(J.p)return`<div class="card"><h2>Fin de jornada</h2><div class="mute" style="font-size:13px">Tienes una parada técnica abierta. Para finalizar la jornada, primero marca <b>«Unidad en operación»</b>.</div></div>`;
-  return`<div class="card"><h2>Fin de jornada</h2><div class="mute" style="font-size:13px;margin-bottom:12px">Marca esto cuando termines de operar. Solo registra tu hora de fin.</div><div class="slide" id="slideFin"><span class="slide-t">Desliza para finalizar jornada</span><span class="slide-k" tabindex="0" role="button" aria-label="Desliza para finalizar jornada">»</span></div></div>`}
+  return`<div class="card"><h2>Fin de jornada</h2><div class="mute" style="font-size:13px;margin-bottom:6px">Cuando termines de operar, anota lo que marca el tablero y finaliza. Se registra tu hora de fin.</div>${lecHtml('fin',(S.fl||{}).km||'',(S.fl||{}).hor||'','de cierre','')}<div class="lec-res" id="finRes">${J.j.km_ini!=null?finResTxt(J.j,S.fl):''}</div><div class="slide" id="slideFin"><span class="slide-t">Desliza para finalizar jornada</span><span class="slide-k" tabindex="0" role="button" aria-label="Desliza para finalizar jornada">»</span></div></div>`}
+/* Tanqueo: un solo botón; al tocarlo pide galones y costo (y si llenó el tanque) */
+function tanqueoHtml(t){
+  const J=S.ds&&S.ds.jornada;if(!(J&&J.j))return'';
+  if(t&&(t.paso||0)>0)return'';   // con un viaje en curso no se ofrece
+  const q=S.tq;
+  if(!q||!q.open)return`<div class="card"><h2>Combustible</h2><div class="mute" style="font-size:13px;margin-bottom:10px">Si cargas combustible, regístralo aquí.</div><button class="btn pri" data-tq="abrir">Tanqueé</button></div>`;
+  return`<div class="card"><h2>Registrar tanqueo</h2>
+    <label style="margin-top:0">Galones que cargaste</label><div class="lec-in"><input id="tqGal" inputmode="decimal" autocomplete="off" value="${esc(q.gal||'')}" placeholder="0,0"><span>gal</span></div>
+    <label>Costo total</label><div class="lec-in"><input id="tqCosto" inputmode="decimal" autocomplete="off" value="${esc(q.costo||'')}" placeholder="0,00"><span>$</span></div>
+    <label class="ob ck"><span class="ck-t">Llené el tanque</span><span class="ck-n">Lleno</span><input type="checkbox" id="tqLleno" ${q.lleno!==false?'checked':''} aria-label="Llené el tanque"></label>
+    <div class="row" style="gap:10px;margin-top:12px"><button class="btn" data-tq="cancelar" style="flex:1">Cancelar</button><button class="btn pri" data-tq="guardar" style="flex:2">Guardar tanqueo</button></div></div>`;
+}
+async function tanqueoAcc(btn){
+  const a=btn.dataset.tq;
+  if(a==='abrir'){S.tq={open:true,gal:'',costo:'',lleno:true};renderDriverMain(true);return}
+  if(a==='cancelar'){S.tq=null;renderDriverMain(true);return}
+  if(a!=='guardar'||S.busy)return;
+  const q=S.tq||{},gal=lecNum(q.gal,1),costo=lecNum(q.costo,1);
+  if(!isFinite(gal)||gal<=0){toast('Escribe los galones');const i=$('#tqGal');if(i)i.focus();return}
+  if(!isFinite(costo)||costo<=0){toast('Escribe el costo total');const i=$('#tqCosto');if(i)i.focus();return}
+  const lleno=q.lleno!==false;
+  const ok=await dlg({tono:'warn',titulo:'¿Registrar este tanqueo?',texto:horFmt(gal)+' galones · $ '+Number(costo).toLocaleString('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2})+(lleno?' · tanque lleno':' · tanque NO lleno'),si:'Sí, guardar',no:'Revisar'});
+  if(!ok)return;
+  S.busy=true;btn.disabled=true;
+  try{S.ds=await run('api_tanqueo',S.driverId,S.dpin,gal,costo,lleno);S.tq=null;toast('Tanqueo registrado')}
+  catch(e){toast(msg(e));btn.disabled=false}
+  S.busy=false;renderDriverMain(true);
+}
 function jornadaHtml(t){
   const R=S.ds&&S.ds.relevo,J=S.ds&&S.ds.jornada;
   if(!R||!J||!B.motivos||!B.checklist)return'';
@@ -3748,9 +3780,11 @@ function jornadaHtml(t){
   if(!ops.length)return head+`<div class="mute" style="font-size:13px">Cuando despacho te asigne una unidad podrás iniciar tu jornada aquí.</div><div style="margin-top:12px"><button class="btn" data-refresh>Actualizar</button></div></div>`;
   const rf=S.rf||(S.rf={sel:'',items:{},nov:''});
   if(rf.tp!==tp){rf.tp=tp;rf.sel=''}   // cambió la unidad asignada: se vuelve a preseleccionar
-  const sel=ops.find(o=>o.v===rf.sel)||ops[0];rf.sel=sel.v;
+  const sel=ops.find(o=>o.v===rf.sel)||ops[0];rf.sel=sel.v;rf.placa=sel.placa;
   return head+`<label style="margin-top:0">Unidad</label><select id="relSel">${ops.map(o=>`<option value="${esc(o.v)}" ${o.v===sel.v?'selected':''}>${esc(o.label)}</option>`).join('')}</select>`+
     
+    lecHtml('ini',rf.km||'',rf.hor||'','de inicio','Anota lo que marca el tablero ahora.')+
+    `<label class="ob ck"><span class="ck-t">Recibí la unidad con el tanque lleno</span><span class="ck-n">Lleno</span><input type="checkbox" id="tkLleno" ${rf.lleno?'checked':''} aria-label="Recibí la unidad con el tanque lleno"></label>`+
     `<label>Revise la unidad antes de salir</label><div class="mute" style="font-size:13px;margin:-2px 0 4px">Marque la casilla solo si encuentra algo mal.</div>`+
     B.checklist.map(i=>`<label class="ob ck"><span class="ck-t">${esc(chkTxt(i))}</span><span class="ck-n">¿Novedad?</span><input type="checkbox" class="rl-nov" data-it="${esc(i)}" ${rf.items[i]==='NOV'?'checked':''} aria-label="Hay novedad: ${esc(chkTxt(i))}"></label>`).join('')+
     `<label>Detalle de la novedad encontrada (obligatorio si hay alguna marcada)</label><input id="relNov" maxlength="300" value="${esc(rf.nov)}" placeholder="Ej. luz derecha apagada"><div class="ck-ac"><b>Declaración</b>Al iniciar la jornada declaro que revisé a conciencia la unidad y que anoté toda novedad que encontré.</div><div style="margin-top:14px"><div class="slide" id="slideIni"><span class="slide-t">Desliza para iniciar jornada</span><span class="slide-k" tabindex="0" role="button" aria-label="Desliza para iniciar jornada">»</span></div></div></div>`;
@@ -3840,11 +3874,18 @@ async function turnoIniciar(btn){
   B.checklist.forEach(i=>{if(rf.items[i]!=='NOV')rf.items[i]='OK'});
   const nv=B.checklist.some(i=>rf.items[i]==='NOV');
   if(nv&&!String(rf.nov||'').trim()){toast('Describe las novedades marcadas');const i=$('#relNov');if(i)i.focus();return}
-  const lc={km:'',hor:''};   // ya no se registran km ni horómetro
+  let ref=null;try{ref=await lecRefGet(rf.placa)}catch(_){}   // última lectura de la unidad, para validar; si falla, valida el servidor
+  const lc=lecVal(rf.km,rf.hor,ref,500,14);
+  if(!lc.ok){toast(lc.err);const i=$(lc.foco);if(i)i.focus();return}
+  if(lc.alto&&!await lecConfirmaAlto(lc,false))return;
+  if(!rf.lleno){
+    const ok=await dlg({tono:'warn',titulo:'¿El tanque no está lleno?',texto:'Las unidades deben iniciar con el tanque lleno. Si no lo está, avisa a despacho: el consumo de esta unidad no se podrá calcular hasta que la llenen. ¿Iniciar así?',si:'Sí, no está lleno',no:'Corregir'});
+    if(!ok)return;
+  }
   S.busy=true;btn.disabled=true;
   try{
     const sel=rf.sel;
-    S.ds=sel.indexOf('r:')===0?await run('api_relevoRecibir',S.driverId,S.dpin,sel.slice(2),rf.items,rf.nov||'',lc.km,lc.hor):await run('api_turnoIniciarDirecto',S.driverId,S.dpin,rf.items,rf.nov||'',lc.km,lc.hor);
+    S.ds=sel.indexOf('r:')===0?await run('api_relevoRecibir',S.driverId,S.dpin,sel.slice(2),rf.items,rf.nov||'',lc.km,lc.hor):await run('api_turnoIniciarDirecto',S.driverId,S.dpin,rf.items,rf.nov||'',lc.km,lc.hor,!!rf.lleno);
     S.rf=null;toast('Turno iniciado');
   }catch(e){toast(msg(e));btn.disabled=false}
   S.busy=false;renderDriverMain(true);
@@ -3907,7 +3948,7 @@ function renderDriverMain0_(force){
   if(!ch){box.innerHTML='';lastDrvKey='';return}
   if(!S.ds){box.innerHTML='<div class="card empty">Cargando…</div>';return}
   const t=S.ds.trip,e=t?curEdit(t):null;
-  const key=JSON.stringify([t,S.ds.last,e&&e.med,e&&e.obs,S.ds.relevo,S.rf,S.ds.prog,S.ds.jornada,S.ds.semana,S.ds.error,Math.floor(Date.now()/60000)]);
+  const key=JSON.stringify([t,S.ds.last,e&&e.med,e&&e.obs,S.ds.relevo,S.rf,S.tq,S.ds.prog,S.ds.jornada,S.ds.semana,S.ds.error,Math.floor(Date.now()/60000)]);
   if(!force&&key===lastDrvKey)return;
   const a=document.activeElement;
   if(!force&&a&&a.closest&&a.closest('#drvMain')&&(a.tagName==='INPUT'||a.tagName==='SELECT'))return;
@@ -3941,7 +3982,7 @@ function renderDriverMain0_(force){
     </div>
 
     <div class="obs"><label style="margin-top:0">Observación del viaje (opcional, solo una)</label>${B.observaciones.map(o=>`<label class="ob"><input type="checkbox" value="${esc(o)}" ${e.obs.includes(o)?'checked':''}><span class="oi">${ico(obsIco(o))}</span><span>${esc(o)}</span></label>`).join('')}</div>
-</div>`+jornadaFin(t);
+</div>`+tanqueoHtml(t)+jornadaFin(t);
 }
 
 /* Progreso semanal del chofer: viajes finalizados por día (lunes a domingo). Si el servidor aún no manda 'semana', no se muestra nada. */
@@ -4161,6 +4202,7 @@ document.addEventListener('click',e=>{
   else if(t.id==='btnPPrev'||t.id==='btnPNext'){if(!S.pt)S.pt=turnoNow();S.pt.fecha=shiftDay(S.pt.fecha,t.id==='btnPPrev'?-1:1);renderProg()}
   else if(t.dataset.releg)armBtn(t,'Terminar turno · entregar unidad',()=>relEntregar(t));
   else if(t.dataset.turnoini)turnoIniciar(t);
+  else if(t.dataset.tq)tanqueoAcc(t);
   else if(t.dataset.relanular)relAnular(t.dataset.relanular,t);
   else if(t.dataset.reladm)armBtn(t,'Anular',()=>adminCall('api_relevoAnularAdmin',t.dataset.reladm).then(()=>toast('Entrega anulada')));
   else if(t.id==='btnRHoy'){S.rt=null;renderRelevos()}
@@ -4233,6 +4275,8 @@ document.addEventListener('change',e=>{
   }
   else if(e.target.classList&&e.target.classList.contains('rl-nov')){(S.rf=S.rf||{sel:'',items:{},nov:''}).items[e.target.dataset.it]=e.target.checked?'NOV':'OK'}
   else if(e.target.id==='parMotivo'){S.pm=e.target.value;const bx=$('#parDetBox');if(bx)bx.hidden=S.pm!=='Otro'}
+  else if(e.target.id==='tkLleno'){(S.rf=S.rf||{sel:'',items:{},nov:''}).lleno=e.target.checked}
+  else if(e.target.id==='tqLleno'){(S.tq=S.tq||{open:true}).lleno=e.target.checked}
   else if(e.target.id==='relSel'){S.rf=S.rf||{sel:'',items:{},nov:''};S.rf.sel=e.target.value;renderDriverMain(true)}
   else if(e.target.id==='selMed')saveFields();
   else if(e.target.id==='inpCont')saveFields();
@@ -4255,6 +4299,7 @@ document.addEventListener('input',e=>{
   }
   else if(e.target.id==='inpOrigen'||e.target.id==='inpDestino')syncEdit();
   else if(e.target.id==='parDet'){S.pd=e.target.value}
+  else if(e.target.id==='tqGal'||e.target.id==='tqCosto'){const o=(S.tq=S.tq||{open:true});o[e.target.id==='tqGal'?'gal':'costo']=e.target.value}
   else if(e.target.id==='relNov'){(S.rf=S.rf||{sel:'',items:{},nov:''}).nov=e.target.value}
   else if(e.target.dataset&&e.target.dataset.lec){const o=e.target.dataset.lec==='ini'?(S.rf=S.rf||{sel:'',items:{},nov:''}):(S.fl=S.fl||{km:'',hor:''});o[e.target.id==='lecKm'?'km':'hor']=e.target.value;if(e.target.dataset.lec==='fin')finUpd()}
 });
