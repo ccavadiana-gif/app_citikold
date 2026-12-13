@@ -1290,6 +1290,16 @@ body.adm:not(.lectura) #v-ops .sc.bad{background:color-mix(in srgb,var(--badbg) 
 :is(#v-ops,#v-turno) .sc.neon{overflow:visible!important;z-index:1}
 :is(#v-ops,#v-turno) .sc.neon::before{content:"";position:absolute;inset:-1px;border-radius:inherit;border:2px solid #ff2d2d;pointer-events:none;animation:cicloNeon 1.1s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){:is(#v-ops,#v-turno) .sc.neon::before{animation:none;opacity:1;box-shadow:0 0 12px 3px rgba(255,45,45,.8)}}
+/* Placas y Choferes en celular: tarjetas de proyecto pequeñas, una junto a otra */
+@media(max-width:700px){
+ .rc-proy{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))!important;gap:8px!important}
+ button.rc-pc{flex-direction:column!important;align-items:flex-start!important;gap:6px!important;padding:9px 10px!important;border-radius:12px!important}
+ button.rc-pc .rc-ic{width:26px;height:26px;border-radius:8px}button.rc-pc .rc-ic svg{width:14px;height:14px}
+ button.rc-pc .rc-pt{width:100%}
+ button.rc-pc .rc-pn b{font-size:13px}button.rc-pc .rc-pn strong{font-size:17px}
+ button.rc-pc .rc-ps{font-size:10.5px;line-height:1.3;margin-top:2px}
+ .rc-sum{gap:4px 16px!important;padding:12px 0!important;font-size:13px!important}
+}
 </style>
 </head>
 <body>
