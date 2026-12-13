@@ -1620,7 +1620,7 @@ const RECURSOS=[SEC_PLACAS,SEC_CHOFERES];
 const GRUPOS=[{titulo:'GESTIÓN',secciones:GESTION},{titulo:'RECURSOS',secciones:RECURSOS}];
 const SECCIONES={};GRUPOS.forEach(gr=>gr.secciones.forEach(s=>{SECCIONES[s.k]=s}));
 /* Roles: qué secciones ve cada usuario (el servidor además valida cada función; esto solo ordena el menú) */
-const PERM_TABS={despacho:['ops','turno','relevos','jor','hist'],gerencia:['est','fac','res','sem'],jefatura:['est','fac','conc','cmp','res','sem'],mantenimiento:['mant']};
+const PERM_TABS={despacho:['ops','turno','relevos','jor','hist','est'],gerencia:['est','fac','res','sem'],jefatura:['est','fac','conc','cmp','res','sem'],mantenimiento:['mant']};
 const puede=k=>!S.rol||S.rol==='admin'||(PERM_TABS[S.rol]||[]).includes(k);
 const soloSeccion=()=>S.rol==='gerencia'||S.rol==='jefatura'||S.rol==='mantenimiento';
 const soloLeer=()=>S.mode==='admin'&&S.rol==='jefatura';   // jefatura: ve todo lo suyo, no cambia nada   // sin acceso al estado de despacho: no se consulta api_adminState
