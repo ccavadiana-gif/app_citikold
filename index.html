@@ -1223,6 +1223,43 @@ body.adm:not(.lectura) #v-ops .sc.ok{background:color-mix(in srgb,var(--okbg) 55
 body.adm:not(.lectura) #v-ops .sc.warn{background:color-mix(in srgb,var(--warnbg) 60%,var(--card))!important;border-color:color-mix(in srgb,var(--warn) 40%,var(--line))!important}
 body.adm:not(.lectura) #v-ops .sc.bad{background:color-mix(in srgb,var(--badbg) 60%,var(--card))!important;border-color:color-mix(in srgb,var(--bad) 35%,var(--line))!important}
 @media(min-width:901px){body.adm:not(.lectura) .sc::after{top:6px!important;right:8px!important;width:13px!important;height:13px!important}}
+/* Usuarios (administración) */
+#usrBox .usr-h{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+#usrBox .usr-h h2{margin:2px 0 4px;font-size:20px}
+#usrBox .rc-ey{margin:0;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--orange)}
+#usrBox .usr-s{margin:0;font-size:13px;color:var(--mute)}
+#usrBox .usr-sum{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+#usrBox .usr-tot{font-size:12.5px;color:var(--mute);margin-left:4px}
+.usr-b{display:inline-flex;align-items:center;gap:5px;padding:3px 11px;border-radius:99px;font-size:12px;font-weight:700;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.usr-b.r-admin{background:#10294a;color:#fff;border-color:#10294a}.usr-b.r-despacho{background:var(--okbg);color:var(--ok);border-color:transparent}.usr-b.r-gerencia{background:#e8eefc;color:#1c4aa8;border-color:transparent}.usr-b.r-jefatura{background:#efe9ff;color:#5b3cc4;border-color:transparent}.usr-b.r-mantenimiento{background:var(--warnbg);color:var(--warn);border-color:transparent}
+#usrBox .usr-t{padding:0;overflow:hidden}
+#usrBox .usr-hd,#usrBox .usr-r{display:grid;grid-template-columns:minmax(200px,2fr) minmax(130px,1fr) minmax(130px,1fr) 120px 215px;gap:12px;align-items:center;padding:12px 18px}
+#usrBox .usr-hd{background:color-mix(in srgb,var(--navy) 5%,var(--card));font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);padding-top:9px;padding-bottom:9px}
+#usrBox .usr-r{border-top:1px solid var(--line)}
+#usrBox .usr-r.off .usr-n,#usrBox .usr-r.off .usr-p{opacity:.55}
+#usrBox .usr-n{display:flex;align-items:center;gap:11px;min-width:0}
+#usrBox .usr-n b{display:block;font-size:14px}#usrBox .usr-n small{display:block;font-size:12px;color:var(--mute)}
+#usrBox .usr-av{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#10294a;color:#fff;font-weight:700;font-size:14px}
+#usrBox .usr-pin{display:flex;align-items:center;gap:6px}
+#usrBox .usr-pin code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;letter-spacing:.06em}
+#usrBox .usr-i{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--mute);cursor:pointer}
+#usrBox .usr-i:hover{background:var(--bg);color:var(--ink)}#usrBox .usr-i svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#usrBox .usr-a{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#usrBox .usr-a .btn{padding:6px 12px}
+#usrBox .usr-g{margin-top:12px}#usrBox .usr-g h3{margin:0 0 10px;font-size:15px}
+#usrBox .usr-gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:10px}
+#usrBox .usr-gl p{margin:6px 0 0;font-size:12.5px;color:var(--mute);line-height:1.4}
+@media(max-width:800px){
+ #usrBox .usr-hd{display:none}
+ #usrBox .usr-r{grid-template-columns:1fr auto;row-gap:8px;padding:14px}
+ #usrBox .usr-n{grid-column:1/-1}#usrBox .usr-a{grid-column:1/-1;justify-content:flex-start}
+}
+.usr-dlg{max-width:420px;text-align:left}.usr-dlg h3{text-align:center;margin:0 0 4px}
+.usr-dlg .usr-pr{display:flex;gap:8px}.usr-dlg .usr-pr input{flex:1}.usr-dlg .usr-pr .btn{white-space:nowrap}
+.usr-dlg .usr-ck{display:flex;align-items:center;gap:9px;text-transform:none;letter-spacing:0;font-size:14px;font-weight:600;color:var(--ink);margin-top:14px}
+.usr-dlg .usr-ck input{width:auto}
+.usr-dlg .usr-hint{margin:6px 2px 0;font-size:12.5px;color:var(--mute);min-height:0}
+.usr-dlg .usr-err{margin:10px 0 0;color:var(--bad);font-size:13px;font-weight:600;min-height:1em}
 </style>
 </head>
 <body>
@@ -1334,6 +1371,7 @@ body.adm:not(.lectura) #v-ops .sc.bad{background:color-mix(in srgb,var(--badbg) 
   <!-- CONCILIACIÓN -->
   <section id="v-conc" hidden><div id="ccBox"></div></section>
   <section id="v-cmp" hidden><div id="cmpBox"></div></section>
+  <section id="v-usr" hidden><div id="usrBox"></div></section>
 
   <!-- HISTORIAL -->
   <section id="v-hist" hidden>
@@ -1700,7 +1738,7 @@ const refMs=v=>v.estado==='finalizado'?(v.t6||v.creado):(v.t1||v.creado);
 function ingresoCls(){try{document.body.classList.toggle('ingreso',(S.view==='driver'&&!S.driverId)||S.view==='login')}catch(_){}}
 function show(v){
   S.view=v;ingresoCls();try{renderFab()}catch(_){}
-  for(const t of['login','ops','turno','relevos','jor','hist','hfo','res','sem','est','fac','mant','conc','cmp','placas','choferes','driver','visor'])$('#v-'+t).hidden=(t!==v);
+  for(const t of['login','ops','turno','relevos','jor','hist','hfo','res','sem','est','fac','mant','conc','cmp','placas','choferes','usr','driver','visor'])$('#v-'+t).hidden=(t!==v);
   const btn=$('#btnRole'),adm=S.mode==='admin',vis=S.mode==='visor';$('#btnRefresh').hidden=!(adm||vis);if(!adm&&!vis){$('#upd').textContent='';$('#upd2').textContent=''}
   if(adm||vis){btn.hidden=false;btn.textContent=adm&&(!S.rol||S.rol==='admin'||S.rol==='despacho')?'Salir de despacho':'Salir'}
   else if(v==='driver'){btn.hidden=false;btn.textContent='Despacho'}
@@ -1708,7 +1746,7 @@ function show(v){
   document.body.classList.toggle('lectura',soloLeer());document.body.classList.toggle('en-est',v==='est');if(v!=='est'){S.filPin=false;document.body.classList.remove('fil-open')}else document.body.classList.toggle('fil-open',!!S.filPin);S.fdOpen=false;document.body.classList.remove('fd-open');
   renderNav();renderStats();
 }
-const ICO={desvio:'<path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/>',download:'<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',upload:'<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',anchor:'<path d="M12 22V8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/><circle cx="12" cy="5" r="3"/>',ship:'<path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M12 10v4"/><path d="M12 2v3"/>',wifioff:'<path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/>',fuel:'<path d="M14 11h1a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V9.83a2 2 0 0 0-.59-1.42L18 6"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M2 22h14"/><path d="M3 11h10"/>',cal:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',swap:'<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',loop:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',chart:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16v-5"/><path d="M12 16V7"/><path d="M17 16v-3"/>',dash:'<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+const ICO={eye:'<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>',eyeoff:'<path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c4.5 0 8.3 2.8 9.94 6.65a1 1 0 0 1 0 .7 10.8 10.8 0 0 1-1.67 2.68"/><path d="M6.61 6.61A10.7 10.7 0 0 0 2.06 11.65a1 1 0 0 0 0 .7C3.7 16.2 7.5 19 12 19a10.4 10.4 0 0 0 5.39-1.61"/><path d="m2 2 20 20"/><path d="M14.12 14.12a3 3 0 0 1-4.24-4.24"/>',shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',desvio:'<path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/>',download:'<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',upload:'<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',anchor:'<path d="M12 22V8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/><circle cx="12" cy="5" r="3"/>',ship:'<path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M12 10v4"/><path d="M12 2v3"/>',wifioff:'<path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/>',fuel:'<path d="M14 11h1a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V9.83a2 2 0 0 0-.59-1.42L18 6"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M2 22h14"/><path d="M3 11h10"/>',cal:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',swap:'<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',loop:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',chart:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16v-5"/><path d="M12 16V7"/><path d="M17 16v-3"/>',dash:'<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
 clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
 users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
 timer:'<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>',
@@ -1728,7 +1766,7 @@ punto:'<circle cx="12" cy="12" r="4"/>'};
 const obsIco=o=>{o=String(o).toLowerCase();return/sin novedad/.test(o)?'check':/sobrecarg/.test(o)?'nosob':/gr[uú]a/.test(o)?'grua':/m[aá]quina|da[nñ]ad/.test(o)?'tools':/fila|ingreso|espera/.test(o)?'espera':/guardia/.test(o)?'users':/ruta/.test(o)?'desvio':/descarga/.test(o)?'download':/carga/.test(o)?'upload':/muelle/.test(o)?'anchor':/buque/.test(o)?'ship':/sistema/.test(o)?'wifioff':'check'};
 Object.assign(ICO,{money:'<circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>',chev:'<path d="m15 18-6-6 6-6"/>',refresh:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'});
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
-const MAS_K=['est','fac','conc','cmp','res','sem','hfo','mant','placas','choferes'];
+const MAS_K=['est','fac','conc','cmp','res','sem','hfo','mant','placas','choferes','usr'];
 /* Barra lateral (escritorio): botones circulares de acción rápida + filtros de Estadísticas dentro del menú */
 function navTop(){
   if(S.navCol===undefined)S.navCol=loadLocal('opsNavCol')==='1';
@@ -1834,7 +1872,9 @@ const SEC_HFO=new Seccion({k:'hfo',etiqueta:'Histórico Forms',icono:'hist',nomb
 const SEC_CMP=new Seccion({k:'cmp',etiqueta:'App vs TPG',icono:'swap',nombre:'la comparación con TPG',render:()=>dibujarCmp()});
 const GESTION=[SEC_OPS,SEC_TURNOS,SEC_RELEVOS,SEC_JORNADAS,SEC_HISTORIAL,SEC_EST,SEC_FAC,SEC_CONC,SEC_CMP,SEC_RES,SEC_SEM,SEC_HFO,SEC_MANT];
 const RECURSOS=[SEC_PLACAS,SEC_CHOFERES];
-const GRUPOS=[{titulo:'GESTIÓN',secciones:GESTION},{titulo:'RECURSOS',secciones:RECURSOS}];
+const SEC_USR=new Seccion({k:'usr',etiqueta:'Usuarios',icono:'shield',nombre:'los usuarios',render:()=>dibujarUsr()});   // solo administrador (no está en PERM_TABS)
+const ADMINISTRACION=[SEC_USR];
+const GRUPOS=[{titulo:'GESTIÓN',secciones:GESTION},{titulo:'RECURSOS',secciones:RECURSOS},{titulo:'ADMINISTRACIÓN',secciones:ADMINISTRACION}];
 const SECCIONES={};GRUPOS.forEach(gr=>gr.secciones.forEach(s=>{SECCIONES[s.k]=s}));
 /* Roles: qué secciones ve cada usuario (el servidor además valida cada función; esto solo ordena el menú) */
 const PERM_TABS={despacho:['ops','turno','relevos','jor','hist','est','placas','choferes'],gerencia:['est','fac','res','sem'],jefatura:['est','fac','conc','cmp','res','sem'],mantenimiento:['mant']};
@@ -3590,6 +3630,98 @@ async function loadHfo(){
     S.hfoErr=msg(e)==='__TOPE__'?'El servidor tardó demasiado. Intenta de nuevo.':msg(e);
   }finally{S.hfoBusy=false;renderHfo();if(S.hfoOtra){S.hfoOtra=false;loadHfo()}}
 }
+/* ================================================================== */
+/* USUARIOS (solo administrador): quién entra a la app y con qué perfil */
+/* ================================================================== */
+const USR_PERFILES=[
+  ['despacho','Despacho','Asistentes de despacho: operación del día, turnos, estadísticas y recursos (placas y choferes).'],
+  ['gerencia','Gerencia','Estadísticas, facturación, resumen y comparativo. Solo consulta.'],
+  ['jefatura','Jefatura','Estadísticas, facturación, conciliación, App vs TPG, resumen y comparativo. Solo consulta, nunca edita.'],
+  ['mantenimiento','Mantenimiento','Solo la sección de mantenimiento.'],
+  ['visor','Visor','Pantalla de consulta de la operación, sin cambios.'],
+  ['puente','Puente de datos','Acceso de la integración con el reporte de TPG; no es una persona que inicia sesión.']
+];
+const usrPerfil=r=>r==='admin'?'Administrador':((USR_PERFILES.find(x=>x[0]===r)||[])[1]||r);
+function dibujarUsr(){
+  if(!S.usr&&!S.usrBusy&&!S.usrErr)loadUsr();else renderUsr();
+}
+async function loadUsr(){
+  S.usrBusy=1;S.usrErr='';renderUsr();
+  try{const r=await run('api_usuarios',S.pin);S.usr=Array.isArray(r)?r:[]}
+  catch(e){S.usrErr=msg(e)}
+  finally{S.usrBusy=0;renderUsr()}
+}
+function renderUsr(){
+  const box=$('#usrBox');if(!box||S.tab!=='usr')return;
+  const L=S.usr||[],act=L.filter(u=>u.activo),pers=USR_PERFILES.map(x=>[x,L.filter(u=>u.rol===x[0]&&u.activo).length]).filter(x=>x[1]||['despacho','gerencia','jefatura'].includes(x[0][0]));
+  const fila=u=>{
+    const mostrar=(S.usrShow||{})[u.id];
+    return `<div class="usr-r${u.activo?'':' off'}" data-id="${esc(u.id)}">
+      <div class="usr-n"><span class="usr-av">${esc((u.nombre||'?').trim().charAt(0).toUpperCase())}</span><div><b>${esc(u.nombre)}</b><small>${u.rol==='admin'?'No se puede quitar ni desactivar':esc(usrPerfil(u.rol))}</small></div></div>
+      <div class="usr-p"><span class="usr-b r-${esc(u.rol)}">${esc(usrPerfil(u.rol))}</span></div>
+      <div class="usr-pin"><code>${mostrar?esc(u.pin):'••••••'}</code><button type="button" class="usr-i" data-uact="ver" title="${mostrar?'Ocultar PIN':'Ver PIN'}" aria-label="${mostrar?'Ocultar PIN':'Ver PIN'}">${ico(mostrar?'eyeoff':'eye')}</button></div>
+      <div class="usr-e"><span class="b ${u.activo?'free':'off'}">${u.activo?'Activo':'Desactivado'}</span></div>
+      <div class="usr-a"><button type="button" class="btn" data-uact="edit">Editar</button>${u.rol==='admin'?'':`<button type="button" class="btn" data-uact="onoff">${u.activo?'Desactivar':'Activar'}</button>`}</div>
+    </div>`};
+  box.innerHTML=`
+    <section class="card usr-h"><div><p class="rc-ey">Administración · Acceso</p><h2>Usuarios del sistema</h2><p class="usr-s">Quién entra a la app y con qué perfil. Tú eliges el perfil de cada persona y su PIN.</p></div><button type="button" class="btn pri" id="usrNuevo">+ Nuevo usuario</button></section>
+    ${S.usrErr?`<div class="banner">No se pudieron cargar los usuarios: ${esc(S.usrErr)} <button type="button" class="btn" id="usrReint">Reintentar</button></div>`:''}
+    <div class="usr-sum">${pers.map(([x,n])=>`<span class="usr-b r-${x[0]}"><b>${n}</b> ${esc(x[1])}</span>`).join('')}<span class="usr-tot">${act.length} activo${act.length===1?'':'s'} de ${L.length}</span></div>
+    <section class="card usr-t">${S.usrBusy&&!L.length?'<p class="usr-s" style="padding:18px">Cargando usuarios…</p>':(L.length?`<div class="usr-hd"><span>Usuario</span><span>Perfil</span><span>PIN</span><span>Estado</span><span></span></div>`+L.map(fila).join(''):'<p class="usr-s" style="padding:18px">Aún no hay usuarios.</p>')}</section>
+    <section class="card usr-g"><h3>Qué puede hacer cada perfil</h3><div class="usr-gl">${USR_PERFILES.map(x=>`<div><span class="usr-b r-${x[0]}">${esc(x[1])}</span><p>${esc(x[2])}</p></div>`).join('')}</div><p class="usr-s">El PIN de cada persona es solo suyo: no repitas el mismo PIN en dos usuarios activos. Un usuario desactivado no puede entrar, pero se conserva en la lista.</p></section>`;
+}
+function usrDlg(u){
+  if(document.querySelector('.dlg-ov'))return;
+  const nuevo=!u,adm=u&&u.rol==='admin';
+  const ov=document.createElement('div');ov.className='dlg-ov';
+  ov.innerHTML=`<div class="dlg usr-dlg" role="dialog" aria-modal="true" aria-labelledby="udT"><h3 id="udT">${nuevo?'Nuevo usuario':'Editar usuario'}</h3>
+    <div class="dcamp"><label for="udN">Nombre</label><input id="udN" maxlength="60" autocomplete="off" value="${nuevo?'':esc(u.nombre)}" placeholder="Ej. María Pérez">
+    ${adm?'':`<label for="udR">Perfil</label><select id="udR">${nuevo?'<option value="">Elige un perfil…</option>':''}${USR_PERFILES.map(x=>`<option value="${x[0]}"${!nuevo&&u.rol===x[0]?' selected':''}>${esc(x[1])}</option>`).join('')}</select><p class="usr-hint" id="udRd"></p>`}
+    <label for="udP">PIN${nuevo?'':' (déjalo vacío para no cambiarlo)'}</label><div class="usr-pr"><input id="udP" maxlength="12" autocomplete="off" inputmode="text" placeholder="4 a 12 letras o números"><button type="button" class="btn" id="udG">Generar</button></div>
+    ${adm?'':`<label class="usr-ck"><input type="checkbox" id="udA"${nuevo||u.activo?' checked':''}> Usuario activo (puede entrar)</label>`}</div>
+    <p class="usr-err" id="udE" role="alert"></p>
+    <div class="dbt"><button type="button" class="dno">Cancelar</button><button type="button" class="dsi">${nuevo?'Crear usuario':'Guardar cambios'}</button></div></div>`;
+  document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('in'));
+  let busy=false;
+  const cerrar=()=>{if(busy)return;document.removeEventListener('keydown',kd,true);ov.classList.remove('in');setTimeout(()=>ov.remove(),180)};
+  const kd=e=>{if(e.key==='Escape'){e.preventDefault();cerrar()}};
+  document.addEventListener('keydown',kd,true);
+  ov.addEventListener('click',e=>{if(e.target===ov)cerrar()});
+  ov.querySelector('.dno').onclick=cerrar;
+  const sel=ov.querySelector('#udR'),rd=ov.querySelector('#udRd');
+  const pintaR=()=>{if(rd){const x=USR_PERFILES.find(y=>y[0]===sel.value);rd.textContent=x?x[2]:''}};
+  if(sel){sel.onchange=pintaR;pintaR()}
+  ov.querySelector('#udG').onclick=()=>{ov.querySelector('#udP').value=String(Math.floor(100000+Math.random()*900000))};
+  const si=ov.querySelector('.dsi'),er=ov.querySelector('#udE');
+  si.onclick=async()=>{
+    if(busy)return;er.textContent='';
+    const o={id:nuevo?'':u.id,nombre:ov.querySelector('#udN').value.trim(),rol:adm?'admin':(sel?sel.value:''),pin:ov.querySelector('#udP').value.trim(),activo:adm?true:ov.querySelector('#udA').checked};
+    if(o.nombre.length<2){er.textContent='Escribe el nombre.';return}
+    if(!o.rol){er.textContent='Elige el perfil del usuario.';return}
+    if(nuevo&&!o.pin){er.textContent='Escribe un PIN o usa «Generar».';return}
+    busy=true;si.disabled=true;si.textContent='Guardando…';
+    try{S.usr=await run('api_usuarioGuardar',S.pin,o);busy=false;cerrar();renderUsr();toast(nuevo?'Usuario creado':'Cambios guardados')}
+    catch(e){busy=false;si.disabled=false;si.textContent=nuevo?'Crear usuario':'Guardar cambios';er.textContent=msg(e)}
+  };
+  setTimeout(()=>{const f=ov.querySelector('#udN');f&&f.focus()},60);
+}
+document.addEventListener('click',async e=>{
+  const t=e.target; if(!t||!t.closest||S.tab!=='usr')return;
+  if(t.closest('#usrNuevo')){usrDlg(null);return}
+  if(t.closest('#usrReint')){S.usrErr='';loadUsr();return}
+  const b=t.closest('[data-uact]'),r=t.closest('.usr-r');if(!b||!r)return;
+  const u=(S.usr||[]).find(x=>x.id===r.dataset.id);if(!u)return;
+  const a=b.dataset.uact;
+  if(a==='ver'){S.usrShow=S.usrShow||{};S.usrShow[u.id]=!S.usrShow[u.id];renderUsr()}
+  else if(a==='edit')usrDlg(u);
+  else if(a==='onoff'){
+    b.disabled=true;
+    try{S.usr=await run('api_usuarioGuardar',S.pin,{id:u.id,nombre:u.nombre,rol:u.rol,pin:'',activo:!u.activo});toast(u.activo?'Usuario desactivado':'Usuario activado')}
+    catch(er){toast(msg(er))}
+    renderUsr();
+  }
+});
+
 function dibujarHfo(){hfoBind();if(!S.hfo&&!S.hfoBusy&&!S.hfoErr)loadHfo();else renderHfo()}
 function renderHfo(){dibujoSeguro_('#hfoBox',renderHfo_,'el histórico del Forms','data-act="hforeload"')}
 function renderHfo_(){
