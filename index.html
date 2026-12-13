@@ -184,12 +184,12 @@ body.lectura [data-act="reload"],body.lectura [data-act="rreload"],body.lectura 
  body.adm.lectura #navMas{display:none}
  body.adm.lectura nav>button{font-size:10px}
  body.lectura #estBox .est-fil{display:none}
- body.lectura.en-est #filFab{display:inline-flex;align-items:center;gap:8px;position:fixed;right:16px;bottom:calc(98px + env(safe-area-inset-bottom));z-index:45;padding:11px 16px;border-radius:999px;border:0;background:var(--acc);color:#fff;font-weight:800;font-size:13.5px;box-shadow:0 10px 24px rgba(8,43,92,.35)}
- body.lectura #filFab svg{width:18px;height:18px}
- body.lectura #filBg{display:block;position:fixed;inset:0;z-index:70;background:rgba(8,20,45,.5);opacity:0;pointer-events:none;transition:opacity .22s}
- body.lectura.fd-open #filBg{opacity:1;pointer-events:auto}
- body.lectura #filDrawer{display:block;position:fixed;left:0;right:0;bottom:0;z-index:71;max-height:82vh;overflow-y:auto;background:var(--card);color:var(--ink);border-radius:24px 24px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -14px 40px rgba(8,20,45,.35);transform:translateY(105%);visibility:hidden;transition:transform .26s cubic-bezier(.2,.8,.2,1),visibility 0s .26s}
- body.lectura.fd-open #filDrawer{transform:none;visibility:visible;transition:transform .26s cubic-bezier(.2,.8,.2,1),visibility 0s}
+ body.adm.en-est #filFab{display:inline-flex;align-items:center;gap:8px;position:fixed;right:16px;bottom:calc(98px + env(safe-area-inset-bottom));z-index:45;padding:11px 16px;border-radius:999px;border:0;background:var(--acc);color:#fff;font-weight:800;font-size:13.5px;box-shadow:0 10px 24px rgba(8,43,92,.35)}
+ body.adm #filFab svg{width:18px;height:18px}
+ body.adm #filBg{display:block;position:fixed;inset:0;z-index:70;background:rgba(8,20,45,.5);opacity:0;pointer-events:none;transition:opacity .22s}
+ body.adm.fd-open #filBg{opacity:1;pointer-events:auto}
+ body.adm #filDrawer{display:block;position:fixed;left:0;right:0;bottom:0;z-index:71;max-height:82vh;overflow-y:auto;background:var(--card);color:var(--ink);border-radius:24px 24px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -14px 40px rgba(8,20,45,.35);transform:translateY(105%);visibility:hidden;transition:transform .26s cubic-bezier(.2,.8,.2,1),visibility 0s .26s}
+ body.adm.fd-open #filDrawer{transform:none;visibility:visible;transition:transform .26s cubic-bezier(.2,.8,.2,1),visibility 0s}
  #filDrawer .fd-grip{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
  #filDrawer .fd-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
  #filDrawer .fd-top b{font-size:17px}
@@ -1331,6 +1331,18 @@ body.adm:not(.lectura) #v-ops .sc.bad{background:color-mix(in srgb,var(--badbg) 
 .th-box{margin:12px 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}
 .th-h{font-size:14px;font-weight:700;color:var(--ink)}.th-n{font-size:11.5px;color:var(--mute);margin:2px 0 6px}
 @media(max-width:700px){.th-r{grid-template-columns:minmax(78px,110px) 1fr 52px;gap:8px}.th-l{font-size:11px}}
+/* Estadísticas en pestañas (rediseño): título sin tarjeta, pestañas y barra de viajes por hora dentro de la tabla */
+.est-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 10px}
+.est-top h2{margin:0;font-size:18px}.est-top .est-nota{margin:2px 0 0}
+.est-tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);margin:0 0 14px;scrollbar-width:none}
+.est-tabs::-webkit-scrollbar{display:none}
+.est-tabs button{flex:none;border:0;background:transparent;color:var(--mute);font:inherit;font-size:14px;font-weight:600;padding:10px 14px;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
+.est-tabs button.on{color:var(--ink);border-bottom-color:#e67e33}
+.est-mb{display:inline-block;width:56px;height:7px;border-radius:99px;background:var(--seg);vertical-align:middle;margin-right:8px;overflow:hidden}
+.est-mb i{display:block;height:100%;border-radius:99px;background:var(--mute)}
+td.est-ok .est-mb i{background:var(--ok)}td.est-warn .est-mb i{background:var(--warn)}td.est-bad .est-mb i{background:var(--bad)}
+#estBox .est-panel>.card{margin-bottom:14px}
+@media(max-width:700px){.est-mb{display:block;margin:0 0 3px}body.adm #estBox .card.est-fil{display:none!important}.est-tabs button{padding:9px 12px;font-size:13.5px}}
 /* Filtros de Estadísticas en la hoja principal (ya no en el menú lateral): barra fina, estilo Base44 */
 body.adm:not(.lectura) nav .navfil,body.adm:not(.lectura) nav .navchev{display:none!important}
 @media(min-width:701px){
@@ -1880,7 +1892,7 @@ function pintaFiltrosEst(){
   const d=document.getElementById('fdBody');if(d)setHtml(d,S.tab==='est'?'<div class="est-fil">'+(S.estFilHtml||'').replace('<h3>FILTROS</h3>','')+'</div>':'')
 }
 function filDrawerCrear(){
-  if(!soloLeer()||document.getElementById('filDrawer'))return;
+  if(document.getElementById('filDrawer'))return;
   const bg=document.createElement('div');bg.id='filBg';document.body.appendChild(bg);
   const fab=document.createElement('button');fab.id='filFab';fab.type='button';fab.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Filtros';document.body.appendChild(fab);
   const d=document.createElement('div');d.id='filDrawer';d.setAttribute('role','dialog');d.setAttribute('aria-label','Filtros');d.innerHTML='<div class="fd-grip"></div><div class="fd-top"><b>Filtros</b><button type="button" class="fd-x" data-fd="x">Listo</button></div><div id="fdBody"></div>';document.body.appendChild(d);
@@ -2224,8 +2236,9 @@ function estHbars(rows,label,value,valueText,meta,color){
 function estTbl(head,rows,cols,opt){
   opt=opt||{};
   return`<div class="scroll"><table class="est-t${opt.cls?' '+opt.cls:''}"><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${
-    rows.length?rows.map(r=>`<tr>${cols.map(([k,fm,tone])=>{const t=tone&&tone(r);return`<td${t?` class="est-${t}"`:''}>${esc(fm(r[k]))}</td>`}).join('')}</tr>`).join(''):`<tr><td colspan="${head.length}" class="empty" style="text-align:center">Sin datos con estos filtros</td></tr>`}</tbody></table></div>`;
+    rows.length?rows.map(r=>`<tr>${cols.map(([k,fm,tone,raw])=>{const t=tone&&tone(r);return`<td${t?` class="est-${t}"`:''}>${raw?fm(r[k]):esc(fm(r[k]))}</td>`}).join('')}</tr>`).join(''):`<tr><td colspan="${head.length}" class="empty" style="text-align:center">Sin datos con estos filtros</td></tr>`}</tbody></table></div>`;
 }
+const estBarV=v=>`<span class="est-mb"><i style="width:${Math.max(0,Math.min(100,v/EST_VPH*100))}%"></i></span>${estF2(v)}`;
 const estKpi=(t,v,tag,nota,e)=>`<div class="est-k${e?' '+e:''}"><div>${t}</div><b>${v}</b><span class="tag">${tag||''}</span><div class="nota">${nota}</div></div>`;
 /* Tarjetas de la pestaña Estadísticas (diseño de Lovable "Stat Card Studio"): franja de color, ícono, número grande, barra de avance y etiqueta de semáforo */
 const SC_IC={
@@ -2527,9 +2540,9 @@ function renderEst_(){
 
   const origen=S.est.hist?`Datos: ${estF(S.est.app)} viajes de la app${S.est.hist?` y ${estF(S.est.hist)} del formulario anterior${S.est.corte?' (hasta antes del '+estFd(S.est.corte)+')':''}`:''}. `:`Datos: ${estF(S.est.app)} viajes de la app. `;
   const HP=vivo?['Placa','Viajes','Viajes/hora','Esperado ahora','Faltan al cierre','% de la meta']:['Placa','Turnos','Viajes','Viajes/hora','Por turno','Faltan por turno','% de la meta'];
-  const CP=vivo?[['unit',s=>s],['viajes',estF],['vph',estF2,tonoVph],['esperado',estF1],['faltan_turno',estF1,tonoVph],['pct_meta',estPf]]:[['unit',s=>s],['turnos',estF],['viajes',estF],['vph',estF2,tonoVph],['viajes_turno',estF1],['faltan_turno',estF1,tonoVph],['pct_meta',estPf,tonoVph]];
+  const CP=vivo?[['unit',s=>s],['viajes',estF],['vph',estBarV,tonoVph,1],['esperado',estF1],['faltan_turno',estF1,tonoVph],['pct_meta',estPf]]:[['unit',s=>s],['turnos',estF],['viajes',estF],['vph',estBarV,tonoVph,1],['viajes_turno',estF1],['faltan_turno',estF1,tonoVph],['pct_meta',estPf,tonoVph]];
   const HC=vivo?['Chofer','Viajes','Viajes/hora','Esperado ahora','Faltan al cierre','Ciclo mediano','Con demora']:['Chofer','Viajes','Turnos','Por turno','Faltan por turno','Ciclo mediano','Con demora'];
-  const CC=vivo?[['chofer',s=>s],['viajes',estF],['vph',estF2,tonoVph],['esperado',estF1],['faltan_turno',estF1,tonoVph],['mediana_min',estMin],['pct_demora',estPf]]:[['chofer',s=>s],['viajes',estF],['turnos',estF],['viajes_turno',estF1],['faltan_turno',estF1,tonoVph],['mediana_min',estMin],['pct_demora',estPf]];
+  const CC=vivo?[['chofer',s=>s],['viajes',estF],['vph',estBarV,tonoVph,1],['esperado',estF1],['faltan_turno',estF1,tonoVph],['mediana_min',estMin],['pct_demora',estPf]]:[['chofer',s=>s],['viajes',estF],['turnos',estF],['viajes_turno',estF1],['faltan_turno',estF1,tonoVph],['mediana_min',estMin],['pct_demora',estPf]];
 
   const filInner=`
     <label>Desde<input type="date" data-f="desde" value="${esc(p.desde||'')}"${vivo||hist?' disabled':''}></label>
@@ -2544,38 +2557,36 @@ function renderEst_(){
   // enfocar de nuevo el campo que se estaba usando
   const wlSc=(box.querySelector('.wl-box')||{}).scrollTop||0;
   const ae=document.activeElement,foco=ae&&(box.contains(ae)||(ae.closest&&ae.closest('#navFil,#filDrawer')))?ae.dataset.f:null;
-  box.innerHTML=`
-  <div class="card est-head hb"><div class="row" style="justify-content:space-between;align-items:center;gap:12px">
-    <div><h2 style="margin:0">Estadísticas</h2><div class="est-nota" style="margin:3px 0 0">Movimientos y ciclo${S.estBusy?' · actualizando…':''}</div></div>
-    <button class="btn sm" data-act="reload"${S.estBusy?' disabled':''}>Actualizar</button></div></div>
-  ${S.est.aviso?`<div class="banner" style="margin-bottom:16px">${esc(S.est.aviso)}</div>`:''}
-  <div class="card est-fil">
-${filInner}  </div>
-  <h2 class="sc-sec">Operación</h2>
-  <div class="sc-grid s2">
+const PAN={
+    res:()=>`<div class="sc-grid s2">
     ${estSc('Viajes',estF(sel.length),'','Movimientos registrados con los filtros actuales','',null,'route')}
     ${estSc('Duración del viaje',estMin(estDmed(sel)),'','Mediana, de inicio de carga a fin de descarga','',null,'timer')}
     ${estSc('Con demora',sel.length?estPf(estPdem(sel)):'—','','Viajes con demora de grúa, de máquina, espera en fila, demora en descarga o en el muelle','',null,'alert')}
-    ${estSc('Tiempo parado',estHm(parTot),'',estF(parSel.length)+' paradas de la unidad por causa nuestra',parTot?'warn':'',null,'pause')}
     ${estSc('Horas perdidas (terminal)',estHm(ptTot),'',ptCic.length?estF(ptExc.length)+' de '+estF(ptCic.length)+' ciclos pasaron de 30 min':'Aún no hay ciclos medidos',ptTot?'warn':'',null,'hourglass')}
   </div>
-  ${estTramosHtml(sel,p,Wfull)}
-  ${vivo||hist?'':estProdSemHtml(all,p,ult)}
   <section class="card"><h2>${hTit}</h2><div class="est-nota">${hNota}</div>${chart}</section>
-  ${vivo?'':`<section class="card"><h2>${hist?'Tendencia mensual':'Tendencia semanal'}</h2><div class="est-nota">${hist?'Mes a mes. Respeta los filtros de placa, chofer y turno. El último punto, hueco, es el mes en curso':'Semana a semana. Respeta los filtros de placa, chofer y turno. El último punto, hueco, es la semana en curso o incompleta'}</div>
-    <div class="est-g2"><div><div class="est-sub2">Ciclo mediano por viaje, en minutos. Línea punteada: meta de 30</div>${tend[0]}</div><div><div class="est-sub2">Viajes con demora, como parte del total</div>${tend[1]}</div></div></section>`}
-  ${meses}
-  <section class="card"><h2>Viajes por hora por placa</h2><div class="est-nota">${vivo?'Ritmo desde el inicio del turno, con un máximo de 11 horas. La marca vertical es la meta de 2 viajes por hora':'Promedio en turnos completos de 11 horas. La marca vertical es la meta de 2 viajes por hora'}</div>${estHbars(placas,r=>r.unit,r=>r.vph,r=>estF2(r.vph)+' por hora',EST_VPH,r=>EST_BARRA[estEst(r.vph/EST_VPH)])}</section>
+    ${vivo?'':`<section class="card"><h2>${hist?'Tendencia mensual':'Tendencia semanal'}</h2><div class="est-nota">${hist?'Mes a mes. Respeta los filtros de placa, chofer y turno. El último punto, hueco, es el mes en curso':'Semana a semana. Respeta los filtros de placa, chofer y turno. El último punto, hueco, es la semana en curso o incompleta'}</div>
+    <div class="est-g2"><div><div class="est-sub2">Ciclo mediano por viaje, en minutos. Línea punteada: meta de 30</div>${tend[0]}</div><div><div class="est-sub2">Viajes con demora, como parte del total</div>${tend[1]}</div></div></section>`}`,
+    tie:()=>`${estTramosHtml(sel,p,Wfull)}
+  <section class="card"><h2>Tipo de movimiento</h2><div class="est-nota">Porteo: muelle y T1. Traslado: muelle o T1 con T2, T3 y T4, y entre terminales. Movimiento interno: mismo terminal de origen y destino. Napotec: muelle o T1 hacia R8. Novedad: cualquier otra combinación</div>${estTbl(['Tipo','Viajes','% del total','Ciclo mediano'],tipos,[['tipo',s=>s],['viajes',estF],['pct',estPf],['mediana_min',estMin]])}</section>`,
+    ren:()=>`${vivo?'':`<section class="card"><h2>Por turno</h2><div class="est-nota">Diurno frente a nocturno</div>${estTbl(['Turno','Viajes','Ciclo mediano','Con demora'],grupo('turno',(a,b)=>b.viajes-a.viajes),CG)}</section>`}
   <section class="card"><h2>Avance frente a la meta, por placa</h2><div class="est-nota">${vivo?'Esperado ahora = 2 viajes por cada hora transcurrida. Faltan al cierre = 22 menos los viajes de hoy':'Meta: 22 viajes por turno (2 por hora en 11 horas). Faltan = 22 menos el promedio de viajes por turno'}</div>${estTbl(HP,placas,CP)}</section>
-    <section class="card"><h2>Tipo de movimiento</h2><div class="est-nota">Porteo: muelle y T1. Traslado: muelle o T1 con T2, T3 y T4, y entre terminales. Movimiento interno: mismo terminal de origen y destino. Napotec: muelle o T1 hacia R8. Novedad: cualquier otra combinación</div>${estTbl(['Tipo','Viajes','% del total','Ciclo mediano'],tipos,[['tipo',s=>s],['viajes',estF],['pct',estPf],['mediana_min',estMin]])}</section>
-  <section class="card"><h2>Horas perdidas por el terminal</h2><div class="est-nota">Cada ciclo (del inicio de un viaje al inicio del siguiente de la misma unidad) debe durar ${EST_CICLO} min. Lo que pasa de eso es tiempo perdido y se reparte por la causa que el chofer marcó en ese viaje. No entran los ciclos con parada ni relevo en medio: esas son causas nuestras. ${ptExc.length?estF(ptExc.length)+' de '+estF(ptCic.length)+' ciclos pasaron de '+EST_CICLO+' min: '+estHm(ptTot)+' perdidas, '+estPf(ptTot/(ptBase||1))+' del tiempo de ciclo.':'Aún no hay ciclos que pasen de '+EST_CICLO+' min con estos filtros.'}${ptAtip?' Se dejan fuera '+estF(ptAtip)+(ptAtip===1?' ciclo':' ciclos')+' de más de 4 horas (cortes en la operación, no viajes seguidos).':''}</div>${estHbars(puerto,r=>r.causa,r=>r.min,r=>estHm(r.min)+' · '+estPf(r.pct),0,null)}${puerto.length?estTbl(['Causa','Ciclos','Horas perdidas','Promedio por ciclo','% del tiempo'],puerto,[['causa',x=>x],['ciclos',estF],['min',estHm],['prom',estHm],['pct',estPf]]):''}</section>
-  <section class="card"><h2>Paradas técnicas por parte de nosotros</h2><div class="est-nota">Tiempo que la unidad estuvo parada por causa propia (avería, rescate, sin unidad de relevo, combustible...). ${parSel.length?estF(parSel.length)+' paradas, '+estHm(parTot)+' en total.':'Aún no hay paradas con estos filtros.'}</div>${estHbars(propias,r=>r.motivo,r=>r.min,r=>estHm(r.min)+' · '+estPf(r.pct),0,null)}${propias.length?estTbl(['Motivo','Paradas','Tiempo total','Promedio','% del tiempo'],propias,[['motivo',x=>x],['paradas',estF],['min',estHm],['prom',estHm],['pct',estPf]]):''}</section>
-  ${vivo?'':`<div class="est-g2 est-g2c">
-    <section class="card"><h2>Por turno</h2><div class="est-nota">Diurno frente a nocturno</div>${estTbl(['Turno','Viajes','Ciclo mediano','Con demora'],grupo('turno',(a,b)=>b.viajes-a.viajes),CG)}</section>
-    ${hist?'':`<section class="card"><h2>Viajes por semana</h2><div class="est-nota">Por número de semana del año; la última puede estar en curso</div>${estTbl(['Semana','Viajes','Ciclo mediano','Con demora'],grupo('sl',(a,b)=>a.d<b.d?-1:1),CG)}</section>`}
-  </div>`}
-  <section class="card"><h2>Por chofer</h2><div class="est-nota">${vivo?'Ordenado por viajes, en el turno en curso':'Ordenado por viajes. Turnos, viajes por turno y faltantes cuentan solo turnos completos de cada chofer, contra la meta de 22'}</div>${estTbl(HC,choferes,CC)}</section>
-  ${rank}
+  <section class="card"><h2>Por chofer</h2><div class="est-nota">${vivo?'Ordenado por viajes, en el turno en curso':'Ordenado por viajes. Turnos, viajes por turno y faltantes cuentan solo turnos completos de cada chofer, contra la meta de 22'}</div>${estTbl(HC,choferes,CC)}</section>`,
+    per:()=>`<section class="card"><h2>Horas perdidas por el terminal</h2><div class="est-nota">Cada ciclo (del inicio de un viaje al inicio del siguiente de la misma unidad) debe durar ${EST_CICLO} min. Lo que pasa de eso es tiempo perdido y se reparte por la causa que el chofer marcó en ese viaje. No entran los ciclos con parada ni relevo en medio: esas son causas nuestras. ${ptExc.length?estF(ptExc.length)+' de '+estF(ptCic.length)+' ciclos pasaron de '+EST_CICLO+' min: '+estHm(ptTot)+' perdidas, '+estPf(ptTot/(ptBase||1))+' del tiempo de ciclo.':'Aún no hay ciclos que pasen de '+EST_CICLO+' min con estos filtros.'}${ptAtip?' Se dejan fuera '+estF(ptAtip)+(ptAtip===1?' ciclo':' ciclos')+' de más de 4 horas (cortes en la operación, no viajes seguidos).':''}</div>${estHbars(puerto,r=>r.causa,r=>r.min,r=>estHm(r.min)+' · '+estPf(r.pct),0,null)}${puerto.length?estTbl(['Causa','Ciclos','Horas perdidas','Promedio por ciclo','% del tiempo'],puerto,[['causa',x=>x],['ciclos',estF],['min',estHm],['prom',estHm],['pct',estPf]]):''}</section>
+  <section class="card"><h2>Paradas técnicas por parte de nosotros</h2><div class="est-nota">Tiempo que la unidad estuvo parada por causa propia (avería, rescate, sin unidad de relevo, combustible...). ${parSel.length?estF(parSel.length)+' paradas, '+estHm(parTot)+' en total.':'Aún no hay paradas con estos filtros.'}</div>${estHbars(propias,r=>r.motivo,r=>r.min,r=>estHm(r.min)+' · '+estPf(r.pct),0,null)}${propias.length?estTbl(['Motivo','Paradas','Tiempo total','Promedio','% del tiempo'],propias,[['motivo',x=>x],['paradas',estF],['min',estHm],['prom',estHm],['pct',estPf]]):''}</section>`,
+    sem:()=>`${meses}
+  ${vivo||hist?'':estProdSemHtml(all,p,ult)}
+  ${rank||'<div class="empty">Sin datos con estos filtros</div>'}`
+  };
+  const TABS=[['res','Resumen'],['tie','Tiempos'],['ren','Rendimiento'],['per','Pérdidas'],['sem','Semanas']],tab=PAN[p.tab]?p.tab:'res';
+  box.innerHTML=`
+  <div class="est-top"><div><h2>Estadísticas</h2><div class="est-nota">Movimientos y ciclo${S.estBusy?' · actualizando…':''}</div></div>
+    <button class="btn sm" data-act="reload"${S.estBusy?' disabled':''}>Actualizar</button></div>
+  ${S.est.aviso?`<div class="banner" style="margin-bottom:16px">${esc(S.est.aviso)}</div>`:''}
+  <div class="card est-fil">
+${filInner}  </div>
+  <div class="est-tabs" role="tablist">${TABS.map(([k,t])=>`<button type="button" role="tab" aria-selected="${k===tab}" class="${k===tab?'on':''}" data-act="tab" data-t="${k}">${t}</button>`).join('')}</div>
+  <div class="est-panel" role="tabpanel">${PAN[tab]()}</div>
   <p class="est-nota">${origen}El ciclo se mide del inicio de un viaje al inicio del siguiente de la misma unidad, en el mismo turno y sin paradas ni relevos en medio; el último viaje del turno no tiene ciclo. ${vivo?'El turno en curso se toma de la hora de Ecuador: diurno de 7:00 a 19:00 y nocturno de 19:00 a 7:00. ':'El día operativo más reciente (en curso) no entra en los viajes por hora ni en los faltantes. Con filtro de chofer, cada placa solo cuenta los viajes de ese chofer. '}${hist?'Modo histórico: junta todos los viajes y compara mes contra mes; ignora los filtros de fecha y de semana. ':''}El tipo de movimiento sale de origen y destino.</p>`;
   const wlB=box.querySelector('.wl-box');if(wlB&&wlSc)wlB.scrollTop=wlSc;
   pintaFiltrosEst();
@@ -2882,6 +2893,7 @@ function renderFac_(){
     const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
     if(a==='vivo'){estP.vivo=estP.vivo?null:'1';estP.hist=null}
     else if(a==='hist'){estP.hist=estP.hist?null:'1';estP.vivo=null}
+    else if(a==='tab'){estP.tab=b.dataset.t}
     else if(a==='reset'){['desde','hasta','semana','turno','placa','chofer'].forEach(k=>estP[k]=null)}
     else if(a==='reload'){S.estErr='';S.estFail=0;loadEst();return}
     else if(a==='cmpcarga'){ccCargar('').then(()=>renderEst());renderEst();return}
