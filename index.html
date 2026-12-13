@@ -470,26 +470,27 @@ html,body{overflow-x:clip;max-width:100%}
 .cch details>summary::-webkit-details-marker{display:none}
 .cch .cch-sm{min-width:0}
 .cch h2{margin:0 0 1px;font-size:14px}
-.cch .cch-ch{flex:none;width:18px;height:18px;color:var(--mute);transition:transform .15s}
+.cch .cch-ch{flex:none;width:16px;height:16px;color:var(--mute);transition:transform .15s}
 .cch details[open]>summary .cch-ch{transform:rotate(180deg)}
 .cch details>summary:focus-visible{outline:2px solid var(--acc);outline-offset:4px;border-radius:6px}
-.cch .cch-t{font-size:13.5px;font-weight:600;color:var(--ink);margin:0 0 4px}
-.cch .cch-s{font-size:11.5px;color:var(--mute);margin:0}
+.cch .cch-t{font-size:12.5px;font-weight:500;color:var(--mute);margin:0 0 2px}
+.cch .cch-s{font-size:11px;color:var(--mute);margin:2px 0 0}
+.cch details[open] svg{margin-top:6px}
 .cch svg{width:100%;height:auto;display:block;overflow:visible}
-.cch .zok{fill:var(--okbg)}.cch .zbad{fill:var(--badbg)}
-.cch .gl{stroke:var(--line);stroke-width:1;opacity:.7}
-.cch .ax{fill:var(--mute);font-size:11px}
-.cch .nc{fill:var(--mute);font-size:10px}
-.cch .nc.uno{opacity:.75;font-style:italic}
-.cch .vl{fill:var(--ink);font-size:11.5px;font-weight:700;text-anchor:middle}
-.cch .enc{fill:var(--mute);font-size:10px;text-anchor:middle;font-style:italic}
-.cch .mt{stroke:var(--warn);stroke-width:1.2;stroke-dasharray:5 4}
-.cch .mtx{fill:var(--warn);font-size:10.5px;text-anchor:start}
-.cch .ln{fill:none;stroke:var(--mute);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.cch .ln.d{stroke-dasharray:4 4}
-.cch .p-ok{fill:var(--ok);stroke:var(--card);stroke-width:2}
-.cch .p-bad{fill:var(--bad);stroke:var(--card);stroke-width:2}
-.cch .p-now{fill:var(--card);stroke-width:2.5}
+.cch .gl{stroke:var(--line);stroke-width:1;stroke-dasharray:3 3;opacity:.8}
+.cch .ax{fill:var(--mute);font-size:10px}
+.cch .ax.h.on{fill:var(--ink);font-weight:700}
+.cch .nc{fill:var(--mute);font-size:9px;opacity:.8}
+.cch .nc.uno{font-style:italic}
+.cch .vl{fill:var(--ink);font-size:10.5px;font-weight:700;text-anchor:middle}
+.cch .enc{fill:var(--mute);font-size:9px;font-weight:400;font-style:italic}
+.cch .mt{stroke:#e67e33;stroke-width:1;stroke-dasharray:4 3;opacity:.9}
+.cch .mtx{fill:#e67e33;font-size:9.5px;font-weight:600}
+.cch .ln{fill:none;stroke:#20385a;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.cch .ln.d{stroke-dasharray:3 4;opacity:.6}
+.cch .p-ok{fill:var(--ok);stroke:var(--card);stroke-width:1.5}
+.cch .p-bad{fill:var(--bad);stroke:var(--card);stroke-width:1.5}
+.cch .p-now{fill:var(--card);stroke-width:2}
 .cch .p-now.ok{stroke:var(--ok)}.cch .p-now.bad{stroke:var(--bad)}
 /* Operación en pantalla grande: las 10 asignaciones caben sin bajar */
 @media(min-width:901px){
@@ -3223,22 +3224,33 @@ function renderCicloHora(tt){
   const fin2=()=>{const d=box.querySelector('details');if(d)d.addEventListener('toggle',()=>saveLocal('cchOpen',d.open?'1':'0'))};
   if(!all.length){box.hidden=false;box.innerHTML=cab('Aún sin ciclos en el turno '+esc(cur.turno.toLowerCase()),'');fin2();return}
   const con=hs.filter(h=>g[h].length),nRoj=con.filter(h=>prom(g[h])>META_CICLO).length;
-  box.hidden=false;const nar=innerWidth<=700,W=nar?360:Math.max(560,Math.min(1600,(box.clientWidth||720)-28)),H=nar?210:158,L=30,R=nar?46:66,T=nar?28:30,Bm=nar?44:38,pw=W-L-R,ph=H-T-Bm,bw=pw/hs.length;   // en PC el ancho del dibujo = ancho real de la tarjeta (1 unidad = 1 px): ancho y bajo, como las tarjetas de arriba
-  const mx=Math.max(META_CICLO*1.3,Math.max(...con.map(h=>prom(g[h])))*1.15),Y=ms=>T+ph-ph*ms/mx,X=i=>L+i*bw+bw/2;
+  box.hidden=false;const nar=innerWidth<=700,W=nar?360:Math.max(560,Math.min(1600,(box.clientWidth||720)-28)),H=nar?132:104,L=nar?24:28,R=8,T=nar?18:20,Bm=nar?30:28,pw=W-L-R,ph=H-T-Bm,bw=pw/hs.length;   // gráfico bajo y fino (estilo Base44): 1 unidad = 1 px
+  const mx=Math.max(META_CICLO*1.25,Math.max(...con.map(h=>prom(g[h])))*1.12),Y=ms=>T+ph-ph*ms/mx,X=i=>L+i*bw+bw/2;
   const mm=ms=>Math.round(ms/60000),cls=a=>a>META_CICLO?'bad':'ok';
-  const paso=mx>3600000?1800000:mx>2400000?900000:600000;
-  let svg=`<rect class="zbad" x="${L}" y="${T}" width="${pw}" height="${Y(META_CICLO)-T}"/><rect class="zok" x="${L}" y="${Y(META_CICLO)}" width="${pw}" height="${T+ph-Y(META_CICLO)}"/>`;
-  for(let t=0;t<=mx;t+=paso)svg+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}"/><text class="ax" x="${L-5}" y="${Y(t)+4}" text-anchor="end">${mm(t)}</text>`;
-  svg+=`<line class="mt" x1="${L}" x2="${W-R}" y1="${Y(META_CICLO)}" y2="${Y(META_CICLO)}"/><text class="mtx" x="${W-R+5}" y="${Y(META_CICLO)+4}">Meta ${mm(META_CICLO)}${nar?'':' min'}</text>`;
+  const paso=mx>3600000?1800000:mx>1800000?1800000:900000;
+  const suave=q=>{   // curva suave sin pasarse de los puntos vecinos
+    if(q.length<2)return'';let d=`M${X(q[0].i)},${Y(q[0].a)}`;
+    for(let k=0;k<q.length-1;k++){
+      const p0=q[Math.max(0,k-1)],p1=q[k],p2=q[k+1],p3=q[Math.min(q.length-1,k+2)];
+      const c=(v,lo,hi)=>Math.min(Math.max(v,Math.min(lo,hi)),Math.max(lo,hi));
+      const c1x=X(p1.i)+(X(p2.i)-X(p0.i))/6,c1y=c(Y(p1.a)+(Y(p2.a)-Y(p0.a))/6,Y(p1.a),Y(p2.a));
+      const c2x=X(p2.i)-(X(p3.i)-X(p1.i))/6,c2y=c(Y(p2.a)-(Y(p3.a)-Y(p1.a))/6,Y(p1.a),Y(p2.a));
+      d+=` C${c1x},${c1y} ${c2x},${c2y} ${X(p2.i)},${Y(p2.a)}`;
+    }
+    return d;
+  };
+  let svg='';
+  for(let t=0;t<=mx;t+=paso)svg+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}"/><text class="ax" x="${L-6}" y="${Y(t)+3.5}" text-anchor="end">${mm(t)}</text>`;
+  svg+=`<line class="mt" x1="${L}" x2="${W-R}" y1="${Y(META_CICLO)}" y2="${Y(META_CICLO)}"/><text class="mtx" x="${W-R-2}" y="${Y(META_CICLO)+11}" text-anchor="end">Meta ${mm(META_CICLO)} min</text>`;
   const pts=hs.map((h,i)=>({h,i,a:prom(g[h]),n:g[h].length})),vis=pts.filter(q=>q.a!=null),fin=vis.filter(q=>q.h!==hNow),act=vis.find(q=>q.h===hNow);
-  if(fin.length>1)svg+=`<polyline class="ln" points="${fin.map(q=>X(q.i)+','+Y(q.a)).join(' ')}"/>`;
+  if(fin.length>1)svg+=`<path class="ln" d="${suave(fin)}"/>`;
   if(act&&fin.length){const q=fin[fin.length-1];svg+=`<line class="ln d" x1="${X(q.i)}" y1="${Y(q.a)}" x2="${X(act.i)}" y2="${Y(act.a)}"/>`}
   pts.forEach(q=>{
     const hh=String(q.h).padStart(2,'0'),x=X(q.i),now=q.h===hNow;
-    svg+=`<text class="ax" x="${x}" y="${H-22}" text-anchor="middle"${now?' font-weight="700"':''}>${hh}h</text><text class="nc${q.n===1?' uno':''}" x="${x}" y="${H-8}" text-anchor="middle">${nar?(q.n||'–'):(q.n?q.n+(q.n===1?' ciclo':' ciclos'):'sin ciclos')}</text>`;
+    svg+=`<text class="ax h${now?' on':''}" x="${x}" y="${H-14}" text-anchor="middle">${hh}h</text><text class="nc${q.n===1?' uno':''}" x="${x}" y="${H-3}" text-anchor="middle">${nar?(q.n||'–'):(q.n?q.n+(q.n===1?' ciclo':' ciclos'):'sin ciclos')}</text>`;
     if(q.a==null)return;
     const tip=`${hh}:00 · ciclo promedio ${fdur(q.a)} · ${q.n} ciclo${q.n===1?'':'s'}${now?' (hora en curso, puede cambiar)':''}`;
-    svg+=`<g><title>${tip}</title><circle class="${now?'p-now '+cls(q.a):'p-'+cls(q.a)}" cx="${x}" cy="${Y(q.a)}" r="${now?6:5.5}"/><text class="vl" x="${x}" y="${Y(q.a)-11}">${mm(q.a)}</text>${now?`<text class="enc" x="${x}" y="${Y(q.a)-24}">en curso</text>`:''}</g>`;
+    svg+=`<g><title>${tip}</title><circle class="${now?'p-now '+cls(q.a):'p-'+cls(q.a)}" cx="${x}" cy="${Y(q.a)}" r="${now?4:3.6}"/><text class="vl" x="${x}" y="${Y(q.a)-8}">${mm(q.a)}${now&&!nar?'<tspan class="enc"> · en curso</tspan>':''}</text></g>`;
   });
   box.hidden=false;
   box.innerHTML=cab(`${nRoj} de ${con.length} hora${con.length===1?'':'s'} sobre la meta · promedio del turno ${fdur(tot)}`,`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ciclo promedio por hora del turno">${svg}</svg><p class="cch-s">Turno ${esc(cur.turno.toLowerCase())} · minutos por ciclo · ${all.length} ciclos${nar?' (número bajo la hora = ciclos de esa hora)':''}${falta?' · faltan '+falta+' h de turno':''}</p>`);fin2();
