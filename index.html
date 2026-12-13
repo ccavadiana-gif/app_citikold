@@ -949,6 +949,7 @@ table.est-t tr.tot td{font-weight:650;border-top:2px solid var(--line)}
 }
 @media(prefers-reduced-motion:reduce){body.adm,body.adm nav>button,body.adm nav .circ,body.adm nav .circ svg{transition:none}}
 
+.est-ver{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);font-weight:600}.est-ver select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
 .est-leg{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-top:6px}.est-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 #facBox .est-k b{font-size:clamp(20px,2vw,26px);white-space:nowrap}#facBox table td,#facBox table th{white-space:nowrap}
 
@@ -1677,8 +1678,11 @@ function estPrep(raw){
   return raw.map(a=>{
     const dia=a[0],hora=a[1]||'00:00',turno=estUp(a[4]),origen=estUp(a[5]),destino=estUp(a[6]),c=estCausa(estUp(a[11])),total=estDur(a[7],a[10]);
     const op=turno==='NOCTURNO'&&+hora.slice(0,2)<12?estAnt(dia):dia,w=estSem(op);
+    // tiempos por tramo (minutos, posiciones 13 a 17): espera en carga, cargando, traslado, espera en descarga, descargando; solo cuentan si están los cinco y el viaje no pasa de 240 min
+    const tm=i=>a[i]!=null&&a[i]!==''&&isFinite(+a[i])&&+a[i]>=0?+a[i]:null,tt=[13,14,15,16,17].map(tm),tOk=tt.every(x=>x!=null)&&tt.reduce((s,x)=>s+x,0)<=240;
     return{dia,hora,dia_op:op,sk:w.k,sl:w.l+(w.y!==yNow?' '+w.y:''),placa:estUp(a[3]),turno,chofer:estUp(a[2]),causa:c,origen,destino,tipo:estTipo(origen,destino),
-      ciclo:+a[12]>0?+a[12]:0,min_total:total,atipico:!isFinite(total)||total>240,demora:EST_DEM.includes(c)};
+      ciclo:+a[12]>0?+a[12]:0,min_total:total,atipico:!isFinite(total)||total>240,demora:EST_DEM.includes(c),
+      t_ok:tOk,t_ec:tOk?tt[0]:null,t_car:tOk?tt[0]+tt[1]:null,t_tra:tOk?tt[2]:null,t_ed:tOk?tt[3]:null,t_des:tOk?tt[3]+tt[4]:null};
   });
 }
 const estHm=m=>{m=Math.round(m||0);return m>=60?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min':m+' min'};
@@ -1753,6 +1757,54 @@ function estBars(rows,lab,tip,W,ceros){
     if((d.viajes||ceros)&&bw>=nv.length*6.5+2)s+=`<text x="${x+bw*.375}" y="${y(d.viajes)-6}" text-anchor="middle" class="est-val${chico?' sm':''}${d.viajes?'':' cero'}">${nv}</text>`;
   });
   return s+'</svg>';
+}
+/* Tiempos por tramo del viaje, con las marcaciones del chofer:
+   Carga = llegada a carga → salida de carga (incluye la espera antes de cargar) · Traslado = salida de carga → llegada a descarga · Descarga = llegada a descarga → salida de descarga (incluye la espera antes de descargar) */
+const EST_TR=[['car','Carga','var(--estp)'],['tra','Traslado','var(--esto)'],['des','Descarga','var(--est3,#2a9d8f)']];
+function estTramosChart(rows,W){
+  if(!rows.length)return'<div class="empty">Sin viajes con tiempos completos con estos filtros</div>';
+  const rot=rows.length>8,H=rot?290:240,B=rot?86:30,T=24,R=6,L=44,tot=r=>r.car+r.tra+r.des,max=Math.max(1,...rows.map(tot)),st=estStep(max),top=Math.ceil(max/st)*st,y=v=>H-B-(H-B-T)*v/top;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Minutos por tramo del viaje">`;
+  for(let v=0;v<=top;v+=st)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)}" dy=".32em" text-anchor="end" class="est-ax">${estF(v)}</text>`;
+  const bw=(W-L-R)/rows.length,every=rot?1:Math.max(1,Math.ceil(rows.length/Math.max(1,Math.floor((W-L)/60))));
+  rows.forEach((d,i)=>{
+    const x=L+i*bw+bw*.15,w=bw*.7;let acc=0;
+    EST_TR.forEach(([k,n,c])=>{
+      const v=d[k];if(!(v>0))return;const y0=y(acc+v),h=y(acc)-y0;
+      s+=`<rect x="${x}" y="${y0}" width="${w}" height="${Math.max(1,h-1)}" fill="${c}" data-tip="${esc(d.tip+'\n'+n+': '+estF1(v)+' min\nTotal: '+estF1(tot(d))+' min · '+estF(d.n)+' viajes')}"/>`;
+      if(h>=15&&w>=26)s+=`<text x="${x+w/2}" y="${y0+h/2}" dy=".34em" text-anchor="middle" class="est-val sm" style="fill:#fff" pointer-events="none">${estF(v)}</text>`;
+      acc+=v});
+    if(acc>0&&bw>=22)s+=`<text x="${x+w/2}" y="${y(acc)-6}" text-anchor="middle" class="est-val sm">${estF(acc)}</text>`;
+    if(i%every===0){const lx=x+w/2,ly=H-B+14;s+=rot?`<text x="${lx}" y="${ly}" text-anchor="end" transform="rotate(-40 ${lx} ${ly})" class="est-ax">${esc(d.lbl)}</text>`:`<text x="${lx}" y="${H-8}" text-anchor="middle" class="est-ax">${esc(d.lbl)}</text>`}
+  });
+  return s+'</svg>'+`<div class="est-leg">${EST_TR.map(([,n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}</div>`;
+}
+function estTramosHtml(sel,p,W){
+  const rows=sel.filter(r=>r.t_ok),fuera=sel.length-rows.length;
+  const avg=(a,k)=>a.length?a.reduce((s,r)=>s+r[k],0)/a.length:0;
+  const agg=a=>({n:a.length,car:avg(a,'t_car'),tra:avg(a,'t_tra'),des:avg(a,'t_des'),ec:avg(a,'t_ec'),ed:avg(a,'t_ed')});
+  const ver=['dia','chofer','placa'].includes(p.tramoVer)?p.tramoVer:(p.chofer?'dia':'chofer');
+  const T=agg(rows),sum=T.car+T.tra+T.des;
+  let g;
+  if(ver==='dia'){
+    const by=estGroup(rows,r=>r.dia_op),ds=[...by.keys()].sort(),dias=[];
+    if(ds.length)for(let t=Date.parse(ds[0]+'T12:00:00Z'),fin=Date.parse(ds[ds.length-1]+'T12:00:00Z');t<=fin;t+=864e5)dias.push(new Date(t).toISOString().slice(0,10));
+    g=dias.map(d=>({k:d,lbl:estFd(d).slice(0,5),tip:estFd(d),...agg(by.get(d)||[])}));
+  }else{
+    const key=ver==='chofer'?'chofer':'placa';
+    g=[...estGroup(rows,r=>r[key])].map(([k,a])=>({k,lbl:k.length>16?k.slice(0,15)+'…':k,tip:k,...agg(a)})).sort((a,b)=>(b.car+b.tra+b.des)-(a.car+a.tra+a.des));
+  }
+  const pc=v=>sum?estPf(v/sum)+' del viaje':'';
+  const card=(t,v,esp,nota,ic)=>estSc(t,rows.length?estF1(v)+' min':'—',rows.length?pc(v):'',rows.length?nota.replace('{e}',estF1(esp)):'Aún no hay viajes con tiempos completos','',rows.length&&sum?v/sum:null,ic);
+  const opt=[['chofer','Por chofer'],['dia','Por día'],['placa','Por placa']].map(([v,t])=>`<option value="${v}"${v===ver?' selected':''}>${t}</option>`).join('');
+  return`<h2 class="sc-sec">Tiempos por tramo</h2>
+  <div class="sc-grid s2">
+    ${card('Carga',T.car,T.ec,'Promedio, de la llegada a carga a la salida de carga. {e} min son espera antes de cargar','layers')}
+    ${card('Traslado',T.tra,0,'Promedio, de la salida de carga a la llegada a descarga','route')}
+    ${card('Descarga',T.des,T.ed,'Promedio, de la llegada a descarga a la salida de descarga. {e} min son espera antes de descargar','down')}
+    ${estSc('Viaje completo',rows.length?estF1(sum)+' min':'—','',rows.length?estF(rows.length)+' viajes con los tres tramos medidos':'Aún no hay viajes con tiempos completos','',null,'timer')}
+  </div>
+  <section class="card"><div class="row" style="justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0">Minutos por tramo</h2><div class="est-nota" style="margin:3px 0 0">Promedio de minutos de carga, traslado y descarga. Respeta los filtros de fecha, chofer, placa y turno${fuera?'. Se dejan fuera '+estF(fuera)+(fuera===1?' viaje':' viajes')+' sin alguna marcación o de más de 240 min':''}</div></div><label class="est-ver">Ver<select data-f="tramoVer">${opt}</select></label></div>${estTramosChart(g,W)}</section>`;
 }
 function estLine(rows,val,fmt,ref,fixed,color,picked,W,unit,enf){
   if(!rows.length)return'<div class="empty">Sin datos con estos filtros</div>';
@@ -2141,6 +2193,7 @@ ${filInner}  </div>
     ${estSc('Tiempo parado',estHm(parTot),'',estF(parSel.length)+' paradas de la unidad por causa nuestra',parTot?'warn':'',null,'pause')}
     ${estSc('Horas perdidas (terminal)',estHm(ptTot),'',ptCic.length?estF(ptExc.length)+' de '+estF(ptCic.length)+' ciclos pasaron de 30 min':'Aún no hay ciclos medidos',ptTot?'warn':'',null,'hourglass')}
   </div>
+  ${estTramosHtml(sel,p,Wfull)}
   ${vivo||hist?'':estProdSemHtml(all,p,ult)}
   <section class="card"><h2>${hTit}</h2><div class="est-nota">${hNota}</div>${chart}</section>
   ${vivo?'':`<section class="card"><h2>${hist?'Tendencia mensual':'Tendencia semanal'}</h2><div class="est-nota">${hist?'Mes a mes. Respeta los filtros de placa, chofer y turno. El último punto, hueco, es el mes en curso':'Semana a semana. Respeta los filtros de placa, chofer y turno. El último punto, hueco, es la semana en curso o incompleta'}</div>
