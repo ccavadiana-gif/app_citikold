@@ -1813,7 +1813,7 @@ function navTop(){
   if(S.navCol===undefined)S.navCol=loadLocal('opsNavCol')==='1';
   document.body.classList.toggle('navcol',!!S.navCol);
   const t=S.navCol?'Expandir menú':'Contraer menú';
-  return`<div class="navtop"><button class="circ" id="navCol" type="button" title="${t}" aria-label="${t}">${ico('chev')}</button><button class="circ" id="navOut" type="button" title="Salir" aria-label="Salir">${ico('out')}</button></div>`;
+  return`<div class="navtop"><button class="circ" id="navCol" type="button" title="${t}" aria-label="${t}">${ico('chev')}</button></div>`;
 }
 function pintaFiltrosEst(){
   const f=document.getElementById('navFil');if(f)setHtml(f,S.tab==='est'?(S.estFilHtml||''):'');
