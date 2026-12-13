@@ -1357,6 +1357,12 @@ body.adm:not(.lectura) #estBox .card.est-fil .btn:hover{color:var(--ink);border-
 .tq-pend{background:#fff8ec;border:1px solid #f1d9a8}
 .tq-pend h2{font-size:15px;margin:0 0 8px}
 .tq-pr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px}
+/* Checklist de novedades más compacto (app del chofer) */
+.ob.ck.nov{padding:6px 12px;margin:4px 0;border-radius:12px;gap:10px;font-size:15px;font-weight:600}
+.ob.ck.nov .ck-t{line-height:1.2}
+.ob.ck.nov .ck-n{font-size:10.5px}
+.ob.ck.nov input{width:22px;height:22px;border-width:2px;border-radius:6px}
+.ob.ck.nov input:checked::after{width:6px;height:11px;border-width:0 2.5px 2.5px 0}
 </style>
 </head>
 <body>
@@ -4613,7 +4619,7 @@ function jornadaHtml(t){
     lecHtml('ini',rf.km||'',rf.hor||'','de inicio','Anota lo que marca el tablero ahora.')+
     `<label class="ob ck"><span class="ck-t">Recibí la unidad con el tanque lleno</span><span class="ck-n">Lleno</span><input type="checkbox" id="tkLleno" ${rf.lleno?'checked':''} aria-label="Recibí la unidad con el tanque lleno"></label>`+
     `<label>Revise la unidad antes de salir</label><div class="mute" style="font-size:13px;margin:-2px 0 4px">Marque la casilla solo si encuentra algo mal.</div>`+
-    B.checklist.map(i=>`<label class="ob ck"><span class="ck-t">${esc(chkTxt(i))}</span><span class="ck-n">¿Novedad?</span><input type="checkbox" class="rl-nov" data-it="${esc(i)}" ${rf.items[i]==='NOV'?'checked':''} aria-label="Hay novedad: ${esc(chkTxt(i))}"></label>`).join('')+
+    B.checklist.map(i=>`<label class="ob ck nov"><span class="ck-t">${esc(chkTxt(i))}</span><span class="ck-n">¿Novedad?</span><input type="checkbox" class="rl-nov" data-it="${esc(i)}" ${rf.items[i]==='NOV'?'checked':''} aria-label="Hay novedad: ${esc(chkTxt(i))}"></label>`).join('')+
     `<label>Detalle de la novedad encontrada (obligatorio si hay alguna marcada)</label><input id="relNov" maxlength="300" value="${esc(rf.nov)}" placeholder="Ej. luz derecha apagada"><div class="ck-ac"><b>Declaración</b>Al iniciar la jornada declaro que revisé a conciencia la unidad y que anoté toda novedad que encontré.</div><div style="margin-top:14px"><div class="slide" id="slideIni"><span class="slide-t">Desliza para iniciar jornada</span><span class="slide-k" tabindex="0" role="button" aria-label="Desliza para iniciar jornada">»</span></div></div></div>`;
 }
 /* Checklist como instrucciones para el chofer. La clave guardada en la base (B.checklist) no cambia: solo el texto que se muestra */
