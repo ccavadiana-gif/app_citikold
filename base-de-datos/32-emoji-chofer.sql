@@ -1,4 +1,4 @@
--- 31 · Emoji de usuario del chofer: cada chofer elige un emoji (único, de una lista fija) que ve en su app.
+-- 32 · Emoji de usuario del chofer: cada chofer elige un emoji (único, de una lista fija) que ve en su app.
 -- Aditivo: 1 columna + 1 índice único + 3 funciones nuevas + 2 casos en api_core + 'emoji' en driver_state.
 -- No cambia nombre, cédula ni PIN: el emoji solo es un avatar. Idempotente.
 
