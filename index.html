@@ -1301,6 +1301,12 @@ body.adm:not(.lectura) #v-ops .sc.bad{background:color-mix(in srgb,var(--badbg) 
  button.rc-pc .rc-ps{font-size:10.5px;line-height:1.3;margin-top:2px}
  .rc-sum{gap:4px 16px!important;padding:12px 0!important;font-size:13px!important}
 }
+/* Minutos por tramo: gráfico fino al estilo Base44 */
+.est-leg.tr{gap:14px;font-size:11.5px;margin:10px 0 4px}.est-leg.tr i{width:8px;height:8px;border-radius:2px;margin-right:5px}.est-leg.tr .trn{opacity:.8}
+.trg{stroke:var(--line);stroke-width:1;stroke-dasharray:3 3;opacity:.85}
+.est-ax.tra{font-size:10px}
+.est-val.sm.trv{font-size:9.5px;fill:#fff;font-weight:600}
+.est-val.sm.trt{font-size:10px;font-weight:600;fill:var(--mute)}
 /* Minutos por tramo y ruta (Turnos y cierre descargable): barras horizontales finas */
 .th{display:grid;gap:7px;margin-top:8px}
 .th-r{display:grid;grid-template-columns:minmax(96px,150px) 1fr 64px;align-items:center;gap:10px}
@@ -2077,21 +2083,23 @@ function estBars(rows,lab,tip,W,ceros){
 const EST_TR=[['car','Carga','var(--estp)'],['tra','Recorrido','var(--esto)'],['des','Descarga','var(--est3,#2a9d8f)']];
 function estTramosChart(rows,W){
   if(!rows.length)return'<div class="empty">Sin viajes con tiempos completos con estos filtros</div>';
-  const rot=rows.length>8,H=rot?290:240,B=rot?86:30,T=24,R=6,L=44,tot=r=>r.car+r.tra+r.des,max=Math.max(1,...rows.map(tot)),st=estStep(max),top=Math.ceil(max/st)*st,y=v=>H-B-(H-B-T)*v/top;
+  const rot=rows.length>8,H=rot?252:188,B=rot?82:26,T=20,R=6,L=32,tot=r=>r.car+r.tra+r.des,max=Math.max(1,...rows.map(tot)),st=estStep(max),top=Math.ceil(max/st)*st,y=v=>H-B-(H-B-T)*v/top;
   let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Minutos por tramo del viaje">`;
-  for(let v=0;v<=top;v+=st)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)}" dy=".32em" text-anchor="end" class="est-ax">${estF(v)}</text>`;
+  for(let v=0;v<=top;v+=st)s+=`<line class="trg" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)}" dy=".32em" text-anchor="end" class="est-ax tra">${estF(v)}</text>`;
   const bw=(W-L-R)/rows.length,every=rot?1:Math.max(1,Math.ceil(rows.length/Math.max(1,Math.floor((W-L)/60))));
+  const redTop=(x,y0,w,h,r)=>{r=Math.min(r,h,w/2);return`M${x},${y0+h}V${y0+r}Q${x},${y0} ${x+r},${y0}H${x+w-r}Q${x+w},${y0} ${x+w},${y0+r}V${y0+h}Z`};
   rows.forEach((d,i)=>{
-    const x=L+i*bw+bw*.15,w=bw*.7;let acc=0;
-    EST_TR.forEach(([k,n,c])=>{
-      const v=d[k];if(!(v>0))return;const y0=y(acc+v),h=y(acc)-y0;
-      s+=`<rect x="${x}" y="${y0}" width="${w}" height="${Math.max(1,h-1)}" fill="${c}" data-tip="${esc(d.tip+'\n'+n+': '+estF1(v)+' min\nTotal: '+estF1(tot(d))+' min · '+estF(d.n)+' viajes')}"/>`;
-      if(h>=15&&w>=26)s+=`<text x="${x+w/2}" y="${y0+h/2}" dy=".34em" text-anchor="middle" class="est-val sm" style="fill:#fff" pointer-events="none">${estF(v)}</text>`;
+    const w=Math.min(bw*.6,44),x=L+i*bw+(bw-w)/2;let acc=0;
+    const ult=EST_TR.reduce((u,[k],j)=>d[k]>0?j:u,-1);
+    EST_TR.forEach(([k,n,c],j)=>{
+      const v=d[k];if(!(v>0))return;const y0=y(acc+v),h=y(acc)-y0,hh=Math.max(1,h-1),dt=`data-tip="${esc(d.tip+'\n'+n+': '+estF1(v)+' min\nTotal: '+estF1(tot(d))+' min · '+estF(d.n)+' viajes')}"`;
+      s+=j===ult?`<path d="${redTop(x,y0,w,hh,4)}" fill="${c}" ${dt}/>`:`<rect x="${x}" y="${y0}" width="${w}" height="${hh}" fill="${c}" ${dt}/>`;
+      if(h>=13&&w>=22)s+=`<text x="${x+w/2}" y="${y0+h/2}" dy=".34em" text-anchor="middle" class="est-val sm trv" pointer-events="none">${estF(v)}</text>`;
       acc+=v});
-    if(acc>0&&bw>=22)s+=`<text x="${x+w/2}" y="${y(acc)-6}" text-anchor="middle" class="est-val sm">${estF(acc)}</text>`;
-    if(i%every===0){const lx=x+w/2,ly=H-B+14;s+=rot?`<text x="${lx}" y="${ly}" text-anchor="end" transform="rotate(-40 ${lx} ${ly})" class="est-ax">${esc(d.lbl)}</text>`:`<text x="${lx}" y="${H-8}" text-anchor="middle" class="est-ax">${esc(d.lbl)}</text>`}
+    if(acc>0&&bw>=22)s+=`<text x="${x+w/2}" y="${y(acc)-6}" text-anchor="middle" class="est-val sm trt">${estF(acc)}</text>`;
+    if(i%every===0){const lx=x+w/2,ly=H-B+12;s+=rot?`<text x="${lx}" y="${ly}" text-anchor="end" transform="rotate(-40 ${lx} ${ly})" class="est-ax tra">${esc(d.lbl)}</text>`:`<text x="${lx}" y="${H-8}" text-anchor="middle" class="est-ax tra">${esc(d.lbl)}</text>`}
   });
-  return s+'</svg>'+`<div class="est-leg">${EST_TR.map(([,n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}</div>`;
+  return`<div class="est-leg tr">${EST_TR.map(([,n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}<span class="trn">· el número sobre cada barra es el total</span></div>`+s+'</svg>';
 }
 /* Nota bajo el gráfico «Por ruta»: la más lenta y la que más minutos acumula por encima del promedio general */
 function estRutaNota(g,sumGen,nGen){
@@ -3507,15 +3515,20 @@ function tramosRutaDatos(rows){
   const tm=[['Carga',avg(ok,'car')],['Recorrido',avg(ok,'tra')],['Descarga',avg(ok,'des')]].sort((a,b)=>b[1]-a[1])[0];
   return{ok,fuera,g,tm};
 }
+/* Barras horizontales finas de minutos por tramo: una fila por ruta, chofer o placa (g: {k,n,car,tra,des}) */
+function tramosBarrasHtml(g){
+  if(!g.length)return'<div class="empty">Sin viajes con tiempos completos con estos filtros</div>';
+  const tot=r=>r.car+r.tra+r.des,mx=Math.max(...g.map(tot));
+  const seg=(v,c)=>{const w=100*v/mx;return`<i class="${c}" style="width:${w}%">${w>=8?estF(v):''}</i>`};
+  const fila=r=>`<div class="th-r"><div class="th-l" title="${esc(r.k)}">${esc(r.k)}<small>${estF(r.n)} viaje${r.n===1?'':'s'}</small></div><div class="th-b">${seg(r.car,'c')}${seg(r.tra,'r')}${seg(r.des,'d')}</div><div class="th-t">${estF(tot(r))} min</div></div>`;
+  return`<div class="th-leg"><span><i class="c"></i>Carga</span><span><i class="r"></i>Recorrido</span><span><i class="d"></i>Descarga</span></div><div class="th">${g.map(fila).join('')}</div>`;
+}
 function tramosRutaHtml(rows){
   const D=tramosRutaDatos(rows);
   if(!D.g.length)return{vacio:true,html:'<div class="empty">Aún no hay viajes finalizados con todas las marcaciones</div>',nota:'Promedio de minutos de carga, recorrido y descarga por ruta, en este turno'};
-  const tot=r=>r.car+r.tra+r.des,mx=Math.max(...D.g.map(tot)),lenta=D.g[0];
-  const seg=(v,c)=>{const w=100*v/mx;return`<i class="${c}" style="width:${w}%">${w>=8?estF(v):''}</i>`};
-  const fila=r=>`<div class="th-r"><div class="th-l" title="${esc(r.k)}">${esc(r.k)}<small>${estF(r.n)} viaje${r.n===1?'':'s'}</small></div><div class="th-b">${seg(r.car,'c')}${seg(r.tra,'r')}${seg(r.des,'d')}</div><div class="th-t">${estF(tot(r))} min</div></div>`;
-  const leg=`<div class="th-leg"><span><i class="c"></i>Carga</span><span><i class="r"></i>Recorrido</span><span><i class="d"></i>Descarga</span></div>`;
+  const tot=r=>r.car+r.tra+r.des,lenta=D.g[0];
   const nota=`<b>${D.tm[0]}</b> es el tramo que más tarda: ${estF1(D.tm[1])} min en promedio. Ruta más lenta: <b>${esc(lenta.k)}</b>, ${estF1(tot(lenta))} min (${estF(lenta.n)} viaje${lenta.n===1?'':'s'}).${D.fuera?' Se dejan fuera '+estF(D.fuera)+' viaje'+(D.fuera===1?'':'s')+' sin alguna marcación o de más de 240 min.':''}`;
-  return{vacio:false,html:leg+`<div class="th">${D.g.map(fila).join('')}</div>`,nota};
+  return{vacio:false,html:tramosBarrasHtml(D.g),nota};
 }
 function renderTramosTurno(tt,rows){
   const box=$('#tTramos');if(!box)return;
