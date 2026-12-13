@@ -2561,8 +2561,8 @@ function renderFac_(){
     })}
   const nv=$('#nav');if(nv){
     const dentro=el=>el&&el.closest&&el.closest('button[data-tab="est"],#navFil');
-    nv.addEventListener('mouseover',e=>{if(dentro(e.target)){clearTimeout(S._ft);document.body.classList.add('fil-open')}});
-    nv.addEventListener('mouseout',e=>{if(dentro(e.target)&&!dentro(e.relatedTarget)){clearTimeout(S._ft);S._ft=setTimeout(()=>{if(!S.filPin)document.body.classList.remove('fil-open')},350)}});
+    nv.addEventListener('mouseover',e=>{if(dentro(e.target)&&!S.filOff){clearTimeout(S._ft);document.body.classList.add('fil-open')}});
+    nv.addEventListener('mouseout',e=>{if(dentro(e.target)&&!dentro(e.relatedTarget)){S.filOff=false;clearTimeout(S._ft);S._ft=setTimeout(()=>{if(!S.filPin)document.body.classList.remove('fil-open')},350)}});
     nv.addEventListener('change',e=>{if(e.target.closest('#navFil'))onChange(e)});nv.addEventListener('click',e=>{if(e.target.closest('#navFil'))onClick(e)})}
   document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#filDrawer'))onChange(e)});document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#filDrawer'))onClick(e)})
   const mover=e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.hidden=true;return}
@@ -4168,7 +4168,7 @@ document.addEventListener('click',e=>{
   else if(t.id==='filBg'||(t.closest&&t.closest('[data-fd="x"]'))){filDrawerSet(false)}
   else if(t.id==='opsM2'){S.progOpen=!S.progOpen;renderAdmin()}
   else if(t.id==='opsProgX'||t.id==='opsProgBg'){S.progOpen=false;renderAdmin()}
-  else if(t.dataset.tab){const chev=e.target.closest&&e.target.closest('.navchev');if(chev&&puede('est')){S.filPin=S.tab==='est'?!S.filPin:true;document.body.classList.toggle('fil-open',S.filPin);if(S.tab==='est')return}if(!puede(t.dataset.tab))return;S.masOpen=false;S.tab=t.dataset.tab;show(S.tab);if((secPesada(S.tab)&&!S.big)||!S.A||Date.now()-(S.t0||0)>8000)setCarga(true,'Cargando '+secNombre(S.tab)+'…');loadAdmin();window.scrollTo(0,0)}
+  else if(t.dataset.tab){const chev=e.target.closest&&e.target.closest('.navchev');if(chev&&puede('est')){const abrir=S.tab==='est'?!document.body.classList.contains('fil-open'):true;S.filPin=abrir;S.filOff=!abrir;clearTimeout(S._ft);document.body.classList.toggle('fil-open',abrir);if(!abrir){const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#navFil'))ae.blur()}if(S.tab==='est')return}if(!puede(t.dataset.tab))return;S.masOpen=false;S.tab=t.dataset.tab;show(S.tab);if((secPesada(S.tab)&&!S.big)||!S.A||Date.now()-(S.t0||0)>8000)setCarga(true,'Cargando '+secNombre(S.tab)+'…');loadAdmin();window.scrollTo(0,0)}
   else if(t.dataset.cplaca)cambiarPlaca(t.dataset.cplaca);
   else if(t.dataset.liberar)armBtn(t,'Liberar',()=>adminCall('api_release',t.dataset.liberar).then(()=>toast('Unidad y chofer liberados')));
   else if(t.dataset.auto)adminCall('api_toggleAuto',t.dataset.auto).then(r=>{if(r!==undefined)toast(r?'Modo automático activado':'Modo automático desactivado')});
