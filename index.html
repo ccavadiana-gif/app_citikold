@@ -1282,6 +1282,16 @@ body.adm:not(.lectura) #v-ops .sc.bad{background:color-mix(in srgb,var(--badbg) 
  #estBox .card.est-fil input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
  #estBox .card.est-fil .btn,#estBox .card.est-fil h3{grid-column:1/-1;padding:7px 12px;font-size:13px}
 }
+/* Placas y Choferes en celular: tarjetas de proyecto pequeñas, una junto a otra */
+@media(max-width:700px){
+ .rc-proy{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))!important;gap:8px!important}
+ button.rc-pc{flex-direction:column!important;align-items:flex-start!important;gap:6px!important;padding:9px 10px!important;border-radius:12px!important}
+ button.rc-pc .rc-ic{width:26px;height:26px;border-radius:8px}button.rc-pc .rc-ic svg{width:14px;height:14px}
+ button.rc-pc .rc-pt{width:100%}
+ button.rc-pc .rc-pn b{font-size:13px}button.rc-pc .rc-pn strong{font-size:17px}
+ button.rc-pc .rc-ps{font-size:10.5px;line-height:1.3;margin-top:2px}
+ .rc-sum{gap:4px 16px!important;padding:12px 0!important;font-size:13px!important}
+}
 </style>
 </head>
 <body>
