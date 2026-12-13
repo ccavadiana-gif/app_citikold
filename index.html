@@ -1272,6 +1272,16 @@ body.adm:not(.lectura) #v-ops .sc.bad{background:color-mix(in srgb,var(--badbg) 
  #v-turno .tk-grid .sc-n{font-size:10px!important;line-height:1.25!important}
  #v-turno .tk-grid .sc::after{width:11px!important;height:11px!important;top:7px!important;right:7px!important}
 }
+/* Estadísticas en celular: filtros compactos en 2 columnas */
+@media(max-width:700px){
+ #estBox .card.est-fil{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;padding:12px!important;align-items:end}
+ #estBox .card.est-fil>*{min-width:0}
+ #estBox .card.est-fil label{font-size:11px!important;font-weight:700;gap:3px!important;min-width:0}
+ #estBox .card.est-fil input,#estBox .card.est-fil select{width:100%!important;min-width:0!important;max-width:100%;box-sizing:border-box;height:38px;padding:0 10px!important;font-size:14px!important;border-radius:10px!important}
+ #estBox .card.est-fil input[type=date]{display:block;-webkit-appearance:none;appearance:none;text-align:left;overflow:hidden;line-height:36px}
+ #estBox .card.est-fil input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
+ #estBox .card.est-fil .btn,#estBox .card.est-fil h3{grid-column:1/-1;padding:7px 12px;font-size:13px}
+}
 </style>
 </head>
 <body>
