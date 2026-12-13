@@ -1333,6 +1333,14 @@ body.adm:not(.lectura) #estBox .card.est-fil input:disabled,body.adm:not(.lectur
 body.adm:not(.lectura) #estBox .card.est-fil .btn{height:36px;padding:0 14px;font-size:12.5px;border-radius:10px;margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--mute);font-weight:600}
 body.adm:not(.lectura) #estBox .card.est-fil .btn:hover{color:var(--ink);border-color:var(--mute)}
 }
+.emo-chip{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px}
+.emo-circ{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;line-height:1;flex:none}
+.emo-chip .emo-circ{width:44px;height:44px;font-size:26px}
+.emo-chip button{margin-left:auto;font-size:12.5px;padding:6px 10px}
+.emo-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
+.emo-grid button{display:flex;align-items:center;justify-content:center;margin:0 auto;width:52px;height:52px;font-size:28px;line-height:1;padding:0;border-radius:50%;border:3px solid transparent}
+.emo-grid button[disabled]{opacity:.25}
+.emo-grid button.sel{border-color:var(--pri,#0a7)}
 </style>
 </head>
 <body>
@@ -1617,6 +1625,7 @@ body.adm:not(.lectura) #estBox .card.est-fil .btn:hover{color:var(--ink);border-
   <section id="v-driver" hidden>
     <div class="drv">
       <div class="card" id="drvPick"></div>
+      <div id="drvEmoji"></div>
       <div id="drvMain"></div>
     </div>
   </section>
@@ -4425,7 +4434,37 @@ function renderExit(){
   if(!on){w.innerHTML='';return}
   if(!w.firstChild)w.innerHTML='<button type="button" class="fab out" data-salir aria-label="Salir de la app"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>';
 }
-function renderDriverMain(force){renderDriverMain_(force);renderFab();renderExit()}
+function renderDriverMain(force){renderDriverMain_(force);renderEmoji();renderFab();renderExit()}
+/* Emoji de usuario del chofer: lo elige él, es único y solo es un avatar (el nombre sigue igual) */
+let emoSel=null,emoOpen=false,emoBusy=false;
+function emoBg(x){let h=0;for(const ch of String(x))h=(h*31+ch.codePointAt(0))%360;return`hsl(${h} 70% 85%)`}
+function renderEmoji(){
+  const box=$('#drvEmoji');if(!box)return;
+  const ds=S.ds,ch=B.choferes.find(c=>c.id===S.driverId);
+  if(!ch||!ds||ds.error||ds.emoji===undefined){box.innerHTML='';return}
+  const em=ds.emoji||'';
+  if(em&&!emoOpen){
+    box.innerHTML=`<div class="card emo-chip"><span class="emo-circ" style="background:${emoBg(em)}">${em}</span><b>${esc(ch.nombre)}</b><button type="button" class="btn" data-emo-abrir>Cambiar</button></div>`;
+    return}
+  if(!emoSel){box.innerHTML=`<div class="card empty">Cargando emojis…</div>`;cargarEmojis();return}
+  const E=emoSel;
+  box.innerHTML=`<div class="card"><b>${em?'Cambia tu emoji':'Elige tu emoji'}</b><div class="mute" style="font-size:12.5px">Es tu identificador en la app. Cada chofer tiene uno distinto.</div><div class="emo-grid">${E.lista.map(x=>{const t=E.tomados.includes(x);return`<button type="button" data-emo="${x}" style="background:${emoBg(x)}" class="${x===em?'sel':''}" ${t?'disabled aria-label="Ya elegido por otro chofer"':''}>${x}</button>`}).join('')}</div>${em?'<button type="button" class="btn" data-emo-cerrar>Cancelar</button>':''}</div>`;
+}
+async function cargarEmojis(){
+  try{emoSel=await run('api_emojiLista',S.driverId,S.dpin)}catch(e){emoSel=null;toast(String(e&&e.message||'No pude cargar los emojis'));return}
+  renderEmoji();
+}
+document.addEventListener('click',async ev=>{
+  const t=ev.target.closest&&ev.target.closest('#drvEmoji [data-emo],#drvEmoji [data-emo-abrir],#drvEmoji [data-emo-cerrar]');if(!t)return;
+  if(t.hasAttribute('data-emo-abrir')){emoOpen=true;emoSel=null;renderEmoji();return}
+  if(t.hasAttribute('data-emo-cerrar')){emoOpen=false;renderEmoji();return}
+  if(emoBusy)return;emoBusy=true;
+  try{
+    emoSel=await run('api_emojiElegir',S.driverId,S.dpin,t.getAttribute('data-emo'));
+    S.ds.emoji=emoSel.mio||'';emoOpen=false;toast('Listo: '+S.ds.emoji);
+  }catch(e){toast(String(e&&e.message||'No se pudo guardar'));emoSel=null;cargarEmojis()}
+  finally{emoBusy=false;renderEmoji()}
+});
 /* Pestañas arriba de la pantalla del chofer: Mi viaje / Mi semana */
 function drvTabsHtml(){const w=S.dTab==='semana';return`<div class="dtabs" role="tablist"><button type="button" role="tab" aria-selected="${!w}" class="${w?'':'on'}" data-dtab="viaje">Mi viaje</button><button type="button" role="tab" aria-selected="${w}" class="${w?'on':''}" data-dtab="semana">Mi semana</button></div>`}
 function renderDriverMain_(force){
