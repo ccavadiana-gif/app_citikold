@@ -1307,6 +1307,21 @@ body.adm:not(.lectura) #v-ops .sc.bad{background:color-mix(in srgb,var(--badbg) 
 .est-ax.tra{font-size:10px}
 .est-val.sm.trv{font-size:9.5px;fill:#fff;font-weight:600}
 .est-val.sm.trt{font-size:10px;font-weight:600;fill:var(--mute)}
+/* Minutos por tramo y ruta (Turnos y cierre descargable): barras horizontales finas */
+.th{display:grid;gap:7px;margin-top:8px}
+.th-r{display:grid;grid-template-columns:minmax(96px,150px) 1fr 64px;align-items:center;gap:10px}
+.th-l{font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+.th-l small{display:block;font-size:10px;font-weight:400;color:var(--mute)}
+.th-b{display:flex;height:16px;border-radius:5px;overflow:hidden;background:var(--seg,#eef1f6)}
+.th-b i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:9.5px;font-weight:600;color:#fff;border-right:1px solid #fff;min-width:0;overflow:hidden}
+.th-b i:last-child{border-right:0}
+.th-b .c,.th-leg .c{background:#0b2a5b}.th-b .r,.th-leg .r{background:#f37021}.th-b .d,.th-leg .d{background:#2a9d8f}
+.th-t{font-size:11.5px;font-weight:700;color:var(--ink);text-align:right;white-space:nowrap}
+.th-leg{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--mute);margin:2px 0 0}
+.th-leg span{display:inline-flex;align-items:center;gap:5px}.th-leg i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.th-box{margin:12px 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}
+.th-h{font-size:14px;font-weight:700;color:var(--ink)}.th-n{font-size:11.5px;color:var(--mute);margin:2px 0 6px}
+@media(max-width:700px){.th-r{grid-template-columns:minmax(78px,110px) 1fr 52px;gap:8px}.th-l{font-size:11px}}
 </style>
 </head>
 <body>
@@ -1477,8 +1492,8 @@ body.adm:not(.lectura) #v-ops .sc.bad{background:color-mix(in srgb,var(--badbg) 
       <div class="scroll" id="tPorChofer"></div>
     </div>
     <div class="card cch" id="opsCicloHora" hidden></div>
-    <div class="card"><h2>Estado de mis placas</h2><div id="tFlota"></div></div>
-    <div class="card"><h2>Viajes del turno</h2><div class="scroll" id="tViajes"></div></div>
+    <div class="card" id="tTramos"></div>
+    <div hidden><div id="tFlota"></div><div id="tViajes"></div></div>   <!-- ocultos: el estado de placas está en Recursos y los viajes en Historial -->
   </section>
 
   <!-- PANTALLA DE SOLO CONSULTA (puerto) -->
@@ -3442,6 +3457,7 @@ function turnoQuien(){const w=String(S.who||'').trim();return w?w.charAt(0).toUp
 function turnoExportHtml(tt,D,obs,quien,cuando){
   return `<div class="rc-h"><h1>REPORTE DE CIERRE DE TURNO</h1><div class="rc-m"><span>Fecha: <b>${esc(tt.fecha.split('-').reverse().join('/'))}</b></span><span>Turno: <b>${esc(tt.turno)}</b></span><span>Proyecto: <b>${esc(tt.proy||'Todos los proyectos')}</b></span></div></div>`+
     turnoCardsHtml(D)+
+    (()=>{const t=tramosRutaHtml(D.rows);return t.vacio?'':`<div class="th-box"><div class="th-h">Minutos por tramo y ruta</div><div class="th-n">${t.nota}</div>${t.html}</div>`})()+
     (D.rows.length?turnoTablaHtml(Object.assign({},D,{pres:null})):'<div class="mute" style="padding:10px 0">No hay viajes en este turno.</div>')+
     (obs?`<div class="rc-obs"><b>Observación del turno</b><div>${esc(obs)}</div></div>`:'')+
     `<div class="rc-f">Generado por: <b>${esc(quien)}</b> • Fecha y hora exacta: <b>${esc(cuando)}</b></div>`;
@@ -3485,6 +3501,35 @@ function cierreDlg(){
   };
   setTimeout(()=>{const f=ov.querySelector('#cdObs');f&&f.focus()},60);
 }
+/* Minutos por tramo y por ruta del turno: carga, recorrido y descarga (de la 1.ª llegada a carga a la salida de descarga).
+   Barras horizontales finas en HTML: se ven igual en pantalla y en el cierre descargable. */
+function tramosRutaDatos(rows){
+  const ok=(rows||[]).filter(v=>v.estado==='finalizado'&&v.t1&&v.t3&&v.t4&&v.t6).map(v=>({v,car:(v.t3-v.t1)/60000,tra:(v.t4-v.t3)/60000,des:(v.t6-v.t4)/60000})).filter(r=>r.car>=0&&r.tra>=0&&r.des>=0&&r.car+r.tra+r.des<=240);
+  const fuera=(rows||[]).filter(v=>v.estado==='finalizado').length-ok.length;
+  if(!ok.length)return{ok,fuera,g:[]};
+  const by={};ok.forEach(r=>{const k=String(r.v.origen||'').trim().toUpperCase()+' → '+String(r.v.destino||'').trim().toUpperCase();(by[k]=by[k]||[]).push(r)});
+  const avg=(a,k)=>a.reduce((x,r)=>x+r[k],0)/a.length;
+  let g=Object.keys(by).map(k=>({k,n:by[k].length,car:avg(by[k],'car'),tra:avg(by[k],'tra'),des:avg(by[k],'des')}));
+  const min=g.some(x=>x.n>=2)?2:1;
+  g=g.filter(x=>x.n>=min).sort((a,b)=>(b.car+b.tra+b.des)-(a.car+a.tra+a.des)).slice(0,10);
+  const tm=[['Carga',avg(ok,'car')],['Recorrido',avg(ok,'tra')],['Descarga',avg(ok,'des')]].sort((a,b)=>b[1]-a[1])[0];
+  return{ok,fuera,g,tm};
+}
+function tramosRutaHtml(rows){
+  const D=tramosRutaDatos(rows);
+  if(!D.g.length)return{vacio:true,html:'<div class="empty">Aún no hay viajes finalizados con todas las marcaciones</div>',nota:'Promedio de minutos de carga, recorrido y descarga por ruta, en este turno'};
+  const tot=r=>r.car+r.tra+r.des,mx=Math.max(...D.g.map(tot)),lenta=D.g[0];
+  const seg=(v,c)=>{const w=100*v/mx;return`<i class="${c}" style="width:${w}%">${w>=8?estF(v):''}</i>`};
+  const fila=r=>`<div class="th-r"><div class="th-l" title="${esc(r.k)}">${esc(r.k)}<small>${estF(r.n)} viaje${r.n===1?'':'s'}</small></div><div class="th-b">${seg(r.car,'c')}${seg(r.tra,'r')}${seg(r.des,'d')}</div><div class="th-t">${estF(tot(r))} min</div></div>`;
+  const leg=`<div class="th-leg"><span><i class="c"></i>Carga</span><span><i class="r"></i>Recorrido</span><span><i class="d"></i>Descarga</span></div>`;
+  const nota=`<b>${D.tm[0]}</b> es el tramo que más tarda: ${estF1(D.tm[1])} min en promedio. Ruta más lenta: <b>${esc(lenta.k)}</b>, ${estF1(tot(lenta))} min (${estF(lenta.n)} viaje${lenta.n===1?'':'s'}).${D.fuera?' Se dejan fuera '+estF(D.fuera)+' viaje'+(D.fuera===1?'':'s')+' sin alguna marcación o de más de 240 min.':''}`;
+  return{vacio:false,html:leg+`<div class="th">${D.g.map(fila).join('')}</div>`,nota};
+}
+function renderTramosTurno(tt,rows){
+  const box=$('#tTramos');if(!box)return;
+  const t=tramosRutaHtml(rows);
+  box.innerHTML=`<h2 style="margin:0">Minutos por tramo y ruta</h2><div class="est-nota" style="margin:3px 0 8px">${t.nota}</div>${t.html}`;
+}
 function renderTurnoTab(){
   if(!S.A)return;
   if(!S.tt)S.tt=Object.assign(turnoNow(),{proy:''});
@@ -3495,7 +3540,7 @@ function renderTurnoTab(){
   const D=turnoDatos(tt),rows=D.rows;
   $('#tInfo').textContent=tt.turno==='Nocturno'?'Turno nocturno: los viajes registrados antes de las 12:00 cuentan en el día anterior.':'Turno diurno.';
   $('#tKpi').innerHTML=turnoCardsHtml(D);
-  renderCicloHora(tt);
+  renderCicloHora(tt);renderTramosTurno(tt,rows);
   $('#tFlota').innerHTML=flotaHtml(tt,rows);
   if(!rows.length){$('#tPorChofer').innerHTML='<div class="empty">No hay viajes en este turno.</div>';$('#tViajes').innerHTML='';return}
   $('#tPorChofer').innerHTML=turnoTablaHtml(D);
