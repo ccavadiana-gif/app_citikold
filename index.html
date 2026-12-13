@@ -4613,17 +4613,22 @@ async function registrarPaso(id,btn){
     }
     S.ds=r.state;S.edit=null;
     if(r.puente){_puenteEnv[r.puente]=1;enviarPuente(r.puente,S.driverId,S.dpin)}   // el viaje pasa al formulario en segundo plano
+    vibra(r.nuevo||n===6?[60,70,120]:40);   // paso registrado: toque corto · viaje finalizado: toque más largo
     toast(r.nuevo?'Viaje finalizado. Ya tienes el siguiente viaje asignado':'Registrado');
   }catch(e){
     if(e&&e.message==='__TOPE__'){
       // la red no respondió: no se vuelve a enviar a ciegas; se consulta qué quedó guardado
       toast('Sin respuesta de la red. Verificando tu viaje…');S.busy=false;
       await loadDriver(true);const t2=S.ds&&S.ds.trip;
-      toast(!t2||t2.id!==id||(t2.paso||0)>=n?'Registrado':'No alcanzó a registrarse. Vuelve a marcar el paso');
+      const okp=!t2||t2.id!==id||(t2.paso||0)>=n;if(okp)vibra(40);
+      toast(okp?'Registrado':'No alcanzó a registrarse. Vuelve a marcar el paso');
     }else{toast(msg(e));btn.disabled=false;S.busy=false;loadDriver(true)}
   }
   S.busy=false;renderDriverMain(true);
 }
+
+/* Vibración leve al registrar un paso (Android; en iPhone no existe y se ignora sin error) */
+function vibra(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(_){}}
 
 async function siguienteViaje(id,btn){
   if(S.busy)return;S.busy=true;btn.disabled=true;
