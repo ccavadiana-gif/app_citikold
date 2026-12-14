@@ -3536,6 +3536,7 @@ async function ccSubir(files){
     let lunes=leidos[0].lunes;
     for(const r of leidos){await conTopeRun(120000,'api_conciliacionGuardar',S.pin,r.lunes,r.tipo,r.rows);lunes=r.lunes}
     S.cc=await conTopeRun(TOPE_PESADA,'api_conciliacion',S.pin,lunes);
+    await alCargar(S.cc&&S.cc.sel);
     toast('Reportes cargados: '+leidos.map(r=>r.tipo==='horas'?'por horas':'por movimiento').join(' y '));
   }catch(e){if(/PIN/.test(msg(e))){S.ccBusy=false;logout();toast('PIN incorrecto');return}S.ccErr=msg(e)}
   finally{S.ccBusy=false;renderConc()}
@@ -3547,9 +3548,124 @@ async function ccCargar(lunes){
     const r=await conTopeRun(TOPE_PESADA,'api_conciliacion',S.pin,lunes||'');
     if(!r||!Array.isArray(r.semanas))throw new Error('La respuesta del servidor llegó vacía.');
     S.cc=r;
+    await alCargar(r.sel);
   }
   catch(e){if(/PIN/.test(msg(e))){S.ccBusy=false;logout();toast('PIN incorrecto');return}S.ccErr=msg(e);S.ccFail=Date.now()}
   finally{S.ccBusy=false;renderConc()}
+}
+/* ---- Alcances de TPG: respuesta a los viajes reclamados (reconocido / ya pagado / rechazado / de más) ---- */
+const alAdmin=()=>!soloLeer()&&(!S.rol||S.rol==='admin');
+const alRun=(fn,...a)=>new Promise((ok,ko)=>google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[fn](...a));
+function alClasif(t){
+  t=String(t==null?'':t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim();
+  if(!t)return['',''];
+  if(/otro proveedor/.test(t))return['rechazado','Realizado por otro proveedor'];
+  if(/no registra/.test(t))return['rechazado','No registra movimiento'];
+  if(/no existe/.test(t))return['rechazado','No existe el contenedor'];
+  if(/no esta en turno/.test(t))return['rechazado','Camión no está en turno'];
+  if(/pagada/.test(t))return['pagado','Hora ya pagada completa'];
+  if(/pagar|reliquidar/.test(t))return['reconocido','Reconocido: '+(/media/.test(t)?'media hora':/penaliz/.test(t)?'hora con penalización':/completa/.test(t)?'hora completa':'reliquidar por horas')];
+  return['?',String(t).slice(0,60)];
+}
+/* Lee un Excel de alcance. Acepta las dos formas que usa TPG: hoja «movimientos» (Columna1/Columna2/USD) y hoja «falta TPG» (obs3/Alcance USD);
+   la hoja «sobra …» trae los contenedores que TPG nos pasa de más. Devuelve filas [contenedor, día, placa, estado, motivo, usd, hora]. */
+async function alLeer(file){
+  const X=await ccXlsx(),wb=X.read(await file.arrayBuffer(),{type:'array'}),rows=[],raros=[],low=v=>String(v==null?'':v).trim().toLowerCase();
+  let usable=false;
+  wb.SheetNames.forEach(n=>{
+    const m=X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''});
+    let hi=-1;
+    for(let i=0;i<Math.min(m.length,8);i++){const h=m[i].map(low);if(h.indexOf('contenedor')>=0&&(h.indexOf('día operativo')>=0||h.indexOf('dia operativo')>=0)){hi=i;break}}
+    if(hi>=0){
+      const h=m[hi].map(low),ic=h.indexOf('contenedor'),id=h.indexOf('día operativo')>=0?h.indexOf('día operativo'):h.indexOf('dia operativo'),ip=h.indexOf('placa'),ih=h.indexOf('hora de fin');
+      const iv=[];h.forEach((x,k)=>{if(x==='obs3'||x==='columna1'||x==='columna2')iv.push(k)});
+      let iu=-1;h.forEach((x,k)=>{if(x==='alcance usd'||x==='usd')iu=k});
+      if(!iv.length)return;
+      usable=true;
+      for(let i=hi+1;i<m.length;i++){
+        const r=m[i],c=String(r[ic]||'').toUpperCase().replace(/[^A-Z0-9]/g,''),f=ccFecha(r[id]);
+        if(c.length<10||!f)continue;
+        const [e,mo]=alClasif(iv.map(k=>r[k]).join(' '));
+        if(!e)continue;
+        if(e==='?'){raros.push(c+': «'+mo+'»');continue}
+        rows.push([c,f,String(ip>=0?r[ip]:'').trim().toUpperCase(),e,mo,iu>=0&&typeof r[iu]==='number'?Math.round(r[iu]*100)/100:0,ih>=0?ccHm(r[ih])||String(r[ih]||'').slice(0,5):'']);
+      }
+    }else if(/sobra/i.test(n)&&m.length>1){
+      const h=m[0].map(low),ic=h.indexOf('contenedor'),id=h.indexOf('fecha'),ip=h.indexOf('placa');
+      if(ic<0||id<0)return;
+      usable=true;
+      for(let i=1;i<m.length;i++){
+        const r=m[i],c=String(r[ic]||'').toUpperCase().replace(/[^A-Z0-9]/g,''),f=ccFecha(r[id]);
+        if(c.length<10||!f)continue;
+        rows.push([c,f,String(ip>=0?r[ip]:'').trim().toUpperCase(),'sobra','TPG lo pasa como nuestro y no está en la app',0,'']);
+      }
+    }
+  });
+  if(!usable||!rows.length)throw new Error('«'+file.name+'» no parece un alcance de TPG: no encontré viajes con contenedor, día operativo y veredicto.');
+  if(raros.length)throw new Error('«'+file.name+'» tiene veredictos que no reconozco, no cargué nada. Ejemplos: '+raros.slice(0,4).join(' · '));
+  const cnt={};rows.forEach(r=>{const l=ccLunes(r[1]);cnt[l]=(cnt[l]||0)+1});
+  return{rows,name:file.name,lunes:Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]};
+}
+async function alCargar(lunes){
+  try{const r=await alRun('api_alcance',S.pin,lunes);S.al=r&&Array.isArray(r.rows)?Object.assign({sel:lunes},r):null}catch(e){S.al=null}
+}
+async function alSubir(files){
+  if(!alAdmin()||S.alBusy||!files.length)return;
+  S.alBusy=true;S.alErr='';renderConc();
+  let lunes='';
+  try{
+    const leidos=[];
+    for(const f of files)leidos.push(await alLeer(f));
+    for(const r of leidos){await conTopeRun(120000,'api_alcanceGuardar',S.pin,r.name,r.rows);lunes=r.lunes}
+    toast('Alcance cargado: '+leidos.reduce((a,r)=>a+r.rows.length,0)+' filas');
+  }catch(e){if(/PIN/.test(msg(e))){S.alBusy=false;logout();toast('PIN incorrecto');return}S.alErr=msg(e)}
+  finally{S.alBusy=false}
+  S.ccFail=0;await ccCargar(lunes||(S.cc&&S.cc.sel)||'');
+}
+/* Cruza el alcance con «Solo en la app» por contenedor y día: lo que TPG reconoció o dio por pagado sale de la lista */
+function alCalc(D){
+  const rows=S.al&&S.al.sel===D.sel&&Array.isArray(S.al.rows)?S.al.rows:[];
+  const otros=rows.filter(r=>r[3]!=='sobra'),sobra=rows.filter(r=>r[3]==='sobra'),m=new Map();
+  otros.forEach(r=>m.set(r[0]+'|'+r[1],r));
+  const res=[],solo=[];
+  D.soloApp.forEach(x=>{const r=m.get(x.cn+'|'+x.dia);if(r&&(r[3]==='reconocido'||r[3]==='pagado'))res.push({x:x,r:r});else solo.push(r?Object.assign({},x,{alc:r}):x)});
+  const rec=otros.filter(r=>r[3]==='reconocido'),pag=otros.filter(r=>r[3]==='pagado'),rech=otros.filter(r=>r[3]==='rechazado'),mot={};
+  rech.forEach(r=>{mot[r[4]]=(mot[r[4]]||0)+1});
+  return{hay:rows.length>0,solo,res,sobra,rec,pag,rech,mot,usd:rec.reduce((a,r)=>a+(+r[5]||0),0),archivos:(S.al&&S.al.archivos)||[]};
+}
+function alHtml(AL,fd){
+  if(!AL.hay)return'';
+  const tabla=(f,cab)=>`<div class="scroll"><table class="est-t"><thead><tr>${cab.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${f}</tbody></table></div>`;
+  const motivos=Object.keys(AL.mot).sort((a,b)=>AL.mot[b]-AL.mot[a]).map(k=>`<div class="mute" style="font-size:12.5px">${esc(k)}: ${mtN(AL.mot[k])}</div>`).join('');
+  const filas=a=>a.map(r=>`<tr><td class="mono" style="text-align:left">${esc(r[0])}</td><td>${esc(fd(r[1]))}</td><td>${esc(r[2]||'—')}</td><td style="text-align:left">${esc(r[4])}</td><td>${r[3]==='reconocido'?usd(+r[5]||0):'—'}</td></tr>`).join('');
+  const ok=AL.rec.concat(AL.pag);
+  return`<section class="card"><h2>Alcance de TPG a tus reclamos</h2><div class="est-nota">Respuesta de TPG a los viajes reclamados (${esc(AL.archivos.join(', ')||'archivo cargado')}). TPG paga por hora y no por viaje: el valor sale del archivo, no de multiplicar viajes por la tarifa.</div>
+    <div class="scroll"><table class="est-t"><thead><tr><th>Resultado</th><th>Viajes</th><th>Detalle</th></tr></thead><tbody>
+    <tr><td style="text-align:left">Reclamados</td><td>${mtN(AL.rec.length+AL.pag.length+AL.rech.length)}</td><td></td></tr>
+    <tr><td style="text-align:left"><b>Reconocidos por TPG</b></td>${'<td class="est-ok">'+mtN(AL.rec.length)+'</td>'}<td style="text-align:left"><b>${usd(AL.usd)}</b> a facturar</td></tr>
+    <tr><td style="text-align:left">Ya pagados (dentro de una hora pagada completa)</td><td>${mtN(AL.pag.length)}</td><td style="text-align:left">Nada más que cobrar</td></tr>
+    <tr><td style="text-align:left">Rechazados</td>${'<td class="est-'+(AL.rech.length?'bad':'ok')+'">'+mtN(AL.rech.length)+'</td>'}<td style="text-align:left">${motivos||'—'}</td></tr>
+    <tr><td style="text-align:left">TPG nos pasa de más (por revisar)</td>${'<td class="est-'+(AL.sobra.length?'warn':'ok')+'">'+mtN(AL.sobra.length)+'</td>'}<td style="text-align:left">Contenedores que TPG pone a Citikold y no están en la app</td></tr>
+    </tbody></table></div>
+    <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn sm" data-cc="alDescargar">Descargar reconocidos para facturar (Excel)</button></div>
+    ${ok.length?`<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Reconocidos y ya pagados · ${mtN(ok.length)} (no aparecen en «Solo en la app»)</summary>${tabla(filas(ok),['Contenedor','Día','Placa','Resultado','USD'])}</details>`:''}</section>
+  ${AL.sobra.length?`<section class="card"><h2>TPG nos pasa de más · por revisar · ${mtN(AL.sobra.length)}</h2><div class="est-nota">Contenedores que TPG reporta como de Citikold y que no están en los viajes de la app. Revísalos con la placa y el chofer antes de aceptarlos. <span class="cc-cnt" data-lim="60"></span></div>
+    <div class="scroll"><table class="est-t"><thead><tr><th>Contenedor</th><th>Día</th><th>Placa</th></tr></thead><tbody>${AL.sobra.map((r,i)=>`<tr class="cc-r" data-i="${i}" data-q="${esc(ccNorm([r[0],r[2],fd(r[1])].join(' ')))}"><td class="mono" style="text-align:left">${esc(r[0])}</td><td>${esc(fd(r[1]))}</td><td>${esc(r[2]||'—')}</td></tr>`).join('')}</tbody></table></div></section>`:''}`;
+}
+async function alDescargar(){
+  const D=S.cc;if(!D||!D.sel||S.ccDesc)return;
+  const AL=alCalc(D);if(!AL.rec.length){toast('No hay viajes reconocidos en esta semana');return}
+  S.ccDesc=true;renderConc();
+  try{
+    const X=await ccXlsx(),fd=iso=>iso.slice(8)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4);
+    const cab=['N°','Contenedor','Día operativo','Placa','Detalle','USD'],fl=AL.rec.map((r,i)=>[i+1,r[0],fd(r[1]),r[2],r[4],+r[5]||0]);
+    const ws=X.utils.aoa_to_sheet([cab].concat(fl).concat([[],['','','','','Total a facturar',AL.usd]]));
+    ws['!cols']=[6,15,13,10,34,10].map(w=>({wch:w}));
+    const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Reconocidos');
+    X.writeFile(wb,'Alcance_reconocidos_semana_'+D.sel+'.xlsx');
+    toast('Descargado: '+fl.length+' viajes reconocidos');
+  }catch(e){toast(msg(e))}
+  S.ccDesc=false;renderConc();
 }
 function dibujarConc(){const falla=S.ccFail&&Date.now()-S.ccFail<90000;if(!S.cc&&!S.ccBusy&&!falla)ccCargar('');else renderConc()}
 function renderConc(){dibujoSeguro_('#ccBox',renderConc_,'la conciliación','data-cc="reload"')}
@@ -3560,9 +3676,12 @@ function renderConc_(){
   const desc=D&&D.sel?`<button class="btn sm" data-cc="descargar"${S.ccDesc?' disabled':''} style="align-self:flex-end">${S.ccDesc?'Preparando…':'Descargar viajes de la app (Excel)'}</button>`:'';
   const drop=soloLeer()?`<div class="card est-head hb"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px"><div><h2 style="margin:0">Conciliación con TPG</h2><div class="est-nota" style="margin:2px 0 12px">Viajes de la app contra los reportes semanales de TPG.</div></div><div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">${sem}${desc}</div></div></div>`:`<div class="card est-head"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px"><div><h2 style="margin:0">Conciliación con TPG</h2><div class="est-nota" style="margin:2px 0 12px">Sube los dos reportes semanales de TPG (por horas y por movimiento). La app los guarda y los cruza con los viajes finalizados por número de contenedor y día. Si subes otra vez la misma semana, reemplaza lo anterior.</div></div><div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">${sem}${desc}</div></div>
     <label class="cc-drop${S.ccBusy?' busy':''}"><input type="file" id="ccFile" accept=".xlsx,.xls" multiple hidden>${S.ccBusy?'<span class="spin" style="width:26px;height:26px;border-width:3px"></span>':''}<b>${S.ccBusy?'Procesando los reportes…':'Arrastra aquí los Excel de TPG'}</b><span>o toca para elegirlos · puedes elegir los dos a la vez</span></label>
-    ${S.ccErr?`<div class="banner" style="margin:12px 0 0;border-color:var(--bad)">${esc(S.ccErr)}</div>`:''}</div>`;
+    ${S.ccErr?`<div class="banner" style="margin:12px 0 0;border-color:var(--bad)">${esc(S.ccErr)}</div>`:''}
+    ${alAdmin()?`<label class="cc-drop al-drop${S.alBusy?' busy':''}" style="margin-top:12px"><input type="file" id="alFile" accept=".xlsx,.xls" multiple hidden>${S.alBusy?'<span class="spin" style="width:26px;height:26px;border-width:3px"></span>':''}<b>${S.alBusy?'Leyendo el alcance de TPG…':'Alcance de TPG (respuesta a tus reclamos)'}</b><span>Arrastra aquí el Excel con el veredicto de cada viaje reclamado · lo reconocido sale de la lista de pendientes</span></label>
+    ${S.alErr?`<div class="banner" style="margin:12px 0 0;border-color:var(--bad)">${esc(S.alErr)}</div>`:''}`:''}</div>`;
   if(!D||!D.sel){box.innerHTML=drop+(S.ccBusy&&!D?cargaHtml('Cargando la conciliación…'):'<div class="card"><div class="empty">Aún no hay reportes de TPG cargados.</div></div>');return}
   const T=D.tpg,O=D.ours,DP=D.dup,DB=D.dobSinHm>0&&!(D.dobles||[]).length?null:(D.dobles||[]),pct=O.viajes?O.encontrados/O.viajes:0;
+  const AL=alCalc(D);
   const kk=(t,v,e,n,ic)=>estSc(t,v,'',n,e,null,ic);
   const cel=(e,t)=>`<td class="est-${e}">${t}</td>`;
   box.innerHTML=drop+`
@@ -3570,7 +3689,7 @@ function renderConc_(){
     ${kk('Movimientos de TPG',mtN(T.horas+T.mov),'',mtN(T.horas)+' del reporte por horas + '+mtN(T.mov)+' por movimiento','layers')}
     ${kk('Viajes en la app',mtN(O.viajes),'','Viajes finalizados de la semana','truck')}
     ${kk('Viajes encontrados en TPG',mtN(O.encontrados)+' de '+mtN(O.viajes),!O.viajes?'':pct>=.95?'ok':pct>=.85?'warn':'bad',O.viajes?(pct*100).toFixed(1).replace('.',',')+' % por contenedor':'No hay viajes de la app en esta semana','target')}
-    ${kk('Solo en la app',mtN(D.soloApp.length),D.soloApp.length?'warn':'ok',mtN(O.formatoMalo)+' con el contenedor mal escrito','filex')}
+    ${kk('Solo en la app',mtN(AL.solo.length),AL.solo.length?'warn':'ok',mtN(O.formatoMalo)+' con el contenedor mal escrito'+(AL.res.length?' · sin contar '+mtN(AL.res.length)+' que TPG ya reconoció o pagó':''),'filex')}
     ${kk('Solo en TPG',mtN(D.soloTpg.length),D.soloTpg.length?'warn':'ok','Contenedores que TPG reporta y la app no tiene','receipt')}
     ${DB?kk('Viajes que TPG cuenta como 2',mtN(DB.length),DB.length?'warn':'ok','Misma placa, mismo día y máximo 65 min entre filas = 1 viaje','layers'):''}
     ${DP?kk('Viajes que TPG cuenta doble',mtN(DP.masTpgC),DP.masTpgC?'warn':'ok','TPG reporta '+mtN(DP.masTpg)+' filas de más: 2 filas por 1 viaje tuyo','layers'):''}
@@ -3599,9 +3718,10 @@ function renderConc_(){
     <div class="scroll"><table class="est-t"><thead><tr><th>Placa</th><th>Viajes en la app</th><th>Filas de TPG</th></tr></thead><tbody>${
     D.placas.map(u=>`<tr><td><b>${esc(u.placa)}</b>${u.tpg===0?' <span class="b off">no está en TPG</span>':u.app===0?' <span class="b off">sin viajes en la app</span>':''}</td><td>${mtN(u.app)}</td><td>${mtN(u.tpg)}</td></tr>`).join('')}</tbody></table></div></section>
   <div class="card" style="padding:12px 14px"><input type="search" id="ccQ" placeholder="Buscar contenedor, placa, chofer o día (ej. GBO7867, 05/12)" value="${esc(S.ccQ||'')}" autocomplete="off" style="width:100%;font-size:15px;padding:10px 12px;box-sizing:border-box"><div class="est-nota" style="margin:6px 0 0">Busca en «Solo en la app» y en «Solo en TPG» a la vez.</div></div>
-  <section class="card"><h2>Solo en la app · ${mtN(D.soloApp.length)}</h2><div class="est-nota">Viajes que registró el chofer y TPG no reporta: o el contenedor está mal escrito, o hay que reclamarle a TPG que los pague. <span class="cc-cnt" data-lim="40"></span></div>
+  ${alHtml(AL,fd)}
+  <section class="card"><h2>Solo en la app · ${mtN(AL.solo.length)}</h2><div class="est-nota">Viajes que registró el chofer y TPG no reporta: o el contenedor está mal escrito, o hay que reclamarle a TPG que los pague.${AL.hay?' Los que TPG ya reconoció o dio por pagados no aparecen aquí; quedan los rechazados y los que aún no responde.':''} <span class="cc-cnt" data-lim="40"></span></div>
     <div class="scroll"><table class="est-t" id="ccTA"><thead><tr><th>Contenedor</th><th>Día</th><th>Placa</th><th>Chofer</th><th>Ruta</th><th>Motivo probable</th><th>Qué hacer</th></tr></thead><tbody>${
-    D.soloApp.map((x,i)=>{const dt=`data-id="${esc(x.id)}" data-c0="${esc(x.c)}"`;return`<tr class="cc-r" data-i="${i}" data-q="${esc(ccNorm([x.c,x.cn,x.placa,x.chofer,x.ruta,fd(x.dia),x.sug&&x.sug.c,x.sug&&x.sug.placa].join(' ')))}"><td class="mono" style="text-align:left">${esc(x.c)}</td><td>${esc(fd(x.dia))}</td><td>${esc(x.placa)}</td><td style="text-align:left">${esc(x.chofer)}</td><td style="text-align:left">${esc(x.ruta)}</td>${x.sug?cel('warn','Posible error de tipeo: TPG tiene <b class="mono">'+esc(x.sug.c)+'</b> ('+esc(x.sug.placa||'—')+' · '+esc(fd(x.sug.dia))+')'):cel(x.malo||x.iso?'warn':'bad',x.malo?'Formato de contenedor inválido':x.iso?'El último dígito no cuadra: revisar':'No aparece en TPG: reclamar')}<td style="text-align:left;white-space:nowrap">${x.sug?`<button class="btn sm pri" data-cc2="appUsar" ${dt} data-c="${esc(x.sug.c)}">Usar el de TPG</button> `:''}<button class="btn sm" data-cc2="appFix" ${dt}>Corregir</button> <button class="btn sm danger" data-cc2="appAnular" ${dt}>Anular viaje</button></td></tr>`}).join('')||'<tr><td colspan="7" class="mute">Todos los viajes de la app aparecen en TPG.</td></tr>'}</tbody></table></div></section>
+    AL.solo.map((x,i)=>{const dt=`data-id="${esc(x.id)}" data-c0="${esc(x.c)}"`;return`<tr class="cc-r" data-i="${i}" data-q="${esc(ccNorm([x.c,x.cn,x.placa,x.chofer,x.ruta,fd(x.dia),x.sug&&x.sug.c,x.sug&&x.sug.placa,x.alc&&x.alc[4]].join(' ')))}"><td class="mono" style="text-align:left">${esc(x.c)}</td><td>${esc(fd(x.dia))}</td><td>${esc(x.placa)}</td><td style="text-align:left">${esc(x.chofer)}</td><td style="text-align:left">${esc(x.ruta)}</td>${x.alc?cel('bad','TPG rechazó: '+esc(x.alc[4])):x.sug?cel('warn','Posible error de tipeo: TPG tiene <b class="mono">'+esc(x.sug.c)+'</b> ('+esc(x.sug.placa||'—')+' · '+esc(fd(x.sug.dia))+')'):cel(x.malo||x.iso?'warn':'bad',x.malo?'Formato de contenedor inválido':x.iso?'El último dígito no cuadra: revisar':'No aparece en TPG: reclamar')}<td style="text-align:left;white-space:nowrap">${x.sug?`<button class="btn sm pri" data-cc2="appUsar" ${dt} data-c="${esc(x.sug.c)}">Usar el de TPG</button> `:''}<button class="btn sm" data-cc2="appFix" ${dt}>Corregir</button> <button class="btn sm danger" data-cc2="appAnular" ${dt}>Anular viaje</button></td></tr>`}).join('')||'<tr><td colspan="7" class="mute">Todos los viajes de la app aparecen en TPG.</td></tr>'}</tbody></table></div></section>
   <section class="card"><h2>Solo en TPG · ${mtN(D.soloTpg.length)}</h2><div class="est-nota">Contenedores que TPG reporta y que no están en los viajes de la app: el chofer no marcó el viaje, o el contenedor se escribió distinto. <span class="cc-cnt" data-lim="60"></span></div>
     <div class="scroll"><table class="est-t"><thead><tr><th>Contenedor</th><th>Día</th><th>Placa</th><th>Servicio</th><th>Qué hacer</th></tr></thead><tbody>${
     D.soloTpg.map((x,i)=>{const dt=`data-v="${esc(x.c)}"`;return`<tr class="cc-r" data-i="${i}" data-q="${esc(ccNorm([x.c,x.placa,x.serv,fd(x.dia),x.sug&&x.sug.c,x.sug&&x.sug.placa].join(' ')))}"><td class="mono" style="text-align:left">${esc(x.c)}${x.sug?'<div class="mute" style="font-size:11.5px;font-family:inherit">Parecido al de la app: <b class="mono">'+esc(x.sug.c)+'</b> ('+esc(x.sug.placa||'—')+' · '+esc(fd(x.sug.dia))+')</div>':''}</td><td>${esc(fd(x.dia))}</td><td>${esc(x.placa||'—')}</td><td style="text-align:left">${esc(x.serv)}</td><td style="text-align:left;white-space:nowrap">${x.sug?`<button class="btn sm pri" data-cc2="repUsar" ${dt} data-n="${esc(x.sug.c)}">Usar el de la app</button> `:''}<button class="btn sm" data-cc2="repFix" ${dt}>Corregir</button> <button class="btn sm danger" data-cc2="repQuitar" ${dt}>Quitar del reporte</button></td></tr>`}).join('')||'<tr><td colspan="5" class="mute">Todo lo que cobra TPG está en la app.</td></tr>'}</tbody></table></div></section>`;
@@ -3675,11 +3795,12 @@ async function ccAccion(b){
 }
 (function(){const box=$('#ccBox');if(!box)return;
   box.addEventListener('input',e=>{if(e.target.id==='ccQ'){S.ccQ=e.target.value;ccFiltrar()}});
-  box.addEventListener('click',e=>{const x=e.target.closest('[data-cc2]');if(x){ccAccion(x);return}const b=e.target.closest('[data-cc]');if(b&&b.dataset.cc==='reload'){S.ccErr='';S.ccFail=0;ccCargar(S.cc&&S.cc.sel||'')}else if(b&&b.dataset.cc==='descargar')ccDescargar()});
+  box.addEventListener('click',e=>{const x=e.target.closest('[data-cc2]');if(x){ccAccion(x);return}const b=e.target.closest('[data-cc]');if(b&&b.dataset.cc==='reload'){S.ccErr='';S.ccFail=0;ccCargar(S.cc&&S.cc.sel||'')}else if(b&&b.dataset.cc==='descargar')ccDescargar();else if(b&&b.dataset.cc==='alDescargar')alDescargar()});
   box.addEventListener('change',e=>{
     if(e.target.id==='ccFile'){const f=Array.from(e.target.files||[]);e.target.value='';ccSubir(f)}
+    else if(e.target.id==='alFile'){const f=Array.from(e.target.files||[]);e.target.value='';alSubir(f)}
     else if(e.target.id==='ccSem')ccCargar(e.target.value)});
-  ['dragover','drop'].forEach(ev=>box.addEventListener(ev,e=>{if(!e.target.closest('.cc-drop'))return;e.preventDefault();if(ev==='drop')ccSubir(Array.from(e.dataTransfer.files||[]).filter(f=>/\.xlsx?$/i.test(f.name)))}));
+  ['dragover','drop'].forEach(ev=>box.addEventListener(ev,e=>{const z=e.target.closest('.cc-drop');if(!z)return;e.preventDefault();if(ev==='drop'){const fs=Array.from(e.dataTransfer.files||[]).filter(f=>/\.xlsx?$/i.test(f.name));if(z.classList.contains('al-drop'))alSubir(fs);else ccSubir(fs)}}));
 })();
 
 /* -------- GESTIÓN › Operación › Alertas (campana) ----------------- */
