@@ -2518,7 +2518,7 @@ function estSemDatos(rows,ult){
 function estFacPedir(){
   if(S.fac||S.facBusy||S.estFacBusy||S.estFacErr||!puede('fac'))return;
   S.estFacBusy=true;
-  conTopeRun(TOPE_PESADA,'api_facturacion',S.pin).then(r=>{if(r&&Array.isArray(r.rows)&&r.param)S.fac={rows:r.rows,facturas:r.facturas||[],param:r.param,t:Date.now()};else S.estFacErr='La respuesta llegó vacía.'})
+  conTopeRun(TOPE_PESADA,'api_facturacion',S.pin).then(r=>{if(r&&Array.isArray(r.rows)&&r.param)S.fac={rows:r.rows,facturas:r.facturas||[],alcance:r.alcance||[],param:r.param,t:Date.now()};else S.estFacErr='La respuesta llegó vacía.'})
     .catch(e=>{S.estFacErr=msg(e)}).finally(()=>{S.estFacBusy=false;renderSem()});
 }
 function estSemCmpHtml(all,p,ult){
@@ -2862,7 +2862,7 @@ async function loadFac(){
     renderFac();
     const r=await conTopeRun(TOPE_PESADA,'api_facturacion',S.pin);
     if(!r||!Array.isArray(r.rows)||!r.param)throw new Error('La respuesta del servidor llegó vacía.');
-    S.fac={rows:r.rows,facturas:r.facturas||[],param:r.param,t:Date.now()};S.facErr='';
+    S.fac={rows:r.rows,facturas:r.facturas||[],alcance:r.alcance||[],param:r.param,t:Date.now()};S.facErr='';
     try{const q=await conTopeRun(TOPE_PESADA,'api_resumen',S.pin);S.res=q&&Array.isArray(q.sem)?{sem:q.sem,prov:q.prov||[],tpg:q.tpg||[]}:{sem:[],prov:[],tpg:[]};S.resErr=''}catch(e2){S.res=S.res||{sem:[],prov:[],tpg:[]};S.resErr=msg(e2)}
   }catch(e){
     if(/PIN/.test(msg(e))){S.facBusy=false;logout();toast('PIN incorrecto');return}
