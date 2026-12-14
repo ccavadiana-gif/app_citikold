@@ -1234,6 +1234,44 @@ body.adm:not(.lectura) #v-ops .sc.warn{background:color-mix(in srgb,var(--warnbg
 body.adm:not(.lectura) #v-ops .sc.bad{background:color-mix(in srgb,var(--badbg) 60%,var(--card))!important;border-color:color-mix(in srgb,var(--bad) 35%,var(--line))!important}
 @media(min-width:901px){body.adm:not(.lectura) .sc::after{top:6px!important;right:8px!important;width:13px!important;height:13px!important}}
 /* Usuarios (administración) */
+/* documentos y vencimientos */
+#docBox .doc-h{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+#docBox .doc-h h2{margin:2px 0 4px;font-size:20px}
+#docBox .doc-ha{display:flex;gap:8px;flex-wrap:wrap}
+#docBox .doc-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+#docBox .doc-tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-align:left;font:inherit;border-left-width:5px}
+#docBox .doc-tile span{font-size:12.5px;font-weight:700;color:var(--mute)}#docBox .doc-tile b{font-size:26px;line-height:1.1}
+#docBox .doc-tile.v{border-left-color:var(--bad)}#docBox .doc-tile.v b{color:var(--bad)}
+#docBox .doc-tile.p{border-left-color:#e0a020}#docBox .doc-tile.p b{color:var(--warn)}
+#docBox .doc-tile.o{border-left-color:var(--ok)}#docBox .doc-tile.o b{color:var(--ok)}
+#docBox .doc-tile.t{border-left-color:var(--navy)}
+#docBox .doc-tile.on{outline:2px solid var(--acc);outline-offset:1px}
+#docBox .doc-fil{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+#docBox .doc-fil input{flex:1;min-width:200px;max-width:340px}
+#docBox .doc-seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+#docBox .doc-seg button{border:0;background:transparent;color:var(--ink);padding:8px 13px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+#docBox .doc-seg button.on{background:var(--navy);color:#fff}
+#docBox .doc-sin{margin:0 2px 10px}
+#docBox .doc-wrap{padding:0;overflow:hidden}
+#docBox .doc-hd,#docBox .doc-r{display:grid;grid-template-columns:110px minmax(150px,1.2fr) minmax(200px,1.8fr) minmax(130px,1fr) minmax(220px,1.4fr);gap:12px;align-items:center;padding:12px 18px}
+#docBox .doc-hd{background:color-mix(in srgb,var(--navy) 5%,var(--card));font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);padding-top:9px;padding-bottom:9px}
+#docBox .doc-r{border-top:1px solid var(--line);border-left:5px solid transparent}
+#docBox .doc-r.n-v{border-left-color:var(--bad)}#docBox .doc-r.n-p{border-left-color:#e0a020}#docBox .doc-r.n-o{border-left-color:var(--ok)}
+#docBox .doc-r b{display:block;font-size:14px}#docBox .doc-r small{display:block;font-size:12px;color:var(--mute)}
+#docBox .doc-r small.doc-al{color:var(--bad);font-weight:700}
+#docBox .doc-r.n-p small.doc-al{color:var(--warn)}
+#docBox .doc-nota{font-style:italic}
+#docBox .doc-a{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#docBox .doc-a .btn{padding:6px 12px;text-decoration:none}
+#docBox .empty{padding:24px}
+.doc-dlg{max-width:460px;max-height:92vh;overflow:auto}
+@media(max-width:760px){
+ #docBox .doc-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #docBox .doc-hd{display:none}
+ #docBox .doc-r{grid-template-columns:1fr auto;row-gap:6px;padding:14px}
+ #docBox .doc-e{grid-column:2;grid-row:1;justify-self:end}#docBox .doc-n{grid-column:1;grid-row:1}
+ #docBox .doc-t{grid-column:1/-1}#docBox .doc-v{grid-column:1/-1}#docBox .doc-a{grid-column:1/-1;justify-content:flex-start}
+}
 #usrBox .usr-h{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
 #usrBox .usr-h h2{margin:2px 0 4px;font-size:20px}
 #usrBox .rc-ey{margin:0;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--orange)}
@@ -1485,6 +1523,7 @@ body.adm:not(.lectura) #estBox .card.est-fil .btn:hover{color:var(--ink);border-
   <section id="v-conc" hidden><div id="ccBox"></div></section>
   <section id="v-cmp" hidden><div id="cmpBox"></div></section>
   <section id="v-usr" hidden><div id="usrBox"></div></section>
+  <section id="v-doc" hidden><div id="docBox"></div></section>
 
   <!-- HISTORIAL -->
   <section id="v-hist" hidden>
@@ -1855,7 +1894,7 @@ const refMs=v=>v.estado==='finalizado'?(v.t6||v.creado):(v.t1||v.creado);
 function ingresoCls(){try{document.body.classList.toggle('ingreso',(S.view==='driver'&&!S.driverId)||S.view==='login')}catch(_){}}
 function show(v){
   S.view=v;ingresoCls();try{renderFab()}catch(_){}
-  for(const t of['login','ops','turno','relevos','jor','hist','hfo','res','sem','est','fac','rtu','mant','conc','cmp','placas','choferes','usr','driver','visor'])$('#v-'+t).hidden=(t!==v);
+  for(const t of['login','ops','turno','relevos','jor','hist','hfo','res','sem','est','fac','rtu','mant','conc','cmp','placas','choferes','doc','usr','driver','visor'])$('#v-'+t).hidden=(t!==v);
   const btn=$('#btnRole'),adm=S.mode==='admin',vis=S.mode==='visor';$('#btnRefresh').hidden=!(adm||vis);if(!adm&&!vis){$('#upd').textContent='';$('#upd2').textContent=''}
   if(adm||vis){btn.hidden=false;btn.textContent=adm&&(!S.rol||S.rol==='admin'||S.rol==='despacho')?'Salir de despacho':'Salir'}
   else if(v==='driver'){btn.hidden=false;btn.textContent='Despacho'}
@@ -1881,9 +1920,9 @@ tools:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 
 espera:'<circle cx="8" cy="7" r="5"/><path d="M8 5v2.2l1.4 1"/><path d="M2 21v-4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v4"/><path d="M13 17h5l3 3v1h-8"/><circle cx="6" cy="21" r="1.4"/><circle cx="18" cy="21" r="1.4"/>',
 punto:'<circle cx="12" cy="12" r="4"/>'};
 const obsIco=o=>{o=String(o).toLowerCase();return/sin novedad/.test(o)?'check':/sobrecarg/.test(o)?'nosob':/gr[uú]a/.test(o)?'grua':/m[aá]quina|da[nñ]ad/.test(o)?'tools':/fila|ingreso|espera/.test(o)?'espera':/guardia/.test(o)?'users':/ruta/.test(o)?'desvio':/descarga/.test(o)?'download':/carga/.test(o)?'upload':/muelle/.test(o)?'anchor':/buque/.test(o)?'ship':/sistema/.test(o)?'wifioff':'check'};
-Object.assign(ICO,{money:'<circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>',chev:'<path d="m15 18-6-6 6-6"/>',refresh:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'});
+Object.assign(ICO,{file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 13h6"/><path d="M9 17h6"/>',money:'<circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>',chev:'<path d="m15 18-6-6 6-6"/>',refresh:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'});
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
-const MAS_K=['est','fac','rtu','conc','cmp','res','sem','hfo','mant','placas','choferes','usr'];
+const MAS_K=['est','fac','rtu','conc','cmp','res','sem','hfo','mant','placas','choferes','doc','usr'];
 /* Barra lateral (escritorio): botones circulares de acción rápida + filtros de Estadísticas dentro del menú */
 function navTop(){
   if(S.navCol===undefined)S.navCol=loadLocal('opsNavCol')==='1';
@@ -1948,7 +1987,7 @@ async function loadAdmin(quiet){
     S.big=pesada;S.t0=Date.now();
     if(!r||!r.viajes)throw new Error('La respuesta del servidor llegó vacía. Intenta de nuevo en unos segundos.');
     S.A=r;$('#banner').innerHTML='';$('#upd').textContent='Actualizado '+hora(Date.now());$('#upd2').textContent='Actualizado '+hora(Date.now());
-    renderAdmin();
+    renderAdmin();docRefrescar();
   }catch(e){
     if(/PIN/.test(msg(e))){logout();toast('PIN incorrecto');return}
     $('#banner').innerHTML=`<div class="banner">No se pudo actualizar despacho: ${esc(msg(e))}</div>`;
@@ -1989,13 +2028,14 @@ const SEC_CHOFERES=new Seccion({k:'choferes',etiqueta:'Choferes',icono:'user',no
 const SEC_HFO=new Seccion({k:'hfo',etiqueta:'Histórico Forms',icono:'hist',nombre:'el histórico del Forms',render:()=>dibujarHfo()});   // solo administrador (no está en PERM_TABS)
 const SEC_CMP=new Seccion({k:'cmp',etiqueta:'App vs TPG',icono:'swap',nombre:'la comparación con TPG',render:()=>dibujarCmp()});
 const GESTION=[SEC_OPS,SEC_TURNOS,SEC_RELEVOS,SEC_JORNADAS,SEC_HISTORIAL,SEC_EST,SEC_FAC,SEC_RTU,SEC_CONC,SEC_CMP,SEC_RES,SEC_SEM,SEC_HFO,SEC_MANT];
-const RECURSOS=[SEC_PLACAS,SEC_CHOFERES];
+const SEC_DOC=new Seccion({k:'doc',etiqueta:'Documentos',icono:'file',nombre:'los documentos',insignia:()=>docInsignia(),render:()=>dibujarDoc()});   // administrador (edita) y despacho (solo lee)
+const RECURSOS=[SEC_PLACAS,SEC_CHOFERES,SEC_DOC];
 const SEC_USR=new Seccion({k:'usr',etiqueta:'Usuarios',icono:'shield',nombre:'los usuarios',render:()=>dibujarUsr()});   // solo administrador (no está en PERM_TABS)
 const ADMINISTRACION=[SEC_USR];
 const GRUPOS=[{titulo:'GESTIÓN',secciones:GESTION},{titulo:'RECURSOS',secciones:RECURSOS},{titulo:'ADMINISTRACIÓN',secciones:ADMINISTRACION}];
 const SECCIONES={};GRUPOS.forEach(gr=>gr.secciones.forEach(s=>{SECCIONES[s.k]=s}));
 /* Roles: qué secciones ve cada usuario (el servidor además valida cada función; esto solo ordena el menú) */
-const PERM_TABS={despacho:['ops','turno','relevos','jor','hist','est','placas','choferes','rtu'],gerencia:['est','fac','rtu','res','sem'],jefatura:['est','fac','rtu','conc','cmp','res','sem'],mantenimiento:['mant']};
+const PERM_TABS={despacho:['ops','turno','relevos','jor','hist','est','placas','choferes','doc','rtu'],gerencia:['est','fac','rtu','res','sem'],jefatura:['est','fac','rtu','conc','cmp','res','sem'],mantenimiento:['mant']};
 const puede=k=>!S.rol||S.rol==='admin'||(PERM_TABS[S.rol]||[]).includes(k);
 const soloSeccion=()=>S.rol==='gerencia'||S.rol==='jefatura'||S.rol==='mantenimiento';
 const soloLeer=()=>S.mode==='admin'&&S.rol==='jefatura';   // jefatura: ve todo lo suyo, no cambia nada   // sin acceso al estado de despacho: no se consulta api_adminState
@@ -3439,6 +3479,12 @@ function calcAlertas(){
     const n=String(j.checklist||'').split('|').filter(x=>/:NOV$/.test(x)).map(x=>x.replace(/:NOV$/,'')).filter(x=>ca.includes(x));
     if(n.length)out.push({k:'chk:'+j.id,niv:'r',ord:2,txt:`<b>${esc(j.placa)}</b> · ${esc(j.chofer)} inició turno con novedad: <b>${esc(n.join(', '))}</b>${j.novedades?' · «'+esc(j.novedades)+'»':''}`});
   });
+  /* 5) documentos vencidos o por vencer (matrícula, SOAT, licencia…) de placas y choferes activos */
+  if(S.doc){
+    const dd=S.doc.docs.filter(d=>d.activo&&docNivel(d)!=='o').sort((a,b)=>a.vence<b.vence?-1:1);
+    dd.slice(0,12).forEach(d=>{const v=docNivel(d)==='v';out.push({k:'doc:'+d.id+':'+d.vence+':'+(v?'v':'p'),niv:v?'r':'a',ord:v?2:4,txt:`<b>${esc(d.nombre)}</b> · ${esc(d.tipo)} ${v?'<b>VENCIDO</b>':'por vencer'} · ${esc(docCuando(d))} (${docFec(d.vence)})`})});
+    if(dd.length>12)out.push({k:'docmas:'+dd.length,niv:'a',ord:4,txt:`y ${dd.length-12} documento${dd.length-12===1?'':'s'} más por vencer o vencidos: míralos en <b>Documentos</b>`});
+  }
   return out.filter(a=>!vis.includes(a.k)).sort((a,b)=>a.ord-b.ord);
 }
 function renderAlertas(){
@@ -4107,6 +4153,136 @@ document.addEventListener('click',async e=>{
     renderUsr();
   }
 });
+
+/* -------- RECURSOS › Documentos y vencimientos --------------------- */
+/* Placas y choferes con sus documentos (matrícula, SOAT, licencia…). Semáforo: vencido / por vencer (30 días) / vigente.
+   Administrador edita; despacho solo consulta. Los avisos salen también en la campana. */
+const DOC_DIAS=30;
+const docEdita=()=>S.mode==='admin'&&(!S.rol||S.rol==='admin');
+const docHoy=()=>new Date(Date.now()-5*3600000).toISOString().slice(0,10);   // fecha de Ecuador (UTC-5)
+const docDias=d=>Math.round((Date.parse(d.vence+'T00:00:00Z')-Date.parse(docHoy()+'T00:00:00Z'))/864e5);
+const docNivel=d=>{const n=docDias(d);return n<0?'v':n<=DOC_DIAS?'p':'o'};
+const docFec=s=>s?s.split('-').reverse().join('/'):'—';
+const docCuando=d=>{const n=docDias(d);return n<0?'vencido hace '+(-n)+' día'+(n===-1?'':'s'):n===0?'vence hoy':n===1?'vence mañana':'vence en '+n+' días'};
+const DOC_NIV={v:['Vencido','off'],p:['Por vencer','busy'],o:['Vigente','free']};
+const docInsignia=()=>S.doc?S.doc.docs.filter(d=>d.activo&&docNivel(d)==='v').length:0;
+function docRefrescar(forzar){
+  if(S.mode!=='admin'||!(S.rol==='admin'||S.rol==='despacho'||!S.rol)||S.docBusy)return;
+  if(!forzar&&S.doc&&Date.now()-(S.docT||0)<600000)return;
+  if(!forzar&&!S.doc&&S.docT&&Date.now()-S.docT<600000)return;
+  loadDoc();
+}
+async function loadDoc(){
+  S.docBusy=1;S.docErr='';if(S.tab==='doc')renderDoc();
+  try{const r=await run('api_documentos',S.pin);if(r&&Array.isArray(r.docs))S.doc=r;else throw new Error('Respuesta vacía del servidor.')}
+  catch(e){S.docErr=msg(e)}
+  finally{S.docBusy=0;S.docT=Date.now();if(S.tab==='doc')renderDoc();try{renderAlertas();renderNav()}catch(_){}}
+}
+function dibujarDoc(){
+  docBind();
+  if(!S.doc&&!S.docBusy)loadDoc();else renderDoc();
+}
+function docFiltrados(){
+  const F=S.docF||(S.docF={ent:'',est:'',q:''}),q=F.q.trim().toLowerCase();
+  return(S.doc?S.doc.docs:[]).filter(d=>d.activo&&(!F.ent||d.ent===F.ent)&&(!F.est||docNivel(d)===F.est)&&(!q||(d.nombre+' '+d.tipo+' '+d.numero).toLowerCase().includes(q)));
+}
+function docLista(){
+  const L=docFiltrados();
+  if(!L.length)return'<div class="empty">'+((S.doc&&S.doc.docs.length)?'No hay documentos con esos filtros.':'Aún no hay documentos registrados.'+(docEdita()?' Usa «+ Nuevo documento».':''))+'</div>';
+  return`<div class="doc-hd"><span>Estado</span><span>Placa / Chofer</span><span>Documento</span><span>Vence</span><span></span></div>`+L.map(d=>{
+    const n=docNivel(d),nv=DOC_NIV[n];
+    return`<div class="doc-r n-${n}" data-id="${esc(d.id)}">
+      <div class="doc-e"><span class="b ${nv[1]}">${nv[0]}</span></div>
+      <div class="doc-n"><b>${esc(d.nombre)}</b><small>${d.ent==='placa'?'Placa':'Chofer'}${d.proyecto?' · '+esc(d.proyecto):''}</small></div>
+      <div class="doc-t"><b>${esc(d.tipo)}</b><small>${d.numero?'N.º '+esc(d.numero):'Sin número'}${d.emision?' · emitido '+docFec(d.emision):''}</small>${d.nota?`<small class="doc-nota">${esc(d.nota)}</small>`:''}</div>
+      <div class="doc-v"><b>${docFec(d.vence)}</b><small class="${n==='o'?'':'doc-al'}">${docCuando(d)}</small></div>
+      <div class="doc-a">${d.enlace?`<a class="btn" href="${esc(d.enlace)}" target="_blank" rel="noopener noreferrer">Ver archivo</a>`:''}${docEdita()?`<button type="button" class="btn" data-dact="edit">Renovar / editar</button><button type="button" class="btn" data-dact="del">Quitar</button>`:''}</div>
+    </div>`}).join('');
+}
+function renderDoc(){
+  const box=$('#docBox');if(!box||S.tab!=='doc')return;
+  const R=S.doc,F=S.docF||(S.docF={ent:'',est:'',q:''});
+  if(!R){setHtml(box,S.docErr?`<div class="banner">No se pudieron cargar los documentos: ${esc(S.docErr)} <button type="button" class="btn" id="docReint">Reintentar</button><br><small>Si es la primera vez, falta ejecutar el archivo 33-documentos.sql en Supabase.</small></div>`:cargaHtml('Cargando documentos…'));return}
+  const act=R.docs.filter(d=>d.activo),cnt={v:0,p:0,o:0};act.forEach(d=>cnt[docNivel(d)]++);
+  const sinP=R.placas.filter(p=>p.activo&&!act.some(d=>d.ent==='placa'&&d.ent_id===p.id)).length,sinC=R.choferes.filter(c=>c.activo&&!act.some(d=>d.ent==='chofer'&&d.ent_id===c.id)).length;
+  const tile=(k,t,v,c)=>`<button type="button" class="doc-tile ${c}${F.est===k?' on':''}" data-dfil="est" data-v="${k}"><span>${t}</span><b>${v}</b></button>`;
+  setHtml(box,`
+    <section class="card doc-h"><div><p class="rc-ey">Recursos · Cumplimiento</p><h2>Documentos y vencimientos</h2><p class="usr-s">Matrícula, SOAT, revisión técnica, licencias y más de cada placa y chofer. Avisamos en la campana ${DOC_DIAS} días antes de que venzan.${docEdita()?'':' Solo consulta: los cambios los hace el administrador.'}</p></div>
+      <div class="doc-ha"><button type="button" class="btn" id="docAct">${S.docBusy?'Actualizando…':'Actualizar'}</button>${docEdita()?'<button type="button" class="btn pri" id="docNuevo">+ Nuevo documento</button>':''}</div></section>
+    ${S.docErr?`<div class="banner">No se pudo actualizar: ${esc(S.docErr)}</div>`:''}
+    <div class="doc-tiles">${tile('v','Vencidos',cnt.v,'v')}${tile('p','Por vencer ('+DOC_DIAS+' días)',cnt.p,'p')}${tile('o','Vigentes',cnt.o,'o')}${tile('','Todos',act.length,'t')}</div>
+    <div class="doc-fil"><div class="doc-seg" role="group" aria-label="Filtrar por tipo de recurso">${[['','Placas y choferes'],['placa','Placas'],['chofer','Choferes']].map(([k,t])=>`<button type="button" class="${F.ent===k?'on':''}" data-dfil="ent" data-v="${k}">${t}</button>`).join('')}</div>
+      <input type="search" id="docQ" placeholder="Buscar placa, chofer o documento" value="${esc(F.q)}" autocomplete="off"></div>
+    ${(sinP||sinC)?`<p class="usr-s doc-sin">Sin ningún documento registrado: ${sinP} placa${sinP===1?'':'s'} activa${sinP===1?'':'s'} y ${sinC} chofer${sinC===1?'':'es'} activo${sinC===1?'':'s'}.</p>`:''}
+    <section class="card doc-wrap" id="docLista">${docLista()}</section>`);
+}
+function docDlg(d){
+  if(document.querySelector('.dlg-ov')||!S.doc)return;
+  const nuevo=!d,R=S.doc,ov=document.createElement('div');ov.className='dlg-ov';
+  const ent0=nuevo?'placa':d.ent;
+  ov.innerHTML=`<div class="dlg usr-dlg doc-dlg" role="dialog" aria-modal="true" aria-labelledby="ddT"><h3 id="ddT">${nuevo?'Nuevo documento':'Renovar o editar documento'}</h3>
+    <div class="dcamp">
+    <label for="ddE">Es de</label><select id="ddE"${nuevo?'':' disabled'}><option value="placa"${ent0==='placa'?' selected':''}>Una placa</option><option value="chofer"${ent0==='chofer'?' selected':''}>Un chofer</option></select>
+    <label for="ddI" id="ddIl">Placa</label><select id="ddI"${nuevo?'':' disabled'}></select>
+    <label for="ddT2">Documento</label><select id="ddT2"${nuevo?'':' disabled'}></select>
+    <label for="ddN">Número (opcional)</label><input id="ddN" maxlength="60" autocomplete="off" value="${nuevo?'':esc(d.numero)}">
+    <label for="ddEm">Fecha de emisión (opcional)</label><input id="ddEm" type="date" value="${nuevo?'':esc(d.emision||'')}">
+    <label for="ddV">Fecha de vencimiento</label><input id="ddV" type="date" value="${nuevo?'':esc(d.vence)}">
+    <label for="ddL">Enlace al archivo (opcional)</label><input id="ddL" maxlength="500" inputmode="url" autocomplete="off" placeholder="https://drive.google.com/…" value="${nuevo?'':esc(d.enlace)}">
+    <label for="ddO">Nota (opcional)</label><input id="ddO" maxlength="300" autocomplete="off" value="${nuevo?'':esc(d.nota)}">
+    </div><p class="usr-err" id="ddX" role="alert"></p>
+    <div class="dbt"><button type="button" class="dno">Cancelar</button><button type="button" class="dsi">${nuevo?'Guardar documento':'Guardar cambios'}</button></div></div>`;
+  document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('in'));
+  const sE=ov.querySelector('#ddE'),sI=ov.querySelector('#ddI'),sT=ov.querySelector('#ddT2');
+  const pinta=()=>{
+    const e=sE.value,L=(e==='placa'?R.placas:R.choferes).filter(x=>x.activo||(!nuevo&&x.id===d.ent_id));
+    ov.querySelector('#ddIl').textContent=e==='placa'?'Placa':'Chofer';
+    sI.innerHTML=(nuevo?`<option value="">Elige…</option>`:'')+L.map(x=>`<option value="${esc(x.id)}"${!nuevo&&x.id===d.ent_id?' selected':''}>${esc(x.nombre)}${x.proyecto?' · '+esc(x.proyecto):''}</option>`).join('');
+    sT.innerHTML=(nuevo?`<option value="">Elige…</option>`:'')+R.tipos[e].map(t=>`<option${!nuevo&&t===d.tipo?' selected':''}>${esc(t)}</option>`).join('');
+  };
+  sE.onchange=pinta;pinta();
+  let busy=false;
+  const cerrar=()=>{if(busy)return;document.removeEventListener('keydown',kd,true);ov.classList.remove('in');setTimeout(()=>ov.remove(),180)};
+  const kd=e=>{if(e.key==='Escape'){e.preventDefault();cerrar()}};
+  document.addEventListener('keydown',kd,true);
+  ov.addEventListener('click',e=>{if(e.target===ov)cerrar()});
+  ov.querySelector('.dno').onclick=cerrar;
+  const si=ov.querySelector('.dsi'),er=ov.querySelector('#ddX');
+  si.onclick=async()=>{
+    if(busy)return;er.textContent='';
+    const o={id:nuevo?'':d.id,ent:sE.value,ent_id:sI.value,tipo:sT.value,numero:ov.querySelector('#ddN').value.trim(),emision:ov.querySelector('#ddEm').value,vence:ov.querySelector('#ddV').value,enlace:ov.querySelector('#ddL').value.trim(),nota:ov.querySelector('#ddO').value.trim()};
+    if(!o.ent_id){er.textContent='Elige la '+(o.ent==='placa'?'placa':'persona')+'.';return}
+    if(!o.tipo){er.textContent='Elige el documento.';return}
+    if(!o.vence){er.textContent='Escribe la fecha de vencimiento.';return}
+    busy=true;si.disabled=true;si.textContent='Guardando…';
+    try{S.doc=await run('api_documentoGuardar',S.pin,o);S.docT=Date.now();busy=false;cerrar();renderDoc();renderAlertas();renderNav();toast(nuevo?'Documento guardado':'Cambios guardados')}
+    catch(e){busy=false;si.disabled=false;si.textContent=nuevo?'Guardar documento':'Guardar cambios';er.textContent=msg(e)}
+  };
+  setTimeout(()=>{const f=ov.querySelector(nuevo?'#ddI':'#ddV');f&&f.focus()},60);
+}
+let docBound=false;
+function docBind(){
+  if(docBound)return;docBound=true;
+  document.addEventListener('input',e=>{
+    if(S.tab!=='doc'||!e.target||e.target.id!=='docQ')return;
+    (S.docF||(S.docF={ent:'',est:'',q:''})).q=e.target.value;const l=$('#docLista');if(l)l.innerHTML=docLista();
+  });
+  document.addEventListener('click',async e=>{
+    const t=e.target;if(S.tab!=='doc'||!t||!t.closest)return;
+    if(t.closest('#docNuevo')){docDlg(null);return}
+    if(t.closest('#docReint')||t.closest('#docAct')){loadDoc();return}
+    const f=t.closest('[data-dfil]');
+    if(f){const F=S.docF||(S.docF={ent:'',est:'',q:''});const k=f.dataset.dfil;F[k]=(k==='est'&&F.est===f.dataset.v)?'':f.dataset.v;renderDoc();return}
+    const b=t.closest('[data-dact]'),r=t.closest('.doc-r');if(!b||!r||!docEdita())return;
+    const d=(S.doc?S.doc.docs:[]).find(x=>x.id===r.dataset.id);if(!d)return;
+    if(b.dataset.dact==='edit')docDlg(d);
+    else if(b.dataset.dact==='del'){
+      if(!(await dlg({tono:'bad',titulo:'¿Quitar este documento?',texto:d.nombre+' · '+d.tipo+'\nSe borra el registro y su fecha de vencimiento. Esta acción no se puede deshacer.',si:'Sí, quitar'})))return;
+      try{S.doc=await run('api_documentoBorrar',S.pin,d.id);S.docT=Date.now();toast('Documento quitado')}catch(er){toast(msg(er))}
+      renderDoc();renderAlertas();renderNav();
+    }
+  });
+}
 
 function dibujarHfo(){hfoBind();if(!S.hfo&&!S.hfoBusy&&!S.hfoErr)loadHfo();else renderHfo()}
 function renderHfo(){dibujoSeguro_('#hfoBox',renderHfo_,'el histórico del Forms','data-act="hforeload"')}
@@ -5030,7 +5206,7 @@ function renderVisor(){
 
 /* ====================== EVENTOS ====================== */
 function driverLogout(){S.driverId=null;S.dpin=null;S.ds=null;S.edit=null;saveLocal('opsDriver',null);pickKey='';renderDriverMain(true)}
-function logout(){S.hc=null;S.hcErr='';S.hcQ='';try{$('#hcQ').value='';renderHc()}catch(_){}S.facDraft=null;S.facEdit=null;S.fac=null;setCarga(false);S.bellOpen=false;S.rol='';S.mode='driver';S.pin=null;S.A=null;S.V=null;show('driver');renderDriverMain(true)}
+function logout(){S.doc=null;S.docT=0;S.docErr='';S.docF=null;S.hc=null;S.hcErr='';S.hcQ='';try{$('#hcQ').value='';renderHc()}catch(_){}S.facDraft=null;S.facEdit=null;S.fac=null;setCarga(false);S.bellOpen=false;S.rol='';S.mode='driver';S.pin=null;S.A=null;S.V=null;show('driver');renderDriverMain(true)}
 document.addEventListener('click',e=>{if(S.bellOpen&&e.target.closest&&!e.target.closest('#alertas')&&!e.target.closest('#bell')){S.bellOpen=false;const b=$('#alertas');if(b)b.hidden=true}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.bellOpen){S.bellOpen=false;const b=$('#alertas');if(b)b.hidden=true}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.progOpen&&S.mode==='admin'){S.progOpen=false;renderAdmin()}});
