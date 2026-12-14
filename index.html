@@ -449,6 +449,32 @@ tr.prg td{background:#eef4ff}.b.prgb{background:#dfe9ff;color:#2a4fa8}.playb{whi
 .cal .lg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
 .cal .res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .cal .res div{border-radius:10px;padding:10px 12px;background:var(--seg);color:var(--mute);font-size:12px}
+/* Días por chofer (Recursos): calendario con turno D/N y tabla por chofer */
+#diasBox .dc-f{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
+#diasBox .dc-f label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute)}
+#diasBox .dc-f select,#diasBox .dc-f input{width:auto;min-width:150px}
+#diasBox .dc-mes{display:flex;align-items:center;gap:6px}
+#diasBox .dc-mes b{min-width:130px;text-align:center;font-size:15px}
+#diasBox .dc-mes button{width:40px;height:40px;border:0;border-radius:10px;background:var(--seg);color:var(--ink);font:inherit;font-size:20px;font-weight:700;cursor:pointer}
+#diasBox .dc-mes button[disabled]{opacity:.35;cursor:default}
+#diasBox .dc-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+#diasBox .dc-res div{border-radius:10px;padding:10px 12px;background:var(--seg);color:var(--mute);font-size:12px}
+#diasBox .dc-res b{display:block;font-size:24px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+#diasBox .dc-res div.t{background:var(--okbg);color:var(--ok)}#diasBox .dc-res div.t b{color:var(--ok)}
+#diasBox tr[data-dias=sel]{cursor:pointer}#diasBox tr.sel{background:var(--orangesoft)}
+#diasBox .est-t td.n,#diasBox .est-t th.n{text-align:right;font-variant-numeric:tabular-nums}
+#diasBox .est-t td.l,#diasBox .est-t th.l{text-align:left}
+#diasBox .dc-cal .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:560px}
+#diasBox .dc-cal .wd{text-align:center;font-size:11px;color:var(--mute);margin-bottom:5px}
+#diasBox .dc-cal .d{min-height:50px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;line-height:1.1;background:var(--seg);color:var(--mute)}
+#diasBox .dc-cal .d.t{background:var(--okbg);color:var(--ok);font-weight:700}
+#diasBox .dc-cal .d.f{background:transparent;border:1px dashed var(--line)}
+#diasBox .dc-cal .d.h{outline:2px solid var(--orange);outline-offset:-2px}
+#diasBox .dc-cal .d small{display:flex;gap:3px;font-size:10px;font-weight:800;line-height:1}
+#diasBox .dc-cal .d small i{font-style:normal;border-radius:4px;padding:1px 4px;background:var(--warnbg);color:var(--warn)}
+#diasBox .dc-cal .d small i.n{background:var(--ink);color:var(--card)}
+#diasBox .dc-lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12px;color:var(--mute)}
+#diasBox .dc-lg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
 .cal .res div.t{background:var(--okbg);color:var(--ok)}
 .cal .res b{display:block;font-size:24px;font-weight:800;color:inherit}
 .cal .sub{font-size:12px;color:var(--mute);margin:14px 0 6px}
@@ -1617,6 +1643,7 @@ body.adm:not(.lectura) #estBox .card.est-fil .btn:hover{color:var(--ink);border-
   <section id="v-res" hidden><div id="resBox"></div></section>
   <section id="v-fac" hidden><div id="facBox"></div></section>
   <section id="v-rtu" hidden><div id="rtuBox"></div></section>
+  <section id="v-dias" hidden><div id="diasBox"></div></section>
 
   <!-- MANTENIMIENTO -->
   <section id="v-mant" hidden><div id="mtBox"></div></section>
@@ -1998,7 +2025,7 @@ const refMs=v=>v.estado==='finalizado'?(v.t6||v.creado):(v.t1||v.creado);
 function ingresoCls(){try{document.body.classList.toggle('ingreso',(S.view==='driver'&&!S.driverId)||S.view==='login')}catch(_){}}
 function show(v){
   S.view=v;ingresoCls();try{renderFab()}catch(_){}
-  for(const t of['login','ops','turno','relevos','jor','hist','hfo','res','sem','est','fac','rtu','mant','conc','cmp','placas','choferes','doc','usr','cli','ord','driver','visor'])$('#v-'+t).hidden=(t!==v);
+  for(const t of['login','ops','turno','relevos','jor','hist','hfo','res','sem','est','fac','rtu','dias','mant','conc','cmp','placas','choferes','doc','usr','cli','ord','driver','visor'])$('#v-'+t).hidden=(t!==v);
   const btn=$('#btnRole'),adm=S.mode==='admin',vis=S.mode==='visor';$('#btnRefresh').hidden=!(adm||vis);if(!adm&&!vis){$('#upd').textContent='';$('#upd2').textContent=''}
   if(adm||vis){btn.hidden=false;btn.textContent=adm&&(!S.rol||S.rol==='admin'||S.rol==='despacho')?'Salir de despacho':'Salir'}
   else if(v==='driver'){btn.hidden=false;btn.textContent='Despacho'}
@@ -2129,11 +2156,12 @@ const SEC_MANT=new Seccion({k:'mant',etiqueta:'Mantenimiento',icono:'wrench',nom
 const SEC_CONC=new Seccion({k:'conc',etiqueta:'Conciliación',icono:'swap',nombre:'la conciliación',render:()=>dibujarConc()});
 const SEC_PLACAS=new Seccion({k:'placas',etiqueta:'Placas',icono:'truck',nombre:'las placas',render:()=>{if(!editingCatalog())renderCatalog('placas')}});
 const SEC_CHOFERES=new Seccion({k:'choferes',etiqueta:'Choferes',icono:'user',nombre:'los choferes',render:()=>{if(!editingCatalog())renderCatalog('choferes')}});
+const SEC_DIAS=new Seccion({k:'dias',etiqueta:'Días por chofer',icono:'users',nombre:'los días por chofer',render:()=>dibujarDias()});   // administrador y despacho (solo lectura; web)
 const SEC_HFO=new Seccion({k:'hfo',etiqueta:'Histórico Forms',icono:'hist',nombre:'el histórico del Forms',render:()=>dibujarHfo()});   // solo administrador (no está en PERM_TABS)
 const SEC_CMP=new Seccion({k:'cmp',etiqueta:'App vs TPG',icono:'swap',nombre:'la comparación con TPG',render:()=>dibujarCmp()});
 const GESTION=[SEC_OPS,SEC_TURNOS,SEC_RELEVOS,SEC_JORNADAS,SEC_HISTORIAL,SEC_EST,SEC_FAC,SEC_RTU,SEC_CONC,SEC_CMP,SEC_RES,SEC_SEM,SEC_HFO,SEC_MANT];
 const SEC_DOC=new Seccion({k:'doc',etiqueta:'Documentos',icono:'file',nombre:'los documentos',insignia:()=>docInsignia(),render:()=>dibujarDoc()});   // administrador (edita) y despacho (solo lee)
-const RECURSOS=[SEC_PLACAS,SEC_CHOFERES,SEC_DOC];
+const RECURSOS=[SEC_PLACAS,SEC_CHOFERES,SEC_DIAS,SEC_DOC];
 const SEC_USR=new Seccion({k:'usr',etiqueta:'Usuarios',icono:'shield',nombre:'los usuarios',render:()=>dibujarUsr()});   // solo administrador (no está en PERM_TABS)
 const SEC_CLI=new Seccion({k:'cli',etiqueta:'Clientes y tarifas',icono:'money',nombre:'los clientes y tarifas',render:()=>dibujarCli()});   // solo administrador (no está en PERM_TABS)
 const SEC_ORD=new Seccion({k:'ord',etiqueta:'Órdenes de servicio',icono:'file',nombre:'las órdenes de servicio',render:()=>dibujarOrd()});   // solo administrador (no está en PERM_TABS)
@@ -2141,7 +2169,7 @@ const ADMINISTRACION=[SEC_ORD,SEC_CLI,SEC_USR];
 const GRUPOS=[{titulo:'GESTIÓN',secciones:GESTION},{titulo:'RECURSOS',secciones:RECURSOS},{titulo:'ADMINISTRACIÓN',secciones:ADMINISTRACION}];
 const SECCIONES={};GRUPOS.forEach(gr=>gr.secciones.forEach(s=>{SECCIONES[s.k]=s}));
 /* Roles: qué secciones ve cada usuario (el servidor además valida cada función; esto solo ordena el menú) */
-const PERM_TABS={despacho:['ops','turno','relevos','jor','hist','est','placas','choferes','doc','rtu'],gerencia:['est','fac','rtu','res','sem'],jefatura:['est','fac','rtu','conc','cmp','res','sem'],mantenimiento:['mant']};
+const PERM_TABS={despacho:['ops','turno','relevos','jor','hist','est','placas','choferes','dias','doc','rtu'],gerencia:['est','fac','rtu','res','sem'],jefatura:['est','fac','rtu','conc','cmp','res','sem'],mantenimiento:['mant']};
 const puede=k=>!S.rol||S.rol==='admin'||(PERM_TABS[S.rol]||[]).includes(k);
 const soloSeccion=()=>S.rol==='gerencia'||S.rol==='jefatura'||S.rol==='mantenimiento';
 const soloLeer=()=>S.mode==='admin'&&S.rol==='jefatura';   // jefatura: ve todo lo suyo, no cambia nada   // sin acceso al estado de despacho: no se consulta api_adminState
@@ -3287,6 +3315,102 @@ function renderRtu_(){
     rtuP[t.dataset.f]=t.value;rtuP.sel='';renderRtu();
   });
   box.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('rtu-det'))S.rtuFilOpen=e.target.open},true);
+})();
+
+/* ================================================================== */
+/* RECURSOS › Días por chofer                                         */
+/* Cuántos días trabajó cada chofer y en qué turno (diurno / nocturno).*/
+/* Un día cuenta si hay al menos un viaje ese día operativo; el turno  */
+/* es el del viaje. Solo lectura: administrador y despacho (menú);    */
+/* el servidor también admite a jefatura.                              */
+/* ================================================================== */
+const diasP={mes:'',proyecto:'',turno:'',q:'',sel:'',todos:''};
+const DIAS_MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const diasMesMas=(m,n)=>new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7)-1+n,1)).toISOString().slice(0,7);
+async function loadDias(){
+  if(S.diasBusy)return;S.diasBusy=true;S.diasFail=0;
+  try{
+    renderDias();
+    const r=await conTopeRun(TOPE_PESADA,'api_diasChofer',S.pin);
+    if(!r||!Array.isArray(r.rows)||!Array.isArray(r.chof))throw new Error('La respuesta del servidor llegó vacía.');
+    const por={};   // chofer → fecha → {D: viajes diurnos, N: viajes nocturnos}
+    r.rows.forEach(x=>{const o=por[x[0]]||(por[x[0]]={}),d=o[x[1]]||(o[x[1]]={D:0,N:0});d[x[2]==='Nocturno'?'N':'D']+=+x[3]||0});
+    S.dias={por,chof:r.chof.map(c=>({id:c[0],nombre:String(c[1]||''),proyecto:c[2]||'',sit:c[3]||''})),hoy:r.hoy,t:Date.now()};
+    S.diasErr='';
+  }catch(e){
+    if(/PIN/.test(msg(e))){S.diasBusy=false;logout();toast('PIN incorrecto');return}
+    S.diasErr=msg(e);S.diasFail=Date.now();
+    if(S.dias)toast('No se pudo actualizar los días por chofer: '+msg(e));
+  }finally{S.diasBusy=false;renderDias()}
+}
+function dibujarDias(){const falla=S.diasFail&&Date.now()-S.diasFail<90000;if((!S.dias||Date.now()-S.dias.t>300000)&&!falla)loadDias();else renderDias()}
+function renderDias(){dibujoSeguro_('#diasBox',renderDias_,'los días por chofer','data-dias="reload"')}
+function renderDias_(){
+  const box=$('#diasBox');if(!box||S.tab!=='dias')return;
+  if(!S.dias){box.innerHTML=S.diasErr?`<div class="card"><div class="empty">No se pudo cargar los días por chofer.<br><span class="mono">${esc(S.diasErr)}</span><br><button class="btn pri" data-dias="reload" style="margin-top:12px">Reintentar</button></div></div>`:cargaHtml('Cargando días por chofer…');return}
+  const D=S.dias,p=diasP,hoyM=D.hoy.slice(0,7),m0=diasMesMas(hoyM,-5);
+  let mes=p.mes||hoyM;if(mes<m0)mes=m0;if(mes>hoyM)mes=hoyM;p.mes=mes;
+  const y=+mes.slice(0,4),m=+mes.slice(5,7),ult=new Date(Date.UTC(y,m,0)).getUTCDate(),off=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7;
+  const trans=mes===hoyM?+D.hoy.slice(8,10):ult;   // días del mes que ya pasaron
+  const cuenta=id=>{   // días, turnos y viajes del mes según el filtro de turno
+    const o=D.por[id]||{},r={dias:0,d:0,n:0,viajes:0,f:{}};
+    for(const f in o){
+      if(f.slice(0,7)!==mes)continue;
+      const x=o[f],okD=p.turno!=='Nocturno'&&x.D>0,okN=p.turno!=='Diurno'&&x.N>0;
+      if(!okD&&!okN)continue;
+      r.dias++;if(okD)r.d++;if(okN)r.n++;r.viajes+=(okD?x.D:0)+(okN?x.N:0);r.f[f]={d:okD,n:okN};
+    }
+    return r;
+  };
+  const q=p.q.trim().toLowerCase(),vigente=s=>!s||s==='Activo'||s==='Trabajando en otro proyecto';
+  const lista=D.chof.filter(c=>(!p.proyecto||c.proyecto===p.proyecto)&&(!q||c.nombre.toLowerCase().includes(q)))
+    .map(c=>({c,r:cuenta(c.id)})).filter(x=>x.r.dias>0||(p.todos==='1'&&vigente(x.c.sit)))
+    .sort((a,b)=>b.r.dias-a.r.dias||a.c.nombre.localeCompare(b.c.nombre,'es'));
+  const sel=lista.find(x=>x.c.id===p.sel)||null;if(!sel)p.sel='';
+  const trab=lista.filter(x=>x.r.dias>0).length,sd=lista.reduce((a,x)=>a+x.r.d,0),sn=lista.reduce((a,x)=>a+x.r.n,0);
+  const proy=(B.proyectos||[]).map(x=>`<option value="${esc(x)}"${p.proyecto===x?' selected':''}>${esc(x)}</option>`).join('');
+  const filtros=`<div class="card"><div class="dc-f">
+    <div class="dc-mes"><button type="button" data-dias="mes" data-n="-1" aria-label="Mes anterior"${mes<=m0?' disabled':''}>‹</button><b>${DIAS_MES[m-1]} ${y}</b><button type="button" data-dias="mes" data-n="1" aria-label="Mes siguiente"${mes>=hoyM?' disabled':''}>›</button></div>
+    <label>Proyecto<select data-f="proyecto"><option value="">Todos</option>${proy}</select></label>
+    <label>Turno<select data-f="turno"><option value="">Todos</option><option value="Diurno"${p.turno==='Diurno'?' selected':''}>Diurno</option><option value="Nocturno"${p.turno==='Nocturno'?' selected':''}>Nocturno</option></select></label>
+    <label>Mostrar<select data-f="todos"><option value="">Solo los que trabajaron</option><option value="1"${p.todos==='1'?' selected':''}>Todos los activos</option></select></label>
+    <label>Chofer<input data-f="q" value="${esc(p.q)}" placeholder="Nombre…" autocomplete="off"></label>
+    <button class="btn sm" data-dias="reload"${S.diasBusy?' disabled':''}>Actualizar</button></div>
+    <div class="dc-res"><div class="t"><b>${trab}</b>Choferes que trabajaron</div><div><b>${sd+sn}</b>Turnos trabajados</div><div><b>${sd}</b>Turnos diurnos</div><div><b>${sn}</b>Turnos nocturnos</div></div>
+    <div class="est-nota" style="margin:0">Un día cuenta si el chofer tuvo al menos un viaje ese día. El turno es el del viaje; si trabajó los dos turnos el mismo día, cuenta 1 día y 2 turnos. El nocturno de la madrugada cuenta para el día anterior.</div></div>`;
+  const filas=lista.map(x=>{const r=x.r,lib=Math.max(0,trans-r.dias);
+    return`<tr data-dias="sel" data-id="${esc(x.c.id)}" class="${sel&&sel.c.id===x.c.id?'sel':''}"><td>${esc(x.c.nombre)}</td><td class="l">${esc(x.c.proyecto)}</td><td class="n"><b>${r.dias}</b></td><td class="n">${r.d}</td><td class="n">${r.n}</td><td class="n">${r.viajes}</td><td class="n">${lib}</td></tr>`}).join('');
+  const tabla=`<div class="card"><h2>Por chofer · ${DIAS_MES[m-1]} ${y}</h2><div class="est-nota" style="margin:0 0 8px">Toca un chofer para ver su calendario.</div>${lista.length?`<div class="scroll"><table class="est-t"><thead><tr><th>Chofer</th><th class="l">Proyecto</th><th class="n">Días</th><th class="n">Diurno</th><th class="n">Nocturno</th><th class="n">Viajes</th><th class="n">Libres</th></tr></thead><tbody>${filas}</tbody></table></div>`:'<div class="empty">Nadie trabajó en este mes con estos filtros.</div>'}</div>`;
+  let cal='';
+  if(sel){
+    const r=sel.r;let cel='';
+    for(let i=0;i<off;i++)cel+='<div></div>';
+    for(let n=1;n<=ult;n++){
+      const f=mes+'-'+String(n).padStart(2,'0'),w=r.f[f],fut=mes===hoyM&&n>trans,k=w?'t':fut?'f':'l';
+      const mk=w?`<small aria-hidden="true">${w.d?'<i>D</i>':''}${w.n?'<i class="n">N</i>':''}</small>`:'';
+      const txt=w?'trabajó turno '+[w.d?'diurno':'',w.n?'nocturno':''].filter(Boolean).join(' y '):fut?'aún no llega':'libre';
+      cel+=`<div class="d ${k}${mes===hoyM&&n===trans?' h':''}" aria-label="${n} de ${DIAS_MES[m-1].toLowerCase()}: ${txt}"><span>${n}</span>${mk}</div>`;
+    }
+    cal=`<div class="card dc-cal"><h2>${esc(sel.c.nombre)} · ${DIAS_MES[m-1]} ${y}</h2>
+      <div class="dc-res"><div class="t"><b>${r.dias}</b>Días trabajados</div><div><b>${Math.max(0,trans-r.dias)}</b>Días libres</div><div><b>${r.d}</b>Turnos diurnos</div><div><b>${r.n}</b>Turnos nocturnos</div><div><b>${r.viajes}</b>Viajes</div></div>
+      <div class="g wd">${['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(x=>`<div>${x}</div>`).join('')}</div><div class="g">${cel}</div>
+      <div class="dc-lg"><span><i style="background:var(--okbg);border:1px solid var(--ok)"></i>Trabajó</span><span><i style="background:var(--warnbg);border:1px solid var(--warn)"></i>D = diurno</span><span><i style="background:var(--ink)"></i>N = nocturno</span><span><i style="background:var(--seg)"></i>Libre</span><span><i style="border:2px solid var(--orange)"></i>Hoy</span></div></div>`;
+  }
+  box.innerHTML=filtros+cal+tabla;
+}
+(function(){
+  const box=$('#diasBox');if(!box)return;
+  box.addEventListener('click',e=>{
+    const b=e.target.closest('[data-dias]');if(!b)return;
+    const a=b.dataset.dias;
+    if(a==='reload'){S.diasErr='';S.diasFail=0;loadDias()}
+    else if(a==='mes'){diasP.mes=diasMesMas(diasP.mes||S.dias.hoy.slice(0,7),+b.dataset.n);diasP.sel='';renderDias()}
+    else if(a==='sel'){diasP.sel=diasP.sel===b.dataset.id?'':b.dataset.id;renderDias();if(diasP.sel){const c=box.querySelector('.dc-cal');if(c&&c.scrollIntoView)c.scrollIntoView({behavior:'smooth',block:'start'})}}
+  });
+  box.addEventListener('change',e=>{
+    const t=e.target;if(!t.dataset||!t.dataset.f)return;
+    diasP[t.dataset.f]=t.value;if(t.dataset.f!=='q')diasP.sel='';renderDias();
+  });
 })();
 
 function dibujarMant(){const falla=S.mtFail&&Date.now()-S.mtFail<90000;if((!S.mt||Date.now()-S.mt.t>300000)&&!falla)loadMant();else renderMant()}
