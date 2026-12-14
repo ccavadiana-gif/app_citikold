@@ -1270,6 +1270,47 @@ body.adm:not(.lectura) #v-ops .sc.bad{background:color-mix(in srgb,var(--badbg) 
 .usr-dlg .usr-ck input{width:auto}
 .usr-dlg .usr-hint{margin:6px 2px 0;font-size:12.5px;color:var(--mute);min-height:0}
 .usr-dlg .usr-err{margin:10px 0 0;color:var(--bad);font-size:13px;font-weight:600;min-height:1em}
+/* Clientes y tarifas (administración) */
+#cliBox .usr-h{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+#cliBox .usr-h h2{margin:2px 0 4px;font-size:20px}
+#cliBox .rc-ey{margin:0;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--orange)}
+#cliBox .usr-s{margin:0;font-size:13px;color:var(--mute)}
+#cliBox .cli-chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+#cliBox .cli-chip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:120px;padding:9px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;text-align:left;font:inherit}
+#cliBox .cli-chip b{font-size:14px}#cliBox .cli-chip small{font-size:11.5px;color:var(--mute)}
+#cliBox .cli-chip.on{border-color:var(--orange);box-shadow:0 0 0 2px rgba(243,111,33,.18)}
+#cliBox .cli-chip.off{opacity:.6}
+#cliBox .cli-d{margin-bottom:12px}
+#cliBox .cli-dh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#cliBox .cli-dh h3{margin:0;font-size:17px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#cliBox .cli-ac{display:flex;gap:8px;flex-wrap:wrap}
+#cliBox .cli-dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 18px;margin:12px 0 0}
+#cliBox .cli-dg span{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+#cliBox .cli-dg b{display:block;font-size:14px;font-weight:600;word-break:break-word}
+#cliBox .cli-t{padding:0;overflow:hidden}
+#cliBox .cli-th{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 18px}
+#cliBox .cli-th h3{margin:0;font-size:15px}
+#cliBox .cli-hd,#cliBox .cli-r{display:grid;grid-template-columns:minmax(180px,2fr) minmax(90px,.7fr) minmax(90px,.7fr) minmax(170px,1.3fr) 110px 150px;gap:12px;align-items:center;padding:12px 18px}
+#cliBox .cli-hd{background:color-mix(in srgb,var(--navy) 5%,var(--card));font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);padding-top:9px;padding-bottom:9px}
+#cliBox .cli-r{border-top:1px solid var(--line)}
+#cliBox .cli-r.off .cli-s{opacity:.55}
+#cliBox .cli-s b{display:block;font-size:14px}#cliBox .cli-s small{display:block;font-size:12px;color:var(--mute)}
+#cliBox .cli-v{font-weight:800;font-size:15px}
+#cliBox .cli-a{display:flex;gap:8px;justify-content:flex-end}
+#cliBox .cli-a .btn{padding:6px 12px}
+#cliBox .cli-vg{background:var(--okbg);color:var(--ok)}#cliBox .cli-vf{background:#e8eefc;color:#1c4aa8}#cliBox .cli-vv{background:var(--bg);color:var(--mute)}
+#cliBox .cli-lb{display:none}
+@media(max-width:800px){
+ #cliBox .cli-hd{display:none}
+ #cliBox .cli-r{grid-template-columns:1fr auto;row-gap:8px;padding:14px}
+ #cliBox .cli-s{grid-column:1/-1}#cliBox .cli-a{grid-column:1/-1;justify-content:flex-start}
+ #cliBox .cli-chip{flex:1 1 calc(50% - 8px)}
+}
+.cli-dlg{max-width:440px;text-align:left;max-height:92vh;overflow:auto}.cli-dlg h3{text-align:center;margin:0 0 4px}
+.cli-dlg .cli-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cli-dlg .usr-ck{display:flex;align-items:center;gap:9px;text-transform:none;letter-spacing:0;font-size:14px;font-weight:600;color:var(--ink);margin-top:14px}.cli-dlg .usr-ck input{width:auto}
+.cli-dlg .usr-err{margin:10px 0 0;color:var(--bad);font-size:13px;font-weight:600;min-height:1em}
+.cli-dlg .usr-hint{margin:6px 2px 0;font-size:12.5px;color:var(--mute)}
 /* Turnos en celular: las 4 tarjetas en 2 columnas y compactas */
 @media(max-width:700px){
  #v-turno .tk-grid{grid-template-columns:1fr 1fr!important;gap:8px!important;margin-bottom:10px}
@@ -1485,6 +1526,7 @@ body.adm:not(.lectura) #estBox .card.est-fil .btn:hover{color:var(--ink);border-
   <section id="v-conc" hidden><div id="ccBox"></div></section>
   <section id="v-cmp" hidden><div id="cmpBox"></div></section>
   <section id="v-usr" hidden><div id="usrBox"></div></section>
+  <section id="v-cli" hidden><div id="cliBox"></div></section>
 
   <!-- HISTORIAL -->
   <section id="v-hist" hidden>
@@ -1855,7 +1897,7 @@ const refMs=v=>v.estado==='finalizado'?(v.t6||v.creado):(v.t1||v.creado);
 function ingresoCls(){try{document.body.classList.toggle('ingreso',(S.view==='driver'&&!S.driverId)||S.view==='login')}catch(_){}}
 function show(v){
   S.view=v;ingresoCls();try{renderFab()}catch(_){}
-  for(const t of['login','ops','turno','relevos','jor','hist','hfo','res','sem','est','fac','rtu','mant','conc','cmp','placas','choferes','usr','driver','visor'])$('#v-'+t).hidden=(t!==v);
+  for(const t of['login','ops','turno','relevos','jor','hist','hfo','res','sem','est','fac','rtu','mant','conc','cmp','placas','choferes','usr','cli','driver','visor'])$('#v-'+t).hidden=(t!==v);
   const btn=$('#btnRole'),adm=S.mode==='admin',vis=S.mode==='visor';$('#btnRefresh').hidden=!(adm||vis);if(!adm&&!vis){$('#upd').textContent='';$('#upd2').textContent=''}
   if(adm||vis){btn.hidden=false;btn.textContent=adm&&(!S.rol||S.rol==='admin'||S.rol==='despacho')?'Salir de despacho':'Salir'}
   else if(v==='driver'){btn.hidden=false;btn.textContent='Despacho'}
@@ -1883,7 +1925,7 @@ punto:'<circle cx="12" cy="12" r="4"/>'};
 const obsIco=o=>{o=String(o).toLowerCase();return/sin novedad/.test(o)?'check':/sobrecarg/.test(o)?'nosob':/gr[uú]a/.test(o)?'grua':/m[aá]quina|da[nñ]ad/.test(o)?'tools':/fila|ingreso|espera/.test(o)?'espera':/guardia/.test(o)?'users':/ruta/.test(o)?'desvio':/descarga/.test(o)?'download':/carga/.test(o)?'upload':/muelle/.test(o)?'anchor':/buque/.test(o)?'ship':/sistema/.test(o)?'wifioff':'check'};
 Object.assign(ICO,{money:'<circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>',chev:'<path d="m15 18-6-6 6-6"/>',refresh:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'});
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
-const MAS_K=['est','fac','rtu','conc','cmp','res','sem','hfo','mant','placas','choferes','usr'];
+const MAS_K=['est','fac','rtu','conc','cmp','res','sem','hfo','mant','placas','choferes','cli','usr'];
 /* Barra lateral (escritorio): botones circulares de acción rápida + filtros de Estadísticas dentro del menú */
 function navTop(){
   if(S.navCol===undefined)S.navCol=loadLocal('opsNavCol')==='1';
@@ -1991,7 +2033,8 @@ const SEC_CMP=new Seccion({k:'cmp',etiqueta:'App vs TPG',icono:'swap',nombre:'la
 const GESTION=[SEC_OPS,SEC_TURNOS,SEC_RELEVOS,SEC_JORNADAS,SEC_HISTORIAL,SEC_EST,SEC_FAC,SEC_RTU,SEC_CONC,SEC_CMP,SEC_RES,SEC_SEM,SEC_HFO,SEC_MANT];
 const RECURSOS=[SEC_PLACAS,SEC_CHOFERES];
 const SEC_USR=new Seccion({k:'usr',etiqueta:'Usuarios',icono:'shield',nombre:'los usuarios',render:()=>dibujarUsr()});   // solo administrador (no está en PERM_TABS)
-const ADMINISTRACION=[SEC_USR];
+const SEC_CLI=new Seccion({k:'cli',etiqueta:'Clientes y tarifas',icono:'money',nombre:'los clientes y tarifas',render:()=>dibujarCli()});   // solo administrador (no está en PERM_TABS)
+const ADMINISTRACION=[SEC_CLI,SEC_USR];
 const GRUPOS=[{titulo:'GESTIÓN',secciones:GESTION},{titulo:'RECURSOS',secciones:RECURSOS},{titulo:'ADMINISTRACIÓN',secciones:ADMINISTRACION}];
 const SECCIONES={};GRUPOS.forEach(gr=>gr.secciones.forEach(s=>{SECCIONES[s.k]=s}));
 /* Roles: qué secciones ve cada usuario (el servidor además valida cada función; esto solo ordena el menú) */
@@ -4106,6 +4149,123 @@ document.addEventListener('click',async e=>{
     catch(er){toast(msg(er))}
     renderUsr();
   }
+});
+
+/* ================================================================== */
+/* CLIENTES Y TARIFAS (solo administrador)                            */
+/* ================================================================== */
+const CLI_UNIDADES=['Viaje','Hora','Día','Contenedor','Mes','Otro'];
+const cliFecha=f=>{if(!f)return '';const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(f);return m?`${m[3]}/${m[2]}/${m[1]}`:f};
+const cliUsd=v=>'$'+Number(v||0).toLocaleString('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2});
+const cliEstado=(t,hoy)=>!t.activo?['Inactiva','vv']:(t.desde>hoy?['Futura','vf']:(t.hasta&&t.hasta<hoy?['Vencida','vv']:['Vigente','vg']));
+function dibujarCli(){if(!S.cli&&!S.cliBusy&&!S.cliErr)loadCli();else renderCli()}
+async function loadCli(){
+  S.cliBusy=1;S.cliErr='';renderCli();
+  try{const r=await run('api_clientes',S.pin);S.cli=r&&Array.isArray(r.clientes)?r:{clientes:[],tarifas:[],hoy:''}}
+  catch(e){S.cliErr=msg(e)}
+  finally{S.cliBusy=0;renderCli()}
+}
+function renderCli(){
+  const box=$('#cliBox');if(!box||S.tab!=='cli')return;
+  const R=S.cli||{clientes:[],tarifas:[],hoy:''},L=R.clientes,hoy=R.hoy||new Date().toISOString().slice(0,10);
+  if(!L.find(c=>c.id===S.cliSel))S.cliSel=(L.find(c=>c.activo)||L[0]||{}).id;
+  const c=L.find(c=>c.id===S.cliSel),T=c?R.tarifas.filter(t=>t.cliente_id===c.id):[];
+  const dato=(t,v)=>`<div><span>${t}</span><b>${v?esc(v):'—'}</b></div>`;
+  const fila=t=>{const [et,cl]=cliEstado(t,hoy);return `<div class="cli-r${t.activo?'':' off'}" data-id="${t.id}">
+      <div class="cli-s"><b>${esc(t.servicio)}</b><small>${t.origen||t.destino?esc(t.origen||'—')+' → '+esc(t.destino||'—'):'Todas las rutas'}</small></div>
+      <div class="cli-s"><b>${esc(t.unidad_cobro)}</b></div>
+      <div class="cli-v">${cliUsd(t.valor)}</div>
+      <div class="cli-s"><b>${cliFecha(t.desde)}</b><small>${t.hasta?'hasta '+cliFecha(t.hasta):'sin fecha final'}</small></div>
+      <div><span class="usr-b cli-${cl}">${et}</span></div>
+      <div class="cli-a"><button type="button" class="btn" data-cact="tedit">Editar</button><button type="button" class="btn" data-cact="tdel">Eliminar</button></div></div>`};
+  box.innerHTML=`
+    <section class="card usr-h"><div><p class="rc-ey">Administración · Comercial</p><h2>Clientes y tarifas</h2><p class="usr-s">Quién es cada cliente y cuánto se le cobra por servicio. El nombre del cliente es el mismo que se elige al asignar un viaje.</p></div><button type="button" class="btn pri" id="cliNuevo">+ Nuevo cliente</button></section>
+    ${S.cliErr?`<div class="banner">No se pudieron cargar los clientes: ${esc(S.cliErr)} <button type="button" class="btn" id="cliReint">Reintentar</button></div>`:''}
+    ${S.cliBusy&&!L.length?'<p class="usr-s" style="padding:18px">Cargando clientes…</p>':`
+    <div class="cli-chips">${L.map(x=>`<button type="button" class="cli-chip${x.id===S.cliSel?' on':''}${x.activo?'':' off'}" data-cact="sel" data-cid="${x.id}"><b>${esc(x.nombre)}</b><small>${x.activo?'Activo':'Inactivo'} · ${x.tarifas} tarifa${x.tarifas===1?'':'s'} vigente${x.tarifas===1?'':'s'}</small></button>`).join('')}</div>
+    ${c?`<section class="card cli-d"><div class="cli-dh"><h3>${esc(c.nombre)} <span class="b ${c.activo?'free':'off'}">${c.activo?'Activo':'Inactivo'}</span></h3><div class="cli-ac"><button type="button" class="btn" data-cact="cedit">Editar cliente</button><button type="button" class="btn" data-cact="conoff">${c.activo?'Desactivar':'Activar'}</button></div></div>
+      <div class="cli-dg">${dato('Razón social',c.razon_social)}${dato('RUC',c.ruc)}${dato('Contacto',c.contacto)}${dato('Correo',c.correo)}${dato('Teléfono',c.telefono)}${dato('Dirección',c.direccion)}${dato('Viajes registrados',String(c.viajes))}${c.nota?dato('Nota',c.nota):''}</div></section>
+    <section class="card cli-t"><div class="cli-th"><h3>Tarifas de ${esc(c.nombre)}</h3><button type="button" class="btn pri" data-cact="tnueva">+ Nueva tarifa</button></div>
+      ${T.length?`<div class="cli-hd"><span>Servicio o ruta</span><span>Cobro por</span><span>Valor</span><span>Vigencia</span><span>Estado</span><span></span></div>`+T.map(fila).join(''):'<p class="usr-s" style="padding:6px 18px 18px">Este cliente aún no tiene tarifas. Crea la primera con «+ Nueva tarifa».</p>'}</section>`:'<p class="usr-s" style="padding:18px">Aún no hay clientes.</p>'}`}`;
+}
+function cliOv(html){
+  if(document.querySelector('.dlg-ov'))return null;
+  const ov=document.createElement('div');ov.className='dlg-ov';ov.innerHTML=html;document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('in'));
+  let busy=false;
+  const o={ov,busy:v=>{busy=v},cerrar:()=>{if(busy)return;document.removeEventListener('keydown',kd,true);ov.classList.remove('in');setTimeout(()=>ov.remove(),180)}};
+  const kd=e=>{if(e.key==='Escape'){e.preventDefault();o.cerrar()}};
+  document.addEventListener('keydown',kd,true);
+  ov.addEventListener('click',e=>{if(e.target===ov)o.cerrar()});ov.querySelector('.dno').onclick=o.cerrar;
+  return o;
+}
+function cliDlg(c){
+  const nuevo=!c,v=k=>nuevo?'':esc(c[k]||'');
+  const d=cliOv(`<div class="dlg cli-dlg" role="dialog" aria-modal="true" aria-labelledby="cdT"><h3 id="cdT">${nuevo?'Nuevo cliente':'Editar cliente'}</h3><div class="dcamp">
+    <label for="cdN">Nombre (como se elige al asignar un viaje)</label><input id="cdN" maxlength="40" autocomplete="off" value="${v('nombre')}" placeholder="Ej. NAPORTEC"${nuevo?'':' disabled'}>${nuevo?'':'<p class="usr-hint">El nombre no se cambia: es el que ya llevan los viajes de este cliente.</p>'}
+    <label for="cdR">Razón social</label><input id="cdR" maxlength="120" autocomplete="off" value="${v('razon_social')}">
+    <div class="cli-2"><div><label for="cdU">RUC</label><input id="cdU" maxlength="20" autocomplete="off" inputmode="numeric" value="${v('ruc')}"></div><div><label for="cdT2">Teléfono</label><input id="cdT2" maxlength="30" autocomplete="off" inputmode="tel" value="${v('telefono')}"></div></div>
+    <label for="cdC">Persona de contacto</label><input id="cdC" maxlength="80" autocomplete="off" value="${v('contacto')}">
+    <label for="cdE2">Correo</label><input id="cdE2" maxlength="120" autocomplete="off" inputmode="email" value="${v('correo')}">
+    <label for="cdD">Dirección</label><input id="cdD" maxlength="160" autocomplete="off" value="${v('direccion')}">
+    <label for="cdO">Nota</label><input id="cdO" maxlength="300" autocomplete="off" value="${v('nota')}">
+    <label class="usr-ck"><input type="checkbox" id="cdA"${nuevo||c.activo?' checked':''}> Cliente activo (sale al asignar viajes)</label></div>
+    <p class="usr-err" id="cdEr" role="alert"></p><div class="dbt"><button type="button" class="dno">Cancelar</button><button type="button" class="dsi">${nuevo?'Crear cliente':'Guardar cambios'}</button></div></div>`);
+  if(!d)return;const {ov}=d,si=ov.querySelector('.dsi'),er=ov.querySelector('#cdEr'),g=id=>ov.querySelector(id).value.trim();
+  si.onclick=async()=>{
+    er.textContent='';const o={id:nuevo?'':c.id,nombre:g('#cdN'),razon_social:g('#cdR'),ruc:g('#cdU'),telefono:g('#cdT2'),contacto:g('#cdC'),correo:g('#cdE2'),direccion:g('#cdD'),nota:g('#cdO'),activo:ov.querySelector('#cdA').checked};
+    if(o.nombre.length<2){er.textContent='Escribe el nombre del cliente.';return}
+    d.busy(true);si.disabled=true;si.textContent='Guardando…';
+    try{S.cli=await run('api_clienteGuardar',S.pin,o);if(nuevo){const n=S.cli.clientes.find(x=>x.nombre===o.nombre.toUpperCase().replace(/\s+/g,' '));if(n)S.cliSel=n.id}d.busy(false);d.cerrar();renderCli();toast(nuevo?'Cliente creado':'Cambios guardados')}
+    catch(e){d.busy(false);si.disabled=false;si.textContent=nuevo?'Crear cliente':'Guardar cambios';er.textContent=msg(e)}
+  };
+  setTimeout(()=>{const f=ov.querySelector(nuevo?'#cdN':'#cdR');f&&f.focus()},60);
+}
+function tarDlg(t,cid){
+  const nuevo=!t,v=k=>nuevo?'':esc(t[k]==null?'':t[k]);
+  const sugerida=(S.cli.tarifas||[]).filter(x=>x.cliente_id===cid).map(x=>x.servicio).filter((x,i,a)=>a.indexOf(x)===i);
+  const d=cliOv(`<div class="dlg cli-dlg" role="dialog" aria-modal="true" aria-labelledby="tdT"><h3 id="tdT">${nuevo?'Nueva tarifa':'Editar tarifa'}</h3><div class="dcamp">
+    <label for="tdS">Tipo de servicio o ruta</label><input id="tdS" maxlength="100" list="tdL" autocomplete="off" value="${v('servicio')}" placeholder="Ej. Cabotaje muelle - patio"><datalist id="tdL">${sugerida.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+    <div class="cli-2"><div><label for="tdOr">Origen (opcional)</label><input id="tdOr" maxlength="60" autocomplete="off" value="${v('origen')}"></div><div><label for="tdDe">Destino (opcional)</label><input id="tdDe" maxlength="60" autocomplete="off" value="${v('destino')}"></div></div>
+    <div class="cli-2"><div><label for="tdV">Valor en USD</label><input id="tdV" inputmode="decimal" autocomplete="off" value="${nuevo?'':esc(String(t.valor))}" placeholder="0.00"></div><div><label for="tdU">Cobro por</label><select id="tdU">${CLI_UNIDADES.map(u=>`<option${(nuevo?'Viaje':t.unidad_cobro)===u?' selected':''}>${u}</option>`).join('')}</select></div></div>
+    <div class="cli-2"><div><label for="tdF1">Vigente desde</label><input id="tdF1" type="date" value="${nuevo?(S.cli.hoy||''):esc(t.desde)}"></div><div><label for="tdF2">Hasta (opcional)</label><input id="tdF2" type="date" value="${nuevo?'':esc(t.hasta||'')}"></div></div>
+    <p class="usr-hint">Si el valor cambia, no lo edites: pon fecha final a la tarifa anterior y crea una nueva desde la fecha del cambio. Así se conserva el historial.</p>
+    <label for="tdN">Nota</label><input id="tdN" maxlength="300" autocomplete="off" value="${v('nota')}">
+    <label class="usr-ck"><input type="checkbox" id="tdA"${nuevo||t.activo?' checked':''}> Tarifa activa</label></div>
+    <p class="usr-err" id="tdEr" role="alert"></p><div class="dbt"><button type="button" class="dno">Cancelar</button><button type="button" class="dsi">${nuevo?'Crear tarifa':'Guardar cambios'}</button></div></div>`);
+  if(!d)return;const {ov}=d,si=ov.querySelector('.dsi'),er=ov.querySelector('#tdEr'),g=id=>ov.querySelector(id).value.trim();
+  si.onclick=async()=>{
+    er.textContent='';const o={id:nuevo?'':t.id,cliente_id:cid,servicio:g('#tdS'),origen:g('#tdOr'),destino:g('#tdDe'),valor:g('#tdV').replace(',','.'),unidad_cobro:ov.querySelector('#tdU').value,desde:g('#tdF1'),hasta:g('#tdF2'),nota:g('#tdN'),activo:ov.querySelector('#tdA').checked};
+    if(o.servicio.length<2){er.textContent='Escribe el tipo de servicio o la ruta.';return}
+    if(!(Number(o.valor)>0)){er.textContent='Escribe el valor en dólares (mayor que 0).';return}
+    if(!o.desde){er.textContent='Escribe desde qué fecha rige.';return}
+    d.busy(true);si.disabled=true;si.textContent='Guardando…';
+    try{S.cli=await run('api_tarifaGuardar',S.pin,o);d.busy(false);d.cerrar();renderCli();toast(nuevo?'Tarifa creada':'Cambios guardados')}
+    catch(e){d.busy(false);si.disabled=false;si.textContent=nuevo?'Crear tarifa':'Guardar cambios';er.textContent=msg(e)}
+  };
+  setTimeout(()=>{const f=ov.querySelector('#tdS');f&&f.focus()},60);
+}
+function tarElim(t){
+  const d=cliOv(`<div class="dlg cli-dlg" role="dialog" aria-modal="true"><h3>Eliminar tarifa</h3><p class="usr-hint" style="text-align:center">¿Eliminar la tarifa «${esc(t.servicio)}» de ${cliUsd(t.valor)}? Si solo cambió el valor, mejor ponle fecha final y crea una nueva.</p><p class="usr-err" id="teEr" role="alert"></p><div class="dbt"><button type="button" class="dno">Cancelar</button><button type="button" class="dsi">Eliminar</button></div></div>`);
+  if(!d)return;const si=d.ov.querySelector('.dsi');
+  si.onclick=async()=>{d.busy(true);si.disabled=true;
+    try{S.cli=await run('api_tarifaEliminar',S.pin,{id:t.id});d.busy(false);d.cerrar();renderCli();toast('Tarifa eliminada')}
+    catch(e){d.busy(false);si.disabled=false;d.ov.querySelector('#teEr').textContent=msg(e)}};
+}
+document.addEventListener('click',async e=>{
+  const t=e.target;if(!t||!t.closest||S.tab!=='cli')return;
+  if(t.closest('#cliNuevo')){cliDlg(null);return}
+  if(t.closest('#cliReint')){S.cliErr='';loadCli();return}
+  const b=t.closest('[data-cact]');if(!b||!S.cli)return;
+  const a=b.dataset.cact,c=S.cli.clientes.find(x=>x.id===S.cliSel);
+  if(a==='sel'){S.cliSel=Number(b.dataset.cid);renderCli();return}
+  if(a==='cedit'&&c)cliDlg(c);
+  else if(a==='conoff'&&c){b.disabled=true;
+    try{S.cli=await run('api_clienteGuardar',S.pin,Object.assign({},c,{activo:!c.activo}));toast(c.activo?'Cliente desactivado':'Cliente activado')}
+    catch(er){toast(msg(er))}
+    renderCli()}
+  else if(a==='tnueva'&&c)tarDlg(null,c.id);
+  else{const r=b.closest('.cli-r'),tf=r&&S.cli.tarifas.find(x=>String(x.id)===r.dataset.id);
+    if(tf&&a==='tedit')tarDlg(tf,tf.cliente_id);else if(tf&&a==='tdel')tarElim(tf)}
 });
 
 function dibujarHfo(){hfoBind();if(!S.hfo&&!S.hfoBusy&&!S.hfoErr)loadHfo();else renderHfo()}
