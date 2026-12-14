@@ -2633,6 +2633,7 @@ function rtuCalc(o,p){
   r.ingreso=o.movs*p.tarifaHora/p.movHora;
   r.margen=r.ingreso-r.total;
   r.costoMov=o.movs?r.total/o.movs:null;
+  r.costoKm=o.km>0?r.total/o.km:null;r.varKm=o.km>0?(r.diesel+r.llantas+r.mant)/o.km:null;   // $ por km: todo el costo del turno ÷ km del turno
   const tm=p.tarifaHora/p.movHora,vm=o.movs?(r.diesel+r.llantas+r.mant)/o.movs:null;
   r.eq=vm!=null&&tm>vm?r.fijo/(tm-vm):null;
   return r;
@@ -2648,6 +2649,7 @@ function rtuAgg(list,p){
   a.galH=a.hMed>0?a.gal/a.hMed:null;
   a.galMov=a.nMed&&a.movs?a.gal/list.filter(o=>o.med).reduce((s,o)=>s+o.movs,0)||null:null;
   a.costoMov=a.movsCosto>0?a.total/a.movsCosto:null;
+  a.costoKm=p&&a.km>0?a.total/a.km:null;
   return a;
 }
 function rtuFiltrados(){
@@ -2695,6 +2697,7 @@ function renderRtu_(){
     ${k('Consumo medido',ag.galH==null?'—':estF2(ag.galH)+' gal/h',ag.galH==null?'':'',ag.nMed?ag.nMed+' turno'+(ag.nMed>1?'s':'')+' con tanque lleno a lleno':'Necesita salir con tanque lleno y volver a llenarlo al cierre','gauge')}
     ${k('Movimientos',estF(ag.movs),'',ag.nOk&&ag.h?estF2(ag.movs/ag.h)+' por hora de motor':'En los turnos con lecturas','cycle')}
     ${p?k('Costo por movimiento',ag.costoMov==null?'—':rtuUsd(ag.costoMov),'',p?'Tarifa por movimiento '+rtuUsd(p.tarifaHora/p.movHora):'','dollar'):''}
+    ${p?k('Costo por km',ag.costoKm==null?'—':rtuUsd(ag.costoKm),'',ag.costoKm==null?'Sin km recorridos en el periodo':'Costo total ÷ '+estF(ag.km)+' km de los turnos con lecturas','route'):''}
     ${p?k('Margen del periodo',ag.nOk?rtuUsd(ag.margen):'—',ag.nOk?(ag.margen>=0?'ok':'bad'):'','Ingreso '+(ag.nOk?rtuUsd(ag.ingreso):'—')+' − costo '+(ag.nOk?rtuUsd(ag.total):'—'),'wallet'):''}
   </div>`;
   /* turno elegido */
@@ -2711,6 +2714,7 @@ function renderRtu_(){
         ${k('Consumo',c.galH==null?'—':estF2(c.galH)+' gal/h','',c.galH==null?'No medible: '+(mot||'faltan datos'):(c.galMov!=null?estF2(c.galMov)+' gal por movimiento · ':'')+(c.kmGal!=null?estF2(c.kmGal)+' km/gal':''),'cycle')}
         ${k('Movimientos',estF(sel.movs),'',c.movH==null?'Cerrados en el turno':estF2(c.movH)+' por hora de motor','cycle')}
         ${p&&c.total!=null?k('Costo del turno',rtuUsd(c.total),'','Fijo '+rtuUsd(c.fijo)+' · diésel '+rtuUsd(c.diesel)+' · llantas '+rtuUsd(c.llantas)+(c.mant?' · mant. '+rtuUsd(c.mant):''),'dollar',c.estim?'Diésel estimado':''):''}
+        ${p&&c.total!=null?k('Costo por km',c.costoKm==null?'—':rtuUsd(c.costoKm),'',c.costoKm==null?'Sin km recorridos en el turno':'Solo variable (diésel, llantas'+(c.mant?', mant.':'')+') '+rtuUsd(c.varKm)+' por km · '+estF(sel.km)+' km','route'):''}
         ${p&&c.total!=null?k('Margen del turno',rtuUsd(c.margen),c.margen>=0?'ok':'bad','Ingreso '+rtuUsd(c.ingreso)+(c.costoMov!=null?' · costo '+rtuUsd(c.costoMov)+' por movimiento':''),'wallet'):''}
         ${p&&c.total!=null?k('Equilibrio del turno',c.eq==null?'—':estF1(c.eq)+' mov',c.eq==null?'':(sel.movs>=c.eq?'ok':'bad'),c.eq==null?'La tarifa no cubre el costo variable':'Hizo '+estF(sel.movs)+' movimientos','target'):''}
       </div>
@@ -2719,8 +2723,8 @@ function renderRtu_(){
   }
   /* por unidad y por turno del día */
   const grupo=(clave,nom)=>{const m={};lista.forEach(o=>{const g=clave(o);(m[g]=m[g]||[]).push(o)});return Object.keys(m).sort().map(g=>({g,a:rtuAgg(m[g],p)}))};
-  const filaAg=x=>`<tr><td>${esc(x.g)}</td><td>${x.a.nOk}/${x.a.n}</td><td>${estF(x.a.movs)}</td><td>${x.a.nOk?estF1(x.a.h):'—'}</td><td>${x.a.galH==null?'—':estF2(x.a.galH)}</td><td>${x.a.galMov==null?'—':estF2(x.a.galMov)}</td>${p?`<td>${x.a.costoMov==null?'—':rtuUsd(x.a.costoMov)}</td><td class="${x.a.nOk?(x.a.margen>=0?'est-ok':'est-bad'):''}">${x.a.nOk?rtuUsd(x.a.margen):'—'}</td>`:''}</tr>`;
-  const cabAg=n=>`<thead><tr><th>${n}</th><th>Turnos</th><th>Mov.</th><th>H motor</th><th>Gal/h</th><th>Gal/mov.</th>${p?'<th>Costo/mov.</th><th>Margen</th>':''}</tr></thead>`;
+  const filaAg=x=>`<tr><td>${esc(x.g)}</td><td>${x.a.nOk}/${x.a.n}</td><td>${estF(x.a.movs)}</td><td>${x.a.nOk?estF1(x.a.h):'—'}</td><td>${x.a.galH==null?'—':estF2(x.a.galH)}</td><td>${x.a.galMov==null?'—':estF2(x.a.galMov)}</td>${p?`<td>${x.a.costoMov==null?'—':rtuUsd(x.a.costoMov)}</td><td>${x.a.costoKm==null?'—':rtuUsd(x.a.costoKm)}</td><td class="${x.a.nOk?(x.a.margen>=0?'est-ok':'est-bad'):''}">${x.a.nOk?rtuUsd(x.a.margen):'—'}</td>`:''}</tr>`;
+  const cabAg=n=>`<thead><tr><th>${n}</th><th>Turnos</th><th>Mov.</th><th>H motor</th><th>Gal/h</th><th>Gal/mov.</th>${p?'<th>Costo/mov.</th><th>Costo/km</th><th>Margen</th>':''}</tr></thead>`;
   const porTurno=grupo(o=>o.turno||'—'),porUnidad=grupo(o=>o.placa||'—');
   /* lista de turnos */
   const filas=lista.slice(0,60).map(o=>{const c=rtuCalc(o,p),[e,t]=RTU_EST[o.est];return`<tr class="${sel&&o.id===sel.id?'sel':''}" data-rtu="sel" data-id="${esc(o.id)}"><td>${esc(estFd(o.fecha))}</td><td>${esc(o.turno)}</td><td>${esc(o.placa)}</td><td>${esc(o.chofer)}</td><td>${o.km==null?'—':estF(o.km)}</td><td>${o.h==null?'—':estF1(o.h)}</td><td>${o.gal?estF1(o.gal):'—'}</td><td>${c.galH==null?'—':estF2(c.galH)}</td><td>${estF(o.movs)}</td><td class="est-${e||'ok'}">${t}</td></tr>`}).join('');
