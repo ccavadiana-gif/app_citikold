@@ -1312,6 +1312,82 @@ body.adm:not(.lectura) #v-ops .sc.bad{background:color-mix(in srgb,var(--badbg) 
 .usr-dlg .usr-ck input{width:auto}
 .usr-dlg .usr-hint{margin:6px 2px 0;font-size:12.5px;color:var(--mute);min-height:0}
 .usr-dlg .usr-err{margin:10px 0 0;color:var(--bad);font-size:13px;font-weight:600;min-height:1em}
+/* Clientes y tarifas (administración) */
+#cliBox .usr-h{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+#cliBox .usr-h h2{margin:2px 0 4px;font-size:20px}
+#cliBox .rc-ey{margin:0;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--orange)}
+#cliBox .usr-s{margin:0;font-size:13px;color:var(--mute)}
+#cliBox .cli-chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+#cliBox .cli-chip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:120px;padding:9px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;text-align:left;font:inherit}
+#cliBox .cli-chip b{font-size:14px}#cliBox .cli-chip small{font-size:11.5px;color:var(--mute)}
+#cliBox .cli-chip.on{border-color:var(--orange);box-shadow:0 0 0 2px rgba(243,111,33,.18)}
+#cliBox .cli-chip.off{opacity:.6}
+#cliBox .cli-d{margin-bottom:12px}
+#cliBox .cli-dh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#cliBox .cli-dh h3{margin:0;font-size:17px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#cliBox .cli-ac{display:flex;gap:8px;flex-wrap:wrap}
+#cliBox .cli-dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 18px;margin:12px 0 0}
+#cliBox .cli-dg span{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+#cliBox .cli-dg b{display:block;font-size:14px;font-weight:600;word-break:break-word}
+#cliBox .cli-t{padding:0;overflow:hidden}
+#cliBox .cli-th{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 18px}
+#cliBox .cli-th h3{margin:0;font-size:15px}
+#cliBox .cli-hd,#cliBox .cli-r{display:grid;grid-template-columns:minmax(180px,2fr) minmax(90px,.7fr) minmax(90px,.7fr) minmax(170px,1.3fr) 110px 150px;gap:12px;align-items:center;padding:12px 18px}
+#cliBox .cli-hd{background:color-mix(in srgb,var(--navy) 5%,var(--card));font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);padding-top:9px;padding-bottom:9px}
+#cliBox .cli-r{border-top:1px solid var(--line)}
+#cliBox .cli-r.off .cli-s{opacity:.55}
+#cliBox .cli-s b{display:block;font-size:14px}#cliBox .cli-s small{display:block;font-size:12px;color:var(--mute)}
+#cliBox .cli-v{font-weight:800;font-size:15px}
+#cliBox .cli-a{display:flex;gap:8px;justify-content:flex-end}
+#cliBox .cli-a .btn{padding:6px 12px}
+#cliBox .cli-vg{background:var(--okbg);color:var(--ok)}#cliBox .cli-vf{background:#e8eefc;color:#1c4aa8}#cliBox .cli-vv{background:var(--bg);color:var(--mute)}
+#cliBox .cli-lb{display:none}
+@media(max-width:800px){
+ #cliBox .cli-hd{display:none}
+ #cliBox .cli-r{grid-template-columns:1fr auto;row-gap:8px;padding:14px}
+ #cliBox .cli-s{grid-column:1/-1}#cliBox .cli-a{grid-column:1/-1;justify-content:flex-start}
+ #cliBox .cli-chip{flex:1 1 calc(50% - 8px)}
+}
+.cli-dlg{max-width:440px;text-align:left;max-height:92vh;overflow:auto}.cli-dlg h3{text-align:center;margin:0 0 4px}
+.cli-dlg .cli-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cli-dlg .usr-ck{display:flex;align-items:center;gap:9px;text-transform:none;letter-spacing:0;font-size:14px;font-weight:600;color:var(--ink);margin-top:14px}.cli-dlg .usr-ck input{width:auto}
+.cli-dlg .usr-err{margin:10px 0 0;color:var(--bad);font-size:13px;font-weight:600;min-height:1em}
+.cli-dlg .dbt{position:sticky;bottom:-1px;background:var(--card,#fff);padding-top:10px}
+.cli-dlg .usr-hint{margin:6px 2px 0;font-size:12.5px;color:var(--mute)}
+
+/* Órdenes de servicio y OC */
+#ordBox .usr-h{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+#ordBox .usr-h h2{margin:2px 0 4px;font-size:20px}
+#ordBox .rc-ey{margin:0;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--orange)}
+#ordBox .usr-s{margin:0;font-size:13px;color:var(--mute)}
+#ordBox .cli-ac{display:flex;gap:8px;flex-wrap:wrap}
+#ordBox .cli-t{padding:0;overflow:hidden}
+#ordBox .cli-hd,#ordBox .cli-r{display:grid;grid-template-columns:minmax(230px,2.4fr) minmax(130px,1fr) minmax(110px,.9fr) minmax(110px,.8fr) minmax(90px,.8fr) 110px;gap:12px;align-items:center;padding:12px 18px}
+#ordBox .cli-hd{background:color-mix(in srgb,var(--navy) 5%,var(--card));font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);padding-top:9px;padding-bottom:9px}
+#ordBox .cli-r{border-top:1px solid var(--line)}
+#ordBox .cli-r.off .cli-s{opacity:.55}
+#ordBox .cli-s b{display:block;font-size:14px}#ordBox .cli-s small{display:block;font-size:12px;color:var(--mute)}
+#ordBox .cli-v{font-weight:800;font-size:15px}#ordBox .ord-sm{display:block;font-weight:500;font-size:11.5px;color:var(--mute)}
+#ordBox .cli-a{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}#ordBox .cli-a .btn{padding:6px 12px}
+#ordBox .cli-vg{background:var(--okbg);color:var(--ok)}
+#ordBox .ord-warn{background:var(--warnbg);color:var(--warn)}#ordBox .ord-bad{background:var(--badbg);color:var(--bad)}
+.ord-bar{height:6px;border-radius:99px;background:var(--line);margin-top:6px;overflow:hidden}.ord-bar i{display:block;height:100%;background:var(--orange);border-radius:99px}.ord-bar i.ok{background:var(--ok)}.ord-bar i.bad{background:var(--bad)}
+#ordBox .ord-av{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+#ordBox .ord-fl{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px}#ordBox .ord-fl.warn{background:var(--warnbg);color:var(--warn)}#ordBox .ord-fl.bad{background:var(--badbg);color:var(--bad)}
+#ordBox .ord-ks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+#ordBox .ord-k{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);cursor:pointer;text-align:left;font:inherit}
+#ordBox .ord-k b{font-size:24px;line-height:1.1}#ordBox .ord-k span{font-size:12px;color:var(--mute)}
+#ordBox .ord-k.warn b{color:var(--warn)}#ordBox .ord-k.bad b{color:var(--bad)}#ordBox .ord-k.on{border-color:var(--orange);box-shadow:0 0 0 2px rgba(243,111,33,.18)}
+#ordBox .ord-tb{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#ordBox .ord-tabs{display:flex;gap:6px;flex-wrap:wrap}#ordBox .ord-tabs button{padding:8px 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;font-size:13px;cursor:pointer}
+#ordBox .ord-tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+#ordBox .ord-fl2{display:flex;gap:8px;flex-wrap:wrap}#ordBox .ord-fl2 select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:13px}
+@media(max-width:800px){
+ #ordBox .cli-hd{display:none}
+ #ordBox .cli-r{grid-template-columns:1fr 1fr;row-gap:10px;padding:14px}
+ #ordBox .cli-r>:first-child,#ordBox .cli-r .cli-a{grid-column:1/-1}#ordBox .cli-a{justify-content:flex-start}
+ #ordBox .ord-ks{grid-template-columns:1fr 1fr}
+}
 /* Turnos en celular: las 4 tarjetas en 2 columnas y compactas */
 @media(max-width:700px){
  #v-turno .tk-grid{grid-template-columns:1fr 1fr!important;gap:8px!important;margin-bottom:10px}
@@ -1527,6 +1603,8 @@ body.adm:not(.lectura) #estBox .card.est-fil .btn:hover{color:var(--ink);border-
   <section id="v-conc" hidden><div id="ccBox"></div></section>
   <section id="v-cmp" hidden><div id="cmpBox"></div></section>
   <section id="v-usr" hidden><div id="usrBox"></div></section>
+  <section id="v-cli" hidden><div id="cliBox"></div></section>
+  <section id="v-ord" hidden><div id="ordBox"></div></section>
   <section id="v-doc" hidden><div id="docBox"></div></section>
 
   <!-- HISTORIAL -->
@@ -1898,7 +1976,7 @@ const refMs=v=>v.estado==='finalizado'?(v.t6||v.creado):(v.t1||v.creado);
 function ingresoCls(){try{document.body.classList.toggle('ingreso',(S.view==='driver'&&!S.driverId)||S.view==='login')}catch(_){}}
 function show(v){
   S.view=v;ingresoCls();try{renderFab()}catch(_){}
-  for(const t of['login','ops','turno','relevos','jor','hist','hfo','res','sem','est','fac','rtu','mant','conc','cmp','placas','choferes','doc','usr','driver','visor'])$('#v-'+t).hidden=(t!==v);
+  for(const t of['login','ops','turno','relevos','jor','hist','hfo','res','sem','est','fac','rtu','mant','conc','cmp','placas','choferes','doc','usr','cli','ord','driver','visor'])$('#v-'+t).hidden=(t!==v);
   const btn=$('#btnRole'),adm=S.mode==='admin',vis=S.mode==='visor';$('#btnRefresh').hidden=!(adm||vis);if(!adm&&!vis){$('#upd').textContent='';$('#upd2').textContent=''}
   if(adm||vis){btn.hidden=false;btn.textContent=adm&&(!S.rol||S.rol==='admin'||S.rol==='despacho')?'Salir de despacho':'Salir'}
   else if(v==='driver'){btn.hidden=false;btn.textContent='Despacho'}
@@ -1926,7 +2004,7 @@ punto:'<circle cx="12" cy="12" r="4"/>'};
 const obsIco=o=>{o=String(o).toLowerCase();return/sin novedad/.test(o)?'check':/sobrecarg/.test(o)?'nosob':/gr[uú]a/.test(o)?'grua':/m[aá]quina|da[nñ]ad/.test(o)?'tools':/fila|ingreso|espera/.test(o)?'espera':/guardia/.test(o)?'users':/ruta/.test(o)?'desvio':/descarga/.test(o)?'download':/carga/.test(o)?'upload':/muelle/.test(o)?'anchor':/buque/.test(o)?'ship':/sistema/.test(o)?'wifioff':'check'};
 Object.assign(ICO,{file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 13h6"/><path d="M9 17h6"/>',money:'<circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>',chev:'<path d="m15 18-6-6 6-6"/>',refresh:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'});
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
-const MAS_K=['est','fac','rtu','conc','cmp','res','sem','hfo','mant','placas','choferes','doc','usr'];
+const MAS_K=['est','fac','rtu','conc','cmp','res','sem','hfo','mant','placas','choferes','doc','ord','cli','usr'];
 /* Barra lateral (escritorio): botones circulares de acción rápida + filtros de Estadísticas dentro del menú */
 function navTop(){
   if(S.navCol===undefined)S.navCol=loadLocal('opsNavCol')==='1';
@@ -2035,7 +2113,9 @@ const GESTION=[SEC_OPS,SEC_TURNOS,SEC_RELEVOS,SEC_JORNADAS,SEC_HISTORIAL,SEC_EST
 const SEC_DOC=new Seccion({k:'doc',etiqueta:'Documentos',icono:'file',nombre:'los documentos',insignia:()=>docInsignia(),render:()=>dibujarDoc()});   // administrador (edita) y despacho (solo lee)
 const RECURSOS=[SEC_PLACAS,SEC_CHOFERES,SEC_DOC];
 const SEC_USR=new Seccion({k:'usr',etiqueta:'Usuarios',icono:'shield',nombre:'los usuarios',render:()=>dibujarUsr()});   // solo administrador (no está en PERM_TABS)
-const ADMINISTRACION=[SEC_USR];
+const SEC_CLI=new Seccion({k:'cli',etiqueta:'Clientes y tarifas',icono:'money',nombre:'los clientes y tarifas',render:()=>dibujarCli()});   // solo administrador (no está en PERM_TABS)
+const SEC_ORD=new Seccion({k:'ord',etiqueta:'Órdenes de servicio',icono:'file',nombre:'las órdenes de servicio',render:()=>dibujarOrd()});   // solo administrador (no está en PERM_TABS)
+const ADMINISTRACION=[SEC_ORD,SEC_CLI,SEC_USR];
 const GRUPOS=[{titulo:'GESTIÓN',secciones:GESTION},{titulo:'RECURSOS',secciones:RECURSOS},{titulo:'ADMINISTRACIÓN',secciones:ADMINISTRACION}];
 const SECCIONES={};GRUPOS.forEach(gr=>gr.secciones.forEach(s=>{SECCIONES[s.k]=s}));
 /* Roles: qué secciones ve cada usuario (el servidor además valida cada función; esto solo ordena el menú) */
@@ -4158,6 +4238,298 @@ document.addEventListener('click',async e=>{
   }
 });
 
+/* ================================================================== */
+/* CLIENTES Y TARIFAS (solo administrador)                            */
+/* ================================================================== */
+const CLI_UNIDADES=['Viaje','Hora','Día','Contenedor','Mes','Otro'];
+const cliFecha=f=>{if(!f)return '';const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(f);return m?`${m[3]}/${m[2]}/${m[1]}`:f};
+const CLI_PAGOS=['Contado','Crédito','Transferencia','Cheque'];
+const cliPago=c=>c.forma_pago==='Crédito'?`Crédito a ${c.plazo_dias} días`:(c.forma_pago||'Contado');
+const cliUsd=v=>'$'+Number(v||0).toLocaleString('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2});
+const cliEstado=(t,hoy)=>!t.activo?['Inactiva','vv']:(t.desde>hoy?['Futura','vf']:(t.hasta&&t.hasta<hoy?['Vencida','vv']:['Vigente','vg']));
+function dibujarCli(){if(!S.cli&&!S.cliBusy&&!S.cliErr)loadCli();else renderCli()}
+async function loadCli(){
+  S.cliBusy=1;S.cliErr='';renderCli();
+  try{const r=await run('api_clientes',S.pin);S.cli=r&&Array.isArray(r.clientes)?r:{clientes:[],tarifas:[],hoy:''}}
+  catch(e){S.cliErr=msg(e)}
+  finally{S.cliBusy=0;renderCli()}
+}
+function renderCli(){
+  const box=$('#cliBox');if(!box||S.tab!=='cli')return;
+  const R=S.cli||{clientes:[],tarifas:[],hoy:''},L=R.clientes,hoy=R.hoy||new Date().toISOString().slice(0,10);
+  if(!L.find(c=>c.id===S.cliSel))S.cliSel=(L.find(c=>c.activo)||L[0]||{}).id;
+  const c=L.find(c=>c.id===S.cliSel),T=c?R.tarifas.filter(t=>t.cliente_id===c.id):[];
+  const dato=(t,v)=>`<div><span>${t}</span><b>${v?esc(v):'—'}</b></div>`;
+  const fila=t=>{const [et,cl]=cliEstado(t,hoy);return `<div class="cli-r${t.activo?'':' off'}" data-id="${t.id}">
+      <div class="cli-s"><b>${esc(t.servicio)}</b><small>${t.origen||t.destino?esc(t.origen||'—')+' → '+esc(t.destino||'—'):'Todas las rutas'}</small></div>
+      <div class="cli-s"><b>${esc(t.unidad_cobro)}</b></div>
+      <div class="cli-v">${cliUsd(t.valor)}</div>
+      <div class="cli-s"><b>${cliFecha(t.desde)}</b><small>${t.hasta?'hasta '+cliFecha(t.hasta):'sin fecha final'}</small></div>
+      <div><span class="usr-b cli-${cl}">${et}</span></div>
+      <div class="cli-a"><button type="button" class="btn" data-cact="tedit">Editar</button><button type="button" class="btn" data-cact="tdel">Eliminar</button></div></div>`};
+  box.innerHTML=`
+    <section class="card usr-h"><div><p class="rc-ey">Administración · Comercial</p><h2>Clientes y tarifas</h2><p class="usr-s">Quién es cada cliente y cuánto se le cobra por servicio. El nombre del cliente es el mismo que se elige al asignar un viaje.</p></div><button type="button" class="btn pri" id="cliNuevo">+ Nuevo cliente</button></section>
+    ${S.cliErr?`<div class="banner">No se pudieron cargar los clientes: ${esc(S.cliErr)} <button type="button" class="btn" id="cliReint">Reintentar</button></div>`:''}
+    ${S.cliBusy&&!L.length?'<p class="usr-s" style="padding:18px">Cargando clientes…</p>':`
+    <div class="cli-chips">${L.map(x=>`<button type="button" class="cli-chip${x.id===S.cliSel?' on':''}${x.activo?'':' off'}" data-cact="sel" data-cid="${x.id}"><b>${esc(x.nombre)}</b><small>${x.activo?'Activo':'Inactivo'} · ${cliPago(x)} · ${x.tarifas} tarifa${x.tarifas===1?'':'s'} vigente${x.tarifas===1?'':'s'}</small></button>`).join('')}</div>
+    ${c?`<section class="card cli-d"><div class="cli-dh"><h3>${esc(c.nombre)} <span class="b ${c.activo?'free':'off'}">${c.activo?'Activo':'Inactivo'}</span></h3><div class="cli-ac"><button type="button" class="btn" data-cact="cedit">Editar cliente</button><button type="button" class="btn" data-cact="conoff">${c.activo?'Desactivar':'Activar'}</button></div></div>
+      <div class="cli-dg">${dato('Razón social',c.razon_social)}${dato('RUC',c.ruc)}${dato('Contacto',c.contacto)}${dato('Forma de pago',cliPago(c))}${dato('Correo',c.correo)}${dato('Teléfono',c.telefono)}${dato('Dirección',c.direccion)}${dato('Viajes registrados',String(c.viajes))}${c.nota?dato('Nota',c.nota):''}</div></section>
+    <section class="card cli-t"><div class="cli-th"><h3>Tarifas de ${esc(c.nombre)}</h3><button type="button" class="btn pri" data-cact="tnueva">+ Nueva tarifa</button></div>
+      ${T.length?`<div class="cli-hd"><span>Servicio o ruta</span><span>Cobro por</span><span>Valor</span><span>Vigencia</span><span>Estado</span><span></span></div>`+T.map(fila).join(''):'<p class="usr-s" style="padding:6px 18px 18px">Este cliente aún no tiene tarifas. Crea la primera con «+ Nueva tarifa».</p>'}</section>`:'<p class="usr-s" style="padding:18px">Aún no hay clientes.</p>'}`}`;
+}
+function cliOv(html){
+  if(document.querySelector('.dlg-ov'))return null;
+  const ov=document.createElement('div');ov.className='dlg-ov';ov.innerHTML=html;document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('in'));
+  let busy=false;
+  const o={ov,busy:v=>{busy=v},cerrar:()=>{if(busy)return;document.removeEventListener('keydown',kd,true);ov.classList.remove('in');setTimeout(()=>ov.remove(),180)}};
+  const kd=e=>{if(e.key==='Escape'){e.preventDefault();o.cerrar()}};
+  document.addEventListener('keydown',kd,true);
+  ov.addEventListener('click',e=>{if(e.target===ov)o.cerrar()});ov.querySelector('.dno').onclick=o.cerrar;
+  return o;
+}
+function cliDlg(c){
+  const nuevo=!c,v=k=>nuevo?'':esc(c[k]||'');
+  const d=cliOv(`<div class="dlg cli-dlg" role="dialog" aria-modal="true" aria-labelledby="cdT"><h3 id="cdT">${nuevo?'Nuevo cliente':'Editar cliente'}</h3><div class="dcamp">
+    <label for="cdN">Nombre (como se elige al asignar un viaje)</label><input id="cdN" maxlength="40" autocomplete="off" value="${v('nombre')}" placeholder="Ej. NAPORTEC"${nuevo?'':' disabled'}>${nuevo?'':'<p class="usr-hint">El nombre no se cambia: es el que ya llevan los viajes de este cliente.</p>'}
+    <label for="cdR">Razón social</label><input id="cdR" maxlength="120" autocomplete="off" value="${v('razon_social')}">
+    <div class="cli-2"><div><label for="cdU">RUC</label><input id="cdU" maxlength="20" autocomplete="off" inputmode="numeric" value="${v('ruc')}"></div><div><label for="cdT2">Teléfono</label><input id="cdT2" maxlength="30" autocomplete="off" inputmode="tel" value="${v('telefono')}"></div></div>
+    <label for="cdC">Persona de contacto</label><input id="cdC" maxlength="80" autocomplete="off" value="${v('contacto')}">
+    <label for="cdE2">Correo</label><input id="cdE2" maxlength="120" autocomplete="off" inputmode="email" value="${v('correo')}">
+    <div class="cli-2"><div><label for="cdP">Forma de pago</label><select id="cdP">${CLI_PAGOS.map(f=>`<option${(nuevo?'Contado':c.forma_pago)===f?' selected':''}>${f}</option>`).join('')}</select></div><div id="cdPzW"><label for="cdPz">Días de crédito</label><input id="cdPz" inputmode="numeric" maxlength="3" list="cdPzL" autocomplete="off" value="${nuevo||!c.plazo_dias?'30':c.plazo_dias}"><datalist id="cdPzL"><option value="15"><option value="30"><option value="45"><option value="60"></datalist></div></div>
+    <label for="cdD">Dirección</label><input id="cdD" maxlength="160" autocomplete="off" value="${v('direccion')}">
+    <label for="cdO">Nota</label><input id="cdO" maxlength="300" autocomplete="off" value="${v('nota')}">
+    <label class="usr-ck"><input type="checkbox" id="cdA"${nuevo||c.activo?' checked':''}> Cliente activo (sale al asignar viajes)</label></div>
+    <p class="usr-err" id="cdEr" role="alert"></p><div class="dbt"><button type="button" class="dno">Cancelar</button><button type="button" class="dsi">${nuevo?'Crear cliente':'Guardar cambios'}</button></div></div>`);
+  if(!d)return;const {ov}=d,si=ov.querySelector('.dsi'),er=ov.querySelector('#cdEr'),g=id=>ov.querySelector(id).value.trim();
+  const pz=()=>{ov.querySelector('#cdPzW').style.visibility=ov.querySelector('#cdP').value==='Crédito'?'visible':'hidden'};ov.querySelector('#cdP').onchange=pz;pz();
+  si.onclick=async()=>{
+    er.textContent='';const o={id:nuevo?'':c.id,nombre:g('#cdN'),razon_social:g('#cdR'),ruc:g('#cdU'),telefono:g('#cdT2'),contacto:g('#cdC'),correo:g('#cdE2'),direccion:g('#cdD'),nota:g('#cdO'),forma_pago:g('#cdP'),plazo_dias:g('#cdP')==='Crédito'?g('#cdPz'):'',activo:ov.querySelector('#cdA').checked};
+    if(o.nombre.length<2){er.textContent='Escribe el nombre del cliente.';return}
+    if(o.forma_pago==='Crédito'&&!(Number(o.plazo_dias)>=1&&Number(o.plazo_dias)<=365)){er.textContent='Escribe los días de crédito (por ejemplo 15, 30 o 45).';return}
+    d.busy(true);si.disabled=true;si.textContent='Guardando…';
+    try{S.cli=await run('api_clienteGuardar',S.pin,o);if(nuevo){const n=S.cli.clientes.find(x=>x.nombre===o.nombre.toUpperCase().replace(/\s+/g,' '));if(n)S.cliSel=n.id}d.busy(false);d.cerrar();renderCli();toast(nuevo?'Cliente creado':'Cambios guardados')}
+    catch(e){d.busy(false);si.disabled=false;si.textContent=nuevo?'Crear cliente':'Guardar cambios';er.textContent=msg(e)}
+  };
+  setTimeout(()=>{const f=ov.querySelector(nuevo?'#cdN':'#cdR');f&&f.focus()},60);
+}
+function tarDlg(t,cid){
+  const nuevo=!t,v=k=>nuevo?'':esc(t[k]==null?'':t[k]);
+  const sugerida=(S.cli.tarifas||[]).filter(x=>x.cliente_id===cid).map(x=>x.servicio).filter((x,i,a)=>a.indexOf(x)===i);
+  const d=cliOv(`<div class="dlg cli-dlg" role="dialog" aria-modal="true" aria-labelledby="tdT"><h3 id="tdT">${nuevo?'Nueva tarifa':'Editar tarifa'}</h3><div class="dcamp">
+    <label for="tdS">Tipo de servicio o ruta</label><input id="tdS" maxlength="100" list="tdL" autocomplete="off" value="${v('servicio')}" placeholder="Ej. Cabotaje muelle - patio"><datalist id="tdL">${sugerida.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+    <div class="cli-2"><div><label for="tdOr">Origen (opcional)</label><input id="tdOr" maxlength="60" autocomplete="off" value="${v('origen')}"></div><div><label for="tdDe">Destino (opcional)</label><input id="tdDe" maxlength="60" autocomplete="off" value="${v('destino')}"></div></div>
+    <div class="cli-2"><div><label for="tdV">Valor en USD</label><input id="tdV" inputmode="decimal" autocomplete="off" value="${nuevo?'':esc(String(t.valor))}" placeholder="0.00"></div><div><label for="tdU">Cobro por</label><select id="tdU">${CLI_UNIDADES.map(u=>`<option${(nuevo?'Viaje':t.unidad_cobro)===u?' selected':''}>${u}</option>`).join('')}</select></div></div>
+    <div class="cli-2"><div><label for="tdF1">Vigente desde</label><input id="tdF1" type="date" value="${nuevo?(S.cli.hoy||''):esc(t.desde)}"></div><div><label for="tdF2">Hasta (opcional)</label><input id="tdF2" type="date" value="${nuevo?'':esc(t.hasta||'')}"></div></div>
+    <p class="usr-hint">Si el valor cambia, no lo edites: pon fecha final a la tarifa anterior y crea una nueva desde la fecha del cambio. Así se conserva el historial.</p>
+    <label for="tdN">Nota</label><input id="tdN" maxlength="300" autocomplete="off" value="${v('nota')}">
+    <label class="usr-ck"><input type="checkbox" id="tdA"${nuevo||t.activo?' checked':''}> Tarifa activa</label></div>
+    <p class="usr-err" id="tdEr" role="alert"></p><div class="dbt"><button type="button" class="dno">Cancelar</button><button type="button" class="dsi">${nuevo?'Crear tarifa':'Guardar cambios'}</button></div></div>`);
+  if(!d)return;const {ov}=d,si=ov.querySelector('.dsi'),er=ov.querySelector('#tdEr'),g=id=>ov.querySelector(id).value.trim();
+  si.onclick=async()=>{
+    er.textContent='';const o={id:nuevo?'':t.id,cliente_id:cid,servicio:g('#tdS'),origen:g('#tdOr'),destino:g('#tdDe'),valor:g('#tdV').replace(',','.'),unidad_cobro:ov.querySelector('#tdU').value,desde:g('#tdF1'),hasta:g('#tdF2'),nota:g('#tdN'),activo:ov.querySelector('#tdA').checked};
+    if(o.servicio.length<2){er.textContent='Escribe el tipo de servicio o la ruta.';return}
+    if(!(Number(o.valor)>0)){er.textContent='Escribe el valor en dólares (mayor que 0).';return}
+    if(!o.desde){er.textContent='Escribe desde qué fecha rige.';return}
+    d.busy(true);si.disabled=true;si.textContent='Guardando…';
+    try{S.cli=await run('api_tarifaGuardar',S.pin,o);d.busy(false);d.cerrar();renderCli();toast(nuevo?'Tarifa creada':'Cambios guardados')}
+    catch(e){d.busy(false);si.disabled=false;si.textContent=nuevo?'Crear tarifa':'Guardar cambios';er.textContent=msg(e)}
+  };
+  setTimeout(()=>{const f=ov.querySelector('#tdS');f&&f.focus()},60);
+}
+function tarElim(t){
+  const d=cliOv(`<div class="dlg cli-dlg" role="dialog" aria-modal="true"><h3>Eliminar tarifa</h3><p class="usr-hint" style="text-align:center">¿Eliminar la tarifa «${esc(t.servicio)}» de ${cliUsd(t.valor)}? Si solo cambió el valor, mejor ponle fecha final y crea una nueva.</p><p class="usr-err" id="teEr" role="alert"></p><div class="dbt"><button type="button" class="dno">Cancelar</button><button type="button" class="dsi">Eliminar</button></div></div>`);
+  if(!d)return;const si=d.ov.querySelector('.dsi');
+  si.onclick=async()=>{d.busy(true);si.disabled=true;
+    try{S.cli=await run('api_tarifaEliminar',S.pin,{id:t.id});d.busy(false);d.cerrar();renderCli();toast('Tarifa eliminada')}
+    catch(e){d.busy(false);si.disabled=false;d.ov.querySelector('#teEr').textContent=msg(e)}};
+}
+document.addEventListener('click',async e=>{
+  const t=e.target;if(!t||!t.closest||S.tab!=='cli')return;
+  if(t.closest('#cliNuevo')){cliDlg(null);return}
+  if(t.closest('#cliReint')){S.cliErr='';loadCli();return}
+  const b=t.closest('[data-cact]');if(!b||!S.cli)return;
+  const a=b.dataset.cact,c=S.cli.clientes.find(x=>x.id===S.cliSel);
+  if(a==='sel'){S.cliSel=Number(b.dataset.cid);renderCli();return}
+  if(a==='cedit'&&c)cliDlg(c);
+  else if(a==='conoff'&&c){b.disabled=true;
+    try{S.cli=await run('api_clienteGuardar',S.pin,Object.assign({},c,{activo:!c.activo}));toast(c.activo?'Cliente desactivado':'Cliente activado')}
+    catch(er){toast(msg(er))}
+    renderCli()}
+  else if(a==='tnueva'&&c)tarDlg(null,c.id);
+  else{const r=b.closest('.cli-r'),tf=r&&S.cli.tarifas.find(x=>String(x.id)===r.dataset.id);
+    if(tf&&a==='tedit')tarDlg(tf,tf.cliente_id);else if(tf&&a==='tdel')tarElim(tf)}
+});
+/* ================================================================== */
+/* ÓRDENES DE SERVICIO y órdenes de compra (OC) del cliente (solo administrador) */
+/* Avance = viajes finalizados del cliente entre las fechas de la orden (y su ruta); no se tocan los viajes. */
+/* ================================================================== */
+const ordNum=n=>Number(n||0).toLocaleString('es-EC');
+function dibujarOrd(){if(!S.ord&&!S.ordBusy&&!S.ordErr)loadOrd();else renderOrd()}
+async function loadOrd(){
+  S.ordBusy=1;S.ordErr='';renderOrd();
+  try{const r=await run('api_ordenes',S.pin);S.ord=r&&Array.isArray(r.ordenes)?r:{ordenes:[],ocs:[],clientes:[],tarifas:[],hoy:''}}
+  catch(e){S.ordErr=msg(e)}
+  finally{S.ordBusy=0;renderOrd()}
+}
+const ordAvisos=o=>{const a=[];
+  if(o.vencida)a.push(['bad','Vencida: pasó la fecha límite y faltan '+o.pendientes]);
+  if(o.sin_oc)a.push(['warn','Falta OC del cliente']);
+  if(o.oc_valor_dif)a.push(['warn','El valor no coincide con la OC']);
+  if(o.oc_cant_dif)a.push(['warn','La cantidad no coincide con la OC']);
+  return a};
+function ordPuedeFiltrar(o){
+  const f=S.ordF||{};
+  if(f.cli&&String(o.cliente_id)!==f.cli)return false;
+  if(f.est==='abiertas'&&o.estado!=='Abierta')return false;
+  if(f.est==='avisos'&&!(o.estado!=='Cancelada'&&ordAvisos(o).length))return false;
+  return true}
+function renderOrd(){
+  const box=$('#ordBox');if(!box||S.tab!=='ord')return;
+  const R=S.ord||{ordenes:[],ocs:[],clientes:[],tarifas:[],hoy:''},vista=S.ordV||'os',f=S.ordF||{};
+  const ab=R.ordenes.filter(o=>o.estado==='Abierta'),venc=ab.filter(o=>o.vencida).length,sinOc=R.ordenes.filter(o=>o.estado!=='Cancelada'&&o.sin_oc).length;
+  const difs=R.ordenes.filter(o=>o.estado!=='Cancelada'&&(o.oc_valor_dif||o.oc_cant_dif)).length,ocSin=R.ocs.filter(x=>x.match==='sin_orden').length;
+  const pend=ab.reduce((s,o)=>s+o.pendientes,0);
+  const barra=o=>{const p=Math.min(100,Math.round(o.avance*100/o.cantidad));return `<div class="ord-bar" role="img" aria-label="${o.avance} de ${o.cantidad} viajes"><i class="${o.completa?'ok':(o.vencida?'bad':'')}" style="width:${p}%"></i></div>`};
+  const filaOs=o=>`<div class="cli-r ord-r${o.estado==='Abierta'?'':' off'}" data-id="${o.id}">
+      <div class="cli-s"><b>${esc(o.numero)} · ${esc(o.cliente)}</b><small>${esc(o.servicio)}${o.origen||o.destino?' · '+esc(o.origen||'—')+' → '+esc(o.destino||'—'):''}</small>
+        <div class="ord-av">${ordAvisos(o).map(a=>`<span class="ord-fl ${a[0]}">${a[1]}</span>`).join('')}</div></div>
+      <div class="cli-s"><b>${ordNum(o.avance)} de ${ordNum(o.cantidad)}</b><small>${o.completa?'Completa':ordNum(o.pendientes)+' pendientes'}</small>${barra(o)}</div>
+      <div class="cli-v">${cliUsd(o.total)}<small class="ord-sm">${cliUsd(o.valor_unit)} por ${esc(o.unidad_cobro.toLowerCase())}</small></div>
+      <div class="cli-s"><b>${cliFecha(o.desde)}</b><small>hasta ${cliFecha(o.hasta)}</small></div>
+      <div class="cli-s"><b>${o.oc_numero?'OC '+esc(o.oc_numero):'—'}</b><small>${o.estado}</small></div>
+      <div class="cli-a"><button type="button" class="btn" data-oact="oedit">Editar</button></div></div>`;
+  const MATCH={ok:['Coincide','vg'],sin_orden:['OC sin orden','bad'],valor:['Valor distinto','warn'],cantidad:['Cantidad distinta','warn']};
+  const filaOc=x=>{const m=MATCH[x.match];return `<div class="cli-r ord-c" data-id="${x.id}">
+      <div class="cli-s"><b>OC ${esc(x.numero)} · ${esc(x.cliente)}</b><small>${x.fecha?cliFecha(x.fecha):'Sin fecha'}${x.nota?' · '+esc(x.nota):''}</small></div>
+      <div class="cli-s"><b>${x.valor==null?'—':cliUsd(x.valor)}</b><small>${x.cantidad==null?'sin cantidad':ordNum(x.cantidad)+' viajes'}</small></div>
+      <div class="cli-s"><b>${x.ordenes} orden${x.ordenes===1?'':'es'}</b><small>${cliUsd(x.ord_valor)} · ${ordNum(x.ord_cant)} viajes</small></div>
+      <div><span class="usr-b ${m[1]==='vg'?'cli-vg':'ord-'+m[1]}">${m[0]}</span></div>
+      <div class="cli-s"><b>${x.archivo?'PDF · '+docKb(x.archivo_tam||0):'Sin PDF'}</b></div>
+      <div class="cli-a">${x.archivo?'<button type="button" class="btn" data-oact="opdf">Ver PDF</button>':''}<button type="button" class="btn" data-oact="oc-edit">Editar</button></div></div>`};
+  const L=R.ordenes.filter(ordPuedeFiltrar),LC=R.ocs.filter(x=>!f.cli||String(x.cliente_id)===f.cli);
+  const card=(t,n,cl,k)=>`<button type="button" class="ord-k ${cl}${(f.est===k)?' on':''}" data-oact="kpi" data-k="${k}"><b>${n}</b><span>${t}</span></button>`;
+  box.innerHTML=`
+    <section class="card usr-h"><div><p class="rc-ey">Administración · Comercial</p><h2>Órdenes de servicio</h2><p class="usr-s">Lo que pide el cliente, cuánto se ha cumplido con los viajes y si coincide con su orden de compra (OC).</p></div>
+      <div class="cli-ac"><button type="button" class="btn" id="ordNuevaOc">+ Registrar OC</button><button type="button" class="btn pri" id="ordNueva">+ Nueva orden</button></div></section>
+    ${S.ordErr?`<div class="banner">No se pudieron cargar las órdenes: ${esc(S.ordErr)} <button type="button" class="btn" id="ordReint">Reintentar</button></div>`:''}
+    ${S.ordBusy&&!R.ordenes.length&&!R.ocs.length?'<p class="usr-s" style="padding:18px">Cargando órdenes…</p>':`
+    <div class="ord-ks">${card('Abiertas · '+ordNum(pend)+' viajes pendientes',ab.length,'','abiertas')}${card('Vencidas',venc,venc?'bad':'','venc')}${card('Sin OC del cliente',sinOc,sinOc?'warn':'','sinoc')}${card('OC con diferencias o sin orden',difs+ocSin,(difs+ocSin)?'warn':'','difs')}</div>
+    <div class="ord-tb"><div class="ord-tabs" role="tablist"><button type="button" class="${vista==='os'?'on':''}" data-oact="vista" data-v="os">Órdenes de servicio (${R.ordenes.length})</button><button type="button" class="${vista==='oc'?'on':''}" data-oact="vista" data-v="oc">Órdenes de compra (${R.ocs.length})</button></div>
+      <div class="ord-fl2"><select id="ordFc" aria-label="Cliente"><option value="">Todos los clientes</option>${R.clientes.map(c=>`<option value="${c.id}"${f.cli===String(c.id)?' selected':''}>${esc(c.nombre)}</option>`).join('')}</select>
+      ${vista==='os'?`<select id="ordFe" aria-label="Mostrar"><option value="">Todas</option><option value="abiertas"${f.est==='abiertas'?' selected':''}>Solo abiertas</option><option value="avisos"${f.est==='avisos'?' selected':''}>Con avisos</option></select>`:''}</div></div>
+    <section class="card cli-t">${vista==='os'?(L.length?`<div class="cli-hd ord-hd"><span>Orden</span><span>Avance</span><span>Valor</span><span>Fechas</span><span>OC</span><span></span></div>`+L.map(filaOs).join(''):'<p class="usr-s" style="padding:18px">'+(R.ordenes.length?'Ninguna orden con ese filtro.':'Aún no hay órdenes de servicio. Crea la primera con «+ Nueva orden».')+'</p>')
+      :(LC.length?`<div class="cli-hd ord-hd"><span>Orden de compra</span><span>Valor de la OC</span><span>Órdenes ligadas</span><span>Revisión</span><span>Archivo</span><span></span></div>`+LC.map(filaOc).join(''):'<p class="usr-s" style="padding:18px">Aún no hay órdenes de compra registradas.</p>')}</section>`}`;
+}
+const ordSel=(id,lista,sel,vacio)=>`<select id="${id}">${vacio?`<option value="">${vacio}</option>`:''}${lista.map(x=>`<option value="${x[0]}"${String(x[0])===String(sel)?' selected':''}>${esc(x[1])}</option>`).join('')}</select>`;
+function ordDlg(o,pre){
+  const R=S.ord,nuevo=!o,v=k=>nuevo?'':esc(o[k]==null?'':o[k]);o=o||{};
+  const cli0=nuevo?(pre&&pre.cliente_id)||((R.clientes.find(c=>c.activo)||R.clientes[0]||{}).id):o.cliente_id;
+  const d=cliOv(`<div class="dlg cli-dlg" role="dialog" aria-modal="true" aria-labelledby="odT"><h3 id="odT">${nuevo?'Nueva orden de servicio':'Editar '+esc(o.numero)}</h3><div class="dcamp">
+    <label for="odC">Cliente</label>${ordSel('odC',R.clientes.filter(c=>c.activo||c.id===cli0).map(c=>[c.id,c.nombre]),cli0)}
+    <label for="odTf">Tarifa vigente (rellena servicio y valor)</label><select id="odTf"></select>
+    <label for="odS">Servicio o ruta</label><input id="odS" maxlength="100" autocomplete="off" value="${v('servicio')}" placeholder="Ej. Cabotaje muelle - patio">
+    <div class="cli-2"><div><label for="odOr">Origen (opcional)</label><input id="odOr" maxlength="60" autocomplete="off" value="${v('origen')}"></div><div><label for="odDe">Destino (opcional)</label><input id="odDe" maxlength="60" autocomplete="off" value="${v('destino')}"></div></div>
+    <p class="usr-hint">Si pones origen y destino, solo cuentan los viajes de esa ruta. Si los dejas vacíos, cuentan todos los del cliente.</p>
+    <div class="cli-2"><div><label for="odQ">Cantidad pedida (viajes o contenedores)</label><input id="odQ" inputmode="numeric" autocomplete="off" value="${v('cantidad')}"></div><div><label for="odV">Valor por unidad (USD)</label><input id="odV" inputmode="decimal" autocomplete="off" value="${nuevo?'':esc(String(o.valor_unit))}" placeholder="0.00"></div></div>
+    <div class="cli-2"><div><label for="odU">Cobro por</label><select id="odU">${CLI_UNIDADES.map(u=>`<option${(o.unidad_cobro||'Viaje')===u?' selected':''}>${u}</option>`).join('')}</select></div><div><label>Total</label><input id="odT2" disabled></div></div>
+    <div class="cli-2"><div><label for="odF1">Desde</label><input id="odF1" type="date" value="${nuevo?(R.hoy||''):esc(o.desde)}"></div><div><label for="odF2">Fecha límite</label><input id="odF2" type="date" value="${v('hasta')}"></div></div>
+    <label for="odOc">Orden de compra (OC) del cliente</label><select id="odOc"></select>
+    <p class="usr-hint" id="odOcH"></p>
+    ${nuevo?'':`<label for="odE">Estado</label><select id="odE">${['Abierta','Cerrada','Cancelada'].map(e=>`<option${o.estado===e?' selected':''}>${e}</option>`).join('')}</select>`}
+    <label for="odN">Nota</label><input id="odN" maxlength="300" autocomplete="off" value="${v('nota')}"></div>
+    <p class="usr-err" id="odEr" role="alert"></p><div class="dbt">${nuevo?'':'<button type="button" class="dno" id="odDel" style="margin-right:auto;color:var(--bad)">Eliminar</button>'}<button type="button" class="dno">Cancelar</button><button type="button" class="dsi">${nuevo?'Crear orden':'Guardar cambios'}</button></div></div>`);
+  if(!d)return;const {ov}=d,si=ov.querySelector('.dsi'),er=ov.querySelector('#odEr'),q=id=>ov.querySelector(id),g=id=>q(id).value.trim();
+  const tot=()=>{const t=Number(g('#odQ'))*Number(g('#odV').replace(',','.'));q('#odT2').value=isFinite(t)&&t>0?cliUsd(t):''};
+  const llenar=()=>{const c=Number(q('#odC').value);
+    const tf=R.tarifas.filter(t=>t.cliente_id===c);q('#odTf').innerHTML='<option value="">— sin tarifa (escribir a mano) —</option>'+tf.map(t=>`<option value="${t.id}"${String(o.tarifa_id)===String(t.id)?' selected':''}>${esc(t.servicio)}${t.origen||t.destino?' ('+esc(t.origen||'—')+' → '+esc(t.destino||'—')+')':''} · ${cliUsd(t.valor)}</option>`).join('');
+    const ocs=R.ocs.filter(x=>x.cliente_id===c);q('#odOc').innerHTML='<option value="">— sin OC todavía —</option>'+ocs.map(x=>`<option value="${x.id}"${String(o.oc_id)===String(x.id)?' selected':''}>OC ${esc(x.numero)}${x.valor!=null?' · '+cliUsd(x.valor):''}</option>`).join('');
+    q('#odOcH').textContent=ocs.length?'Si el cliente aún no envió la OC, déjala vacía: la orden queda con aviso «Falta OC».':'Este cliente no tiene OC registradas. Puedes guardarla sin OC y registrarla luego en «+ Registrar OC».';tot()};
+  q('#odC').onchange=()=>{o.tarifa_id=null;llenar()};llenar();
+  q('#odTf').onchange=()=>{const t=R.tarifas.find(x=>String(x.id)===q('#odTf').value);if(!t)return;
+    q('#odS').value=t.servicio;q('#odOr').value=t.origen||'';q('#odDe').value=t.destino||'';q('#odV').value=String(t.valor);q('#odU').value=t.unidad_cobro;tot()};
+  q('#odQ').oninput=tot;q('#odV').oninput=tot;
+  si.onclick=async()=>{
+    er.textContent='';const p={id:nuevo?'':o.id,cliente_id:q('#odC').value,tarifa_id:q('#odTf').value,servicio:g('#odS'),origen:g('#odOr'),destino:g('#odDe'),cantidad:g('#odQ'),valor_unit:g('#odV').replace(',','.')||'0',unidad_cobro:q('#odU').value,desde:g('#odF1'),hasta:g('#odF2'),oc_id:q('#odOc').value,estado:nuevo?'Abierta':q('#odE').value,nota:g('#odN')};
+    if(p.servicio.length<2){er.textContent='Escribe el servicio o la ruta.';return}
+    if(!(Number(p.cantidad)>=1)){er.textContent='Escribe cuántos viajes o contenedores pide el cliente.';return}
+    if(!p.desde||!p.hasta){er.textContent='Escribe la fecha de inicio y la fecha límite.';return}
+    d.busy(true);si.disabled=true;si.textContent='Guardando…';
+    try{S.ord=await run('api_ordenGuardar',S.pin,p);d.busy(false);d.cerrar();renderOrd();toast(nuevo?'Orden creada':'Cambios guardados')}
+    catch(e){d.busy(false);si.disabled=false;si.textContent=nuevo?'Crear orden':'Guardar cambios';er.textContent=msg(e)}
+  };
+  const del=q('#odDel');if(del)del.onclick=()=>{d.cerrar();setTimeout(()=>ordElim(o),220)};
+  setTimeout(()=>{const f=q('#odQ');f&&f.focus()},60);
+}
+function ordElim(o){
+  const d=cliOv(`<div class="dlg cli-dlg" role="dialog" aria-modal="true"><h3>Eliminar orden</h3><p class="usr-hint" style="text-align:center">¿Eliminar la orden ${esc(o.numero)}? Los viajes no se tocan. Si solo ya no va, mejor cámbiala a «Cancelada».</p><p class="usr-err" id="oeEr" role="alert"></p><div class="dbt"><button type="button" class="dno">Cancelar</button><button type="button" class="dsi">Eliminar</button></div></div>`);
+  if(!d)return;const si=d.ov.querySelector('.dsi');
+  si.onclick=async()=>{d.busy(true);si.disabled=true;
+    try{S.ord=await run('api_ordenEliminar',S.pin,{id:o.id});d.busy(false);d.cerrar();renderOrd();toast('Orden eliminada')}
+    catch(e){d.busy(false);si.disabled=false;d.ov.querySelector('#oeEr').textContent=msg(e)}};
+}
+function ocDlg(x){
+  const R=S.ord,nuevo=!x,v=k=>nuevo?'':esc(x[k]==null?'':x[k]);x=x||{};
+  const d=cliOv(`<div class="dlg cli-dlg" role="dialog" aria-modal="true" aria-labelledby="ocT"><h3 id="ocT">${nuevo?'Registrar orden de compra':'Editar OC '+esc(x.numero)}</h3><div class="dcamp">
+    <label for="ocC">Cliente</label>${ordSel('ocC',R.clientes.filter(c=>c.activo||c.id===x.cliente_id).map(c=>[c.id,c.nombre]),nuevo?((S.ordF||{}).cli||(R.clientes.find(c=>c.activo)||{}).id):x.cliente_id)}
+    <div class="cli-2"><div><label for="ocN">Número de OC (como viene del cliente)</label><input id="ocN" maxlength="40" autocomplete="off" value="${v('numero')}"></div><div><label for="ocF">Fecha de la OC</label><input id="ocF" type="date" value="${v('fecha')}"></div></div>
+    <div class="cli-2"><div><label for="ocV">Valor total (USD)</label><input id="ocV" inputmode="decimal" autocomplete="off" value="${v('valor')}" placeholder="0.00"></div><div><label for="ocQ">Cantidad de viajes (opcional)</label><input id="ocQ" inputmode="numeric" autocomplete="off" value="${v('cantidad')}"></div></div>
+    <label for="ocO">Nota</label><input id="ocO" maxlength="300" autocomplete="off" value="${v('nota')}">
+    ${nuevo?'':`<label for="ocA">PDF de la OC: foto o archivo (opcional)</label><input id="ocA" type="file" accept="image/*,application/pdf" multiple><p class="usr-hint">${x.archivo?'Ya tiene un PDF guardado ('+docKb(x.archivo_tam||0)+'). Si eliges otro, lo reemplaza.':'Si eliges fotos, se guardan como un solo PDF. Máximo 3 MB.'}</p>${x.archivo?'<label class="usr-ck"><input type="checkbox" id="ocQuitar"> Quitar el PDF guardado</label>':''}`}
+    ${nuevo?'<p class="usr-hint">Al guardar la OC podrás adjuntar su PDF (editándola) y ligarla desde la orden de servicio.</p>':''}</div>
+    <p class="usr-err" id="ocEr" role="alert"></p><div class="dbt">${nuevo?'':'<button type="button" class="dno" id="ocDel" style="margin-right:auto;color:var(--bad)">Eliminar</button>'}<button type="button" class="dno">Cancelar</button><button type="button" class="dsi">${nuevo?'Guardar OC':'Guardar cambios'}</button></div></div>`);
+  if(!d)return;const {ov}=d,si=ov.querySelector('.dsi'),er=ov.querySelector('#ocEr'),q=id=>ov.querySelector(id),g=id=>q(id).value.trim();
+  si.onclick=async()=>{
+    er.textContent='';const p={id:nuevo?'':x.id,cliente_id:q('#ocC').value,numero:g('#ocN'),fecha:g('#ocF'),valor:g('#ocV').replace(',','.'),cantidad:g('#ocQ'),nota:g('#ocO')};
+    if(!p.numero){er.textContent='Escribe el número de la OC.';return}
+    d.busy(true);si.disabled=true;si.textContent='Guardando…';
+    try{
+      let pdf=null;if(!nuevo&&q('#ocA')&&q('#ocA').files.length){si.textContent='Preparando PDF…';pdf=await docAPdf(q('#ocA').files);si.textContent='Guardando…'}
+      S.ord=await run('api_ocGuardar',S.pin,p);
+      if(pdf)S.ord=await run('api_ocArchivoGuardar',S.pin,x.id,pdf.nombre,pdf.b64);
+      else if(!nuevo&&q('#ocQuitar')&&q('#ocQuitar').checked)S.ord=await run('api_ocArchivoBorrar',S.pin,x.id);
+      d.busy(false);d.cerrar();renderOrd();toast(nuevo?'OC registrada':'Cambios guardados')}
+    catch(e){d.busy(false);si.disabled=false;si.textContent=nuevo?'Guardar OC':'Guardar cambios';er.textContent=msg(e)}
+  };
+  const del=q('#ocDel');if(del)del.onclick=()=>{d.cerrar();setTimeout(()=>ocElim(x),220)};
+  setTimeout(()=>{const f=q('#ocN');f&&f.focus()},60);
+}
+function ocElim(x){
+  const d=cliOv(`<div class="dlg cli-dlg" role="dialog" aria-modal="true"><h3>Eliminar OC</h3><p class="usr-hint" style="text-align:center">¿Eliminar la OC ${esc(x.numero)}? Sus órdenes de servicio ligadas quedan «sin OC».</p><p class="usr-err" id="oeEr" role="alert"></p><div class="dbt"><button type="button" class="dno">Cancelar</button><button type="button" class="dsi">Eliminar</button></div></div>`);
+  if(!d)return;const si=d.ov.querySelector('.dsi');
+  si.onclick=async()=>{d.busy(true);si.disabled=true;
+    try{S.ord=await run('api_ocEliminar',S.pin,{id:x.id});d.busy(false);d.cerrar();renderOrd();toast('OC eliminada')}
+    catch(e){d.busy(false);si.disabled=false;d.ov.querySelector('#oeEr').textContent=msg(e)}};
+}
+async function ocVerPdf(x){
+  const w=window.open('','_blank');
+  try{
+    const r=await run('api_ocArchivo',S.pin,x.id),bin=atob(r.b64),u=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    const url=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));
+    if(w)w.location.href=url;else{const a=document.createElement('a');a.href=url;a.download=r.nombre||'oc.pdf';document.body.appendChild(a);a.click();a.remove()}
+    setTimeout(()=>URL.revokeObjectURL(url),120000);
+  }catch(e){if(w)w.close();toast(msg(e))}
+}
+document.addEventListener('change',e=>{
+  if(S.tab!=='ord'||!e.target)return;
+  if(e.target.id==='ordFc'){S.ordF=Object.assign({},S.ordF,{cli:e.target.value});renderOrd()}
+  if(e.target.id==='ordFe'){S.ordF=Object.assign({},S.ordF,{est:e.target.value});renderOrd()}
+});
+document.addEventListener('click',async e=>{
+  const t=e.target;if(!t||!t.closest||S.tab!=='ord')return;
+  if(t.closest('#ordNueva')){if(S.ord)ordDlg(null);return}
+  if(t.closest('#ordNuevaOc')){if(S.ord)ocDlg(null);return}
+  if(t.closest('#ordReint')){S.ordErr='';loadOrd();return}
+  const b=t.closest('[data-oact]');if(!b||!S.ord)return;
+  const a=b.dataset.oact,r=b.closest('.cli-r');
+  if(a==='vista'){S.ordV=b.dataset.v;renderOrd();return}
+  if(a==='kpi'){const k=b.dataset.k,f=S.ordF||{};
+    if(k==='difs'){S.ordV='oc'}else{S.ordV='os';S.ordF=Object.assign({},f,{est:f.est===(k==='abiertas'?'abiertas':'avisos')?'':(k==='abiertas'?'abiertas':'avisos')})}
+    renderOrd();return}
+  if(a==='oedit'){const o=r&&S.ord.ordenes.find(x=>String(x.id)===r.dataset.id);if(o)ordDlg(o);return}
+  const x=r&&S.ord.ocs.find(y=>String(y.id)===r.dataset.id);if(!x)return;
+  if(a==='oc-edit')ocDlg(x);else if(a==='opdf'){b.disabled=true;await ocVerPdf(x);b.disabled=false}
+});
 /* -------- RECURSOS › Documentos y vencimientos --------------------- */
 /* Placas y choferes con sus documentos (matrícula, SOAT, licencia…). Semáforo: vencido / por vencer (30 días) / vigente.
    Administrador edita; despacho solo consulta. Los avisos salen también en la campana. */
