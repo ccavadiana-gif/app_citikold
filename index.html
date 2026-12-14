@@ -5560,11 +5560,11 @@ function calHtml(){
   const m0=d.inicio.slice(0,7),m1=d.hoy.slice(0,7);
   let mes=c.mes||m1;if(mes<m0)mes=m0;if(mes>m1)mes=m1;c.mes=mes;
   const y=+mes.slice(0,4),m=+mes.slice(5,7),ult=new Date(Date.UTC(y,m,0)).getUTCDate(),off=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7;
-  const tr=new Set(d.dias);let cel='';
+  const tr=new Set(d.dias),tu=d.turnos||{};let cel='';
   for(let i=0;i<off;i++)cel+='<div></div>';
   for(let n=1;n<=ult;n++){
-    const f=mes+'-'+String(n).padStart(2,'0'),k=f<d.inicio?'p':f>d.hoy?'f':tr.has(f)?'t':'l';
-    cel+=`<div class="d ${k}${f===d.hoy?' h':''}" aria-label="${n} de ${MES[m-1].toLowerCase()}: ${k==='t'?'trabajaste':k==='l'?'libre':k==='p'?'antes del inicio':'aún no llega'}"><span>${n}</span>${k==='t'?'<small aria-hidden="true">✓</small>':''}</div>`;
+    const f=mes+'-'+String(n).padStart(2,'0'),k=f<d.inicio?'p':f>d.hoy?'f':tr.has(f)?'t':'l',tn=tu[f]||[],dn=tn.includes('Diurno'),nc=tn.includes('Nocturno'),ic=(dn?'☀️':'')+(nc?'🌙':''),tx=dn&&nc?' (diurno y nocturno)':dn?' (diurno)':nc?' (nocturno)':'';
+    cel+=`<div class="d ${k}${f===d.hoy?' h':''}" aria-label="${n} de ${MES[m-1].toLowerCase()}: ${k==='t'?'trabajaste'+tx:k==='l'?'libre':k==='p'?'antes del inicio':'aún no llega'}"><span>${n}</span>${k==='t'?'<small aria-hidden="true">'+(ic||'✓')+'</small>':''}</div>`;
   }
   const dd=a=>Date.parse(a+'T12:00:00Z'),total=Math.round((dd(d.hoy)-dd(d.inicio))/864e5)+1,trab=d.dias.filter(x=>x>=d.inicio&&x<=d.hoy).length,lib=Math.max(0,total-trab);
   const fi=d.inicio.split('-').reverse(),finl=+fi[0]+' '+MES[+fi[1]-1].slice(0,3).toLowerCase()+' '+fi[2];
@@ -5572,7 +5572,7 @@ function calHtml(){
     <div class="ch"><button type="button" class="nv" data-calnav="-1" aria-label="Mes anterior"${mes<=m0?' disabled':''}>‹</button><b>${MES[m-1]} ${y}</b><button type="button" class="nv" data-calnav="1" aria-label="Mes siguiente"${mes>=m1?' disabled':''}>›</button></div>
     <div class="g wd">${['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(x=>`<div>${x}</div>`).join('')}</div>
     <div class="g">${cel}</div>
-    <div class="lg"><span><i style="background:var(--okbg);border:1px solid var(--ok)"></i>Trabajé</span><span><i style="background:var(--seg)"></i>Libre</span><span><i style="border:2px solid var(--orange)"></i>Hoy</span><span><i style="border:1px dashed var(--mute)"></i>Antes del inicio</span></div>
+    <div class="lg"><span><i style="background:var(--okbg);border:1px solid var(--ok)"></i>Trabajé</span><span><i style="background:var(--seg)"></i>Libre</span><span>☀️ Diurno</span><span>🌙 Nocturno</span><span><i style="border:2px solid var(--orange)"></i>Hoy</span><span><i style="border:1px dashed var(--mute)"></i>Antes del inicio</span></div>
     <div class="sub">Desde el ${finl} · ${total} ${total===1?'día':'días'}</div>
     <div class="res"><div class="t"><b>${trab}</b>Días trabajados</div><div><b>${lib}</b>Días libres</div></div></div>`;
 }
