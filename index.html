@@ -643,6 +643,15 @@ nav .mas-sheet .salir{display:none}
 .dlg.bad .dsi{background:var(--bad);color:#fff}
 .dlg .dbt button:active{transform:scale(.98)}
 @media(max-width:480px){.dlg .dbt{flex-direction:column-reverse}.dlg{padding:22px 18px 16px}}
+.dlg.cb{max-width:460px}
+.dlg .cb-l{margin-top:10px;max-height:38vh;overflow:auto;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.dlg .cb-r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:13.5px}
+.dlg .cb-r:last-child{border-bottom:0}
+.dlg .cb-r b{font-size:14.5px}
+.dlg .cb-r small{display:block;color:var(--mute);font-size:12px;margin-top:1px}
+.dlg .cb-t{flex:none;font-weight:800;font-size:12.5px;color:var(--warn);background:var(--warnbg);border-radius:99px;padding:2px 9px;white-space:nowrap}
+.cierre-n{display:inline-block;margin-left:7px;min-width:18px;padding:0 6px;border-radius:99px;background:var(--bad);color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center}
+.cierre-n[hidden]{display:none}
 
 /* ===== Tab bar blanco tipo píldora (celular, despacho) ===== */
 @media(max-width:700px){
@@ -1705,7 +1714,7 @@ body.adm:not(.lectura) #estBox .card.est-fil .btn:hover{color:var(--ink);border-
           <select id="tTurno" style="width:auto"></select>
           <select id="tProy" style="width:auto"></select>
           <button class="btn sm" id="btnTHoy">Turno actual</button>
-          <button class="btn sm pri" id="btnCierre" title="Descargar el cierre de turno como imagen PNG"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>Descargar Cierre</button>
+          <button class="btn sm pri" id="btnCierre" title="Descargar el cierre de turno como imagen PNG (se habilita cuando todas las unidades hayan finalizado su jornada)"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>Descargar Cierre<span class="cierre-n" id="cierreN" hidden></span></button>
         </div>
       </div>
       <div class="mute" id="tInfo" style="font-size:12.5px;margin-bottom:10px"></div>
@@ -3989,8 +3998,42 @@ function turnoLib(){
   const load=i=>new Promise((ok,no)=>{if(i>=urls.length)return no(new Error('No se pudo cargar el generador de imágenes. Revisa tu conexión e intenta de nuevo.'));const sc=document.createElement('script');sc.src=urls[i];sc.onload=()=>window.htmlToImage?ok(window.htmlToImage):load(i+1).then(ok,no);sc.onerror=()=>load(i+1).then(ok,no);document.head.appendChild(sc)});
   S.h2iLib=load(0).catch(e=>{S.h2iLib=null;throw e});return S.h2iLib;
 }
+/* Jornadas aún abiertas en el turno (y proyecto) que se va a cerrar: mientras existan, despacho no descarga el cierre y les da seguimiento */
+function cierrePendientes(tt){
+  const okP=x=>!tt.proy||x.proyecto===tt.proy;
+  return((S.A&&S.A.jornadas)||[]).filter(j=>j.estado==='activa'&&j.turno===tt.turno&&diaOp(j.inicio,tt.turno)===tt.fecha&&okP(j)).sort((a,b)=>a.inicio-b.inicio);
+}
+function cierreBadge(tt){
+  const b=$('#cierreN');if(!b)return;
+  const n=cierrePendientes(tt).length;
+  b.hidden=!n;b.textContent=n;
+  const btn=$('#btnCierre');if(btn)btn.title=n?`Hay ${n} unidad${n===1?'':'es'} sin finalizar su jornada: aún no se puede descargar el cierre`:'Descargar el cierre de turno como imagen PNG';
+}
+function cierreBloqueoDlg(tt,pend){
+  const ov=document.createElement('div');ov.className='dlg-ov';
+  const n=pend.length,now=Date.now();
+  ov.innerHTML=`<div class="dlg warn cb" role="alertdialog" aria-modal="true" aria-labelledby="cbT"><div class="di"><svg viewBox="0 0 24 24" aria-hidden="true">${DLG_ICO.lock||DLG_ICO.warn||DLG_ICO.info}</svg></div><h3 id="cbT">Aún no se puede descargar el cierre</h3><div class="dsub">${esc(tt.turno)} · ${esc(tt.fecha.split('-').reverse().join('/'))}${tt.proy?' · '+esc(tt.proy):''}</div><div class="dt"><p><b>${n} unidad${n===1?'':'es'}</b> ${n===1?'no ha finalizado':'no han finalizado'} su jornada. Dales seguimiento y descarga el cierre cuando estén cerradas.</p></div><div class="cb-l">${pend.map(j=>`<div class="cb-r"><div><b>${esc(j.placa)||'—'}</b> · ${esc(j.chofer)||'—'}<small>${esc(j.proyecto)||'—'} · inició ${hora(j.inicio)}</small></div><span class="cb-t">${fdur(now-j.inicio)}</span></div>`).join('')}</div><div class="dbt"><button type="button" class="dno">Cerrar</button><button type="button" class="dno cb-up">Actualizar</button><button type="button" class="dsi">Ver en Jornadas</button></div></div>`;
+  document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('in'));
+  let busy=false;
+  const cerrar=()=>{if(busy)return;document.removeEventListener('keydown',kd,true);ov.classList.remove('in');setTimeout(()=>ov.remove(),180)};
+  const kd=e=>{if(e.key==='Escape'){e.preventDefault();cerrar()}};
+  document.addEventListener('keydown',kd,true);
+  ov.addEventListener('click',e=>{if(e.target===ov)cerrar()});
+  ov.querySelector('.dno').onclick=cerrar;
+  ov.querySelector('.cb-up').onclick=async()=>{
+    if(busy)return;busy=true;const b=ov.querySelector('.cb-up');b.textContent='Actualizando…';b.disabled=true;
+    try{S.forzar=true;await loadAdmin()}catch(_){}
+    busy=false;cerrar();setTimeout(cierreDlg,230);
+  };
+  ov.querySelector('.dsi').onclick=()=>{
+    cerrar();S.jt={fecha:tt.fecha,turno:tt.turno};
+    const b=document.querySelector('[data-tab="jor"]');if(b)b.click();
+  };
+}
 async function cierreDescargar(obs){
   const tt=S.tt||Object.assign(turnoNow(),{proy:''}),D=turnoDatos(tt);
+  const P0=cierrePendientes(tt);
+  if(P0.length)throw new Error(`No se puede descargar el cierre: ${P0.length} unidad${P0.length===1?'':'es'} sin finalizar su jornada.`);
   const lib=await turnoLib();
   const wrap=document.createElement('div');wrap.id='cierre-wrap';
   wrap.innerHTML=`<div id="reporte-cierre-export">${turnoExportHtml(tt,D,String(obs||'').trim(),turnoQuien(),turnoEc(Date.now()))}</div>`;
@@ -4004,6 +4047,8 @@ async function cierreDescargar(obs){
 function cierreDlg(){
   if(!S.A||document.querySelector('.dlg-ov'))return;
   const tt=S.tt||Object.assign(turnoNow(),{proy:''});
+  const pend=cierrePendientes(tt);
+  if(pend.length){cierreBloqueoDlg(tt,pend);return}
   const ov=document.createElement('div');ov.className='dlg-ov';
   ov.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="cdT"><div class="di"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg></div><h3 id="cdT">Descargar cierre de turno</h3><div class="dsub">${esc(tt.turno)} · ${esc(tt.fecha.split('-').reverse().join('/'))}</div><div class="dcamp"><label for="cdObs">Observación del turno (opcional)</label><textarea id="cdObs" maxlength="600" placeholder="Ej. congestión en garita del terminal, falla en sistema portuario"></textarea></div><div class="dbt"><button type="button" class="dno">Cancelar</button><button type="button" class="dsi">Confirmar y descargar PNG</button></div></div>`;
   document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('in'));
@@ -4063,6 +4108,7 @@ function renderTurnoTab(){
   if($('#tTurno').value!==tt.turno)$('#tTurno').value=tt.turno;
   if($('#tProy').value!==tt.proy)$('#tProy').value=tt.proy;
   const D=turnoDatos(tt),rows=D.rows;
+  cierreBadge(tt);
   $('#tInfo').textContent=tt.turno==='Nocturno'?'Turno nocturno: los viajes registrados antes de las 12:00 cuentan en el día anterior.':'Turno diurno.';
   $('#tKpi').innerHTML=turnoCardsHtml(D);
   renderCicloHora(tt);renderTramosTurno(tt,rows);
