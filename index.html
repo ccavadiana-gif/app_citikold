@@ -1310,6 +1310,7 @@ body.adm:not(.lectura) #v-ops .sc.bad{background:color-mix(in srgb,var(--badbg) 
 .cli-dlg .cli-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cli-dlg .usr-ck{display:flex;align-items:center;gap:9px;text-transform:none;letter-spacing:0;font-size:14px;font-weight:600;color:var(--ink);margin-top:14px}.cli-dlg .usr-ck input{width:auto}
 .cli-dlg .usr-err{margin:10px 0 0;color:var(--bad);font-size:13px;font-weight:600;min-height:1em}
+.cli-dlg .dbt{position:sticky;bottom:-1px;background:var(--card,#fff);padding-top:10px}
 .cli-dlg .usr-hint{margin:6px 2px 0;font-size:12.5px;color:var(--mute)}
 /* Turnos en celular: las 4 tarjetas en 2 columnas y compactas */
 @media(max-width:700px){
@@ -4156,6 +4157,8 @@ document.addEventListener('click',async e=>{
 /* ================================================================== */
 const CLI_UNIDADES=['Viaje','Hora','Día','Contenedor','Mes','Otro'];
 const cliFecha=f=>{if(!f)return '';const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(f);return m?`${m[3]}/${m[2]}/${m[1]}`:f};
+const CLI_PAGOS=['Contado','Crédito','Transferencia','Cheque'];
+const cliPago=c=>c.forma_pago==='Crédito'?`Crédito a ${c.plazo_dias} días`:(c.forma_pago||'Contado');
 const cliUsd=v=>'$'+Number(v||0).toLocaleString('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2});
 const cliEstado=(t,hoy)=>!t.activo?['Inactiva','vv']:(t.desde>hoy?['Futura','vf']:(t.hasta&&t.hasta<hoy?['Vencida','vv']:['Vigente','vg']));
 function dibujarCli(){if(!S.cli&&!S.cliBusy&&!S.cliErr)loadCli();else renderCli()}
@@ -4182,9 +4185,9 @@ function renderCli(){
     <section class="card usr-h"><div><p class="rc-ey">Administración · Comercial</p><h2>Clientes y tarifas</h2><p class="usr-s">Quién es cada cliente y cuánto se le cobra por servicio. El nombre del cliente es el mismo que se elige al asignar un viaje.</p></div><button type="button" class="btn pri" id="cliNuevo">+ Nuevo cliente</button></section>
     ${S.cliErr?`<div class="banner">No se pudieron cargar los clientes: ${esc(S.cliErr)} <button type="button" class="btn" id="cliReint">Reintentar</button></div>`:''}
     ${S.cliBusy&&!L.length?'<p class="usr-s" style="padding:18px">Cargando clientes…</p>':`
-    <div class="cli-chips">${L.map(x=>`<button type="button" class="cli-chip${x.id===S.cliSel?' on':''}${x.activo?'':' off'}" data-cact="sel" data-cid="${x.id}"><b>${esc(x.nombre)}</b><small>${x.activo?'Activo':'Inactivo'} · ${x.tarifas} tarifa${x.tarifas===1?'':'s'} vigente${x.tarifas===1?'':'s'}</small></button>`).join('')}</div>
+    <div class="cli-chips">${L.map(x=>`<button type="button" class="cli-chip${x.id===S.cliSel?' on':''}${x.activo?'':' off'}" data-cact="sel" data-cid="${x.id}"><b>${esc(x.nombre)}</b><small>${x.activo?'Activo':'Inactivo'} · ${cliPago(x)} · ${x.tarifas} tarifa${x.tarifas===1?'':'s'} vigente${x.tarifas===1?'':'s'}</small></button>`).join('')}</div>
     ${c?`<section class="card cli-d"><div class="cli-dh"><h3>${esc(c.nombre)} <span class="b ${c.activo?'free':'off'}">${c.activo?'Activo':'Inactivo'}</span></h3><div class="cli-ac"><button type="button" class="btn" data-cact="cedit">Editar cliente</button><button type="button" class="btn" data-cact="conoff">${c.activo?'Desactivar':'Activar'}</button></div></div>
-      <div class="cli-dg">${dato('Razón social',c.razon_social)}${dato('RUC',c.ruc)}${dato('Contacto',c.contacto)}${dato('Correo',c.correo)}${dato('Teléfono',c.telefono)}${dato('Dirección',c.direccion)}${dato('Viajes registrados',String(c.viajes))}${c.nota?dato('Nota',c.nota):''}</div></section>
+      <div class="cli-dg">${dato('Razón social',c.razon_social)}${dato('RUC',c.ruc)}${dato('Contacto',c.contacto)}${dato('Forma de pago',cliPago(c))}${dato('Correo',c.correo)}${dato('Teléfono',c.telefono)}${dato('Dirección',c.direccion)}${dato('Viajes registrados',String(c.viajes))}${c.nota?dato('Nota',c.nota):''}</div></section>
     <section class="card cli-t"><div class="cli-th"><h3>Tarifas de ${esc(c.nombre)}</h3><button type="button" class="btn pri" data-cact="tnueva">+ Nueva tarifa</button></div>
       ${T.length?`<div class="cli-hd"><span>Servicio o ruta</span><span>Cobro por</span><span>Valor</span><span>Vigencia</span><span>Estado</span><span></span></div>`+T.map(fila).join(''):'<p class="usr-s" style="padding:6px 18px 18px">Este cliente aún no tiene tarifas. Crea la primera con «+ Nueva tarifa».</p>'}</section>`:'<p class="usr-s" style="padding:18px">Aún no hay clientes.</p>'}`}`;
 }
@@ -4206,14 +4209,17 @@ function cliDlg(c){
     <div class="cli-2"><div><label for="cdU">RUC</label><input id="cdU" maxlength="20" autocomplete="off" inputmode="numeric" value="${v('ruc')}"></div><div><label for="cdT2">Teléfono</label><input id="cdT2" maxlength="30" autocomplete="off" inputmode="tel" value="${v('telefono')}"></div></div>
     <label for="cdC">Persona de contacto</label><input id="cdC" maxlength="80" autocomplete="off" value="${v('contacto')}">
     <label for="cdE2">Correo</label><input id="cdE2" maxlength="120" autocomplete="off" inputmode="email" value="${v('correo')}">
+    <div class="cli-2"><div><label for="cdP">Forma de pago</label><select id="cdP">${CLI_PAGOS.map(f=>`<option${(nuevo?'Contado':c.forma_pago)===f?' selected':''}>${f}</option>`).join('')}</select></div><div id="cdPzW"><label for="cdPz">Días de crédito</label><input id="cdPz" inputmode="numeric" maxlength="3" list="cdPzL" autocomplete="off" value="${nuevo||!c.plazo_dias?'30':c.plazo_dias}"><datalist id="cdPzL"><option value="15"><option value="30"><option value="45"><option value="60"></datalist></div></div>
     <label for="cdD">Dirección</label><input id="cdD" maxlength="160" autocomplete="off" value="${v('direccion')}">
     <label for="cdO">Nota</label><input id="cdO" maxlength="300" autocomplete="off" value="${v('nota')}">
     <label class="usr-ck"><input type="checkbox" id="cdA"${nuevo||c.activo?' checked':''}> Cliente activo (sale al asignar viajes)</label></div>
     <p class="usr-err" id="cdEr" role="alert"></p><div class="dbt"><button type="button" class="dno">Cancelar</button><button type="button" class="dsi">${nuevo?'Crear cliente':'Guardar cambios'}</button></div></div>`);
   if(!d)return;const {ov}=d,si=ov.querySelector('.dsi'),er=ov.querySelector('#cdEr'),g=id=>ov.querySelector(id).value.trim();
+  const pz=()=>{ov.querySelector('#cdPzW').style.visibility=ov.querySelector('#cdP').value==='Crédito'?'visible':'hidden'};ov.querySelector('#cdP').onchange=pz;pz();
   si.onclick=async()=>{
-    er.textContent='';const o={id:nuevo?'':c.id,nombre:g('#cdN'),razon_social:g('#cdR'),ruc:g('#cdU'),telefono:g('#cdT2'),contacto:g('#cdC'),correo:g('#cdE2'),direccion:g('#cdD'),nota:g('#cdO'),activo:ov.querySelector('#cdA').checked};
+    er.textContent='';const o={id:nuevo?'':c.id,nombre:g('#cdN'),razon_social:g('#cdR'),ruc:g('#cdU'),telefono:g('#cdT2'),contacto:g('#cdC'),correo:g('#cdE2'),direccion:g('#cdD'),nota:g('#cdO'),forma_pago:g('#cdP'),plazo_dias:g('#cdP')==='Crédito'?g('#cdPz'):'',activo:ov.querySelector('#cdA').checked};
     if(o.nombre.length<2){er.textContent='Escribe el nombre del cliente.';return}
+    if(o.forma_pago==='Crédito'&&!(Number(o.plazo_dias)>=1&&Number(o.plazo_dias)<=365)){er.textContent='Escribe los días de crédito (por ejemplo 15, 30 o 45).';return}
     d.busy(true);si.disabled=true;si.textContent='Guardando…';
     try{S.cli=await run('api_clienteGuardar',S.pin,o);if(nuevo){const n=S.cli.clientes.find(x=>x.nombre===o.nombre.toUpperCase().replace(/\s+/g,' '));if(n)S.cliSel=n.id}d.busy(false);d.cerrar();renderCli();toast(nuevo?'Cliente creado':'Cambios guardados')}
     catch(e){d.busy(false);si.disabled=false;si.textContent=nuevo?'Crear cliente':'Guardar cambios';er.textContent=msg(e)}
