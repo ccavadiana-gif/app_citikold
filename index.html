@@ -3507,6 +3507,7 @@ function ccHm2(f,t){
   if(typeof t==='string'&&/\d:\d{2}/.test(t))return ccHm(' '+t.trim());
   return fr(f)||typeof f==='string'||f instanceof Date?ccHm(f):'';
 }
+const ccNumSem=lun=>{const t=new Date(lun+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+3);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1,12));return Math.ceil(((t-y)/864e5+1)/7)};
 function ccLunes(iso){const d=new Date(iso+'T12:00:00Z'),w=(d.getUTCDay()+6)%7;return new Date(d.getTime()-w*864e5).toISOString().slice(0,10)}
 function ccHoraTxt(v){if(typeof v==='number')return '';return String(v||'').slice(0,8)}
 /* Lee un Excel de TPG y devuelve {tipo, lunes, rows:[servicio, contenedor, fecha, placa, día, hora]} */
@@ -3674,7 +3675,7 @@ function renderConc(){dibujoSeguro_('#ccBox',renderConc_,'la conciliación','dat
 function renderConc_(){
   const box=$('#ccBox');if(!box||S.tab!=='conc')return;
   const D=S.cc,fd=iso=>iso?iso.slice(8)+'/'+iso.slice(5,7):'';
-  const sem=D&&D.semanas&&D.semanas.length?`<label class="cc-sem">Semana <select id="ccSem">${D.semanas.map(w=>`<option value="${w.lunes}"${w.lunes===D.sel?' selected':''}>${fd(w.lunes)} al ${fd(w.fin)}${w.horas&&w.mov?'':' · falta un reporte'}</option>`).join('')}</select></label>`:'';
+  const sem=D&&D.semanas&&D.semanas.length?`<label class="cc-sem">Semana <select id="ccSem">${D.semanas.map(w=>`<option value="${w.lunes}"${w.lunes===D.sel?' selected':''}>Sem ${ccNumSem(w.lunes)} · ${fd(w.lunes)} al ${fd(w.fin)}${w.horas&&w.mov?'':' · falta un reporte'}</option>`).join('')}</select></label>`:'';
   const desc=D&&D.sel?`<button class="btn sm" data-cc="descargar"${S.ccDesc?' disabled':''} style="align-self:flex-end">${S.ccDesc?'Preparando…':'Descargar viajes de la app (Excel)'}</button>`:'';
   const drop=soloLeer()?`<div class="card est-head hb"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px"><div><h2 style="margin:0">Conciliación con TPG</h2><div class="est-nota" style="margin:2px 0 12px">Viajes de la app contra los reportes semanales de TPG.</div></div><div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">${sem}${desc}</div></div></div>`:`<div class="card est-head"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px"><div><h2 style="margin:0">Conciliación con TPG</h2><div class="est-nota" style="margin:2px 0 12px">Sube los dos reportes semanales de TPG (por horas y por movimiento). La app los guarda y los cruza con los viajes finalizados por número de contenedor y día. Si subes otra vez la misma semana, reemplaza lo anterior.</div></div><div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">${sem}${desc}</div></div>
     <label class="cc-drop${S.ccBusy?' busy':''}"><input type="file" id="ccFile" accept=".xlsx,.xls" multiple hidden>${S.ccBusy?'<span class="spin" style="width:26px;height:26px;border-width:3px"></span>':''}<b>${S.ccBusy?'Procesando los reportes…':'Arrastra aquí los Excel de TPG'}</b><span>o toca para elegirlos · puedes elegir los dos a la vez</span></label>
