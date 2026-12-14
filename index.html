@@ -2193,6 +2193,7 @@ function estTramosHtml(sel,p,W){
     ${card('Recorrido',T.tra,0,'Promedio, de la salida de carga a la llegada a descarga','route')}
     ${card('Descarga',T.des,T.ed,'Promedio, de la llegada a descarga a la salida de descarga. {e} min son espera antes de descargar','down')}
     ${estSc('Viaje completo',rows.length?estF1(sum)+' min':'—','',rows.length?estF(rows.length)+' viajes con los tres tramos medidos':'Aún no hay viajes con tiempos completos','',null,'timer')}
+    ${estSc('Retorno entre viajes',estMin(estRmed(sel)),'',(()=>{const n=sel.filter(r=>r.retorno!=null).length;return n?'Mediana, de la salida de descarga al inicio del siguiente viaje de la misma unidad. '+estF(n)+' de '+estF(sel.length)+' viajes con retorno medido':'Aún no hay viajes con retorno medido'})(),'',null,'route')}
   </div>
   <section class="card"><div class="row" style="justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0">Minutos por tramo</h2><div class="est-nota" style="margin:3px 0 0">Promedio de minutos de carga, recorrido y descarga. Respeta los filtros de fecha, chofer, placa y turno${fuera?'. Se dejan fuera '+estF(fuera)+(fuera===1?' viaje':' viajes')+' sin alguna marcación o de más de 240 min':''}</div></div><label class="est-ver">Ver<select data-f="tramoVer">${opt}</select></label></div>${estTramosChart(g,W)}${ver==='ruta'?estRutaNota(g,sum,T.n):''}</section>`;
 }
@@ -2572,7 +2573,7 @@ const PAN={
   <section class="card"><h2>${hTit}</h2><div class="est-nota">${hNota}</div>${chart}</section>
     ${vivo?'':`<section class="card"><h2>${hist?'Tendencia mensual':'Tendencia semanal'}</h2><div class="est-nota">${hist?'Mes a mes. Respeta los filtros de placa, chofer y turno. El último punto, hueco, es el mes en curso':'Semana a semana. Respeta los filtros de placa, chofer y turno. El último punto, hueco, es la semana en curso o incompleta'}</div>
     <div class="est-g2"><div><div class="est-sub2">Ciclo mediano por viaje, en minutos. Línea punteada: meta de 30</div>${tend[0]}</div><div><div class="est-sub2">Viajes con demora, como parte del total</div>${tend[1]}</div></div></section>`}`,
-    tie:()=>`<div class="sc-grid s2">${estSc('Retorno entre viajes',estMin(estRmed(sel)),'',(()=>{const n=sel.filter(r=>r.retorno!=null).length;return n?'Mediana, de la salida de descarga al inicio del siguiente viaje de la misma unidad. '+estF(n)+' de '+estF(sel.length)+' viajes con retorno medido':'Aún no hay viajes con retorno medido'})(),'',null,'route')}</div>
+    tie:()=>`
   ${estTramosHtml(sel,p,Wfull)}
   <section class="card"><h2>Tipo de movimiento</h2><div class="est-nota">Porteo: muelle y T1. Traslado: muelle o T1 con T2, T3 y T4, y entre terminales. Movimiento interno: mismo terminal de origen y destino. Napotec: muelle o T1 hacia R8. Novedad: cualquier otra combinación</div>${estTbl(['Tipo','Viajes','% del total','Ciclo mediano'],tipos,[['tipo',s=>s],['viajes',estF],['pct',estPf],['mediana_min',estMin]])}</section>`,
     ren:()=>`${vivo?'':`<section class="card"><h2>Por turno</h2><div class="est-nota">Diurno frente a nocturno</div>${estTbl(['Turno','Viajes','Ciclo mediano','Con demora'],grupo('turno',(a,b)=>b.viajes-a.viajes),CG)}</section>`}
