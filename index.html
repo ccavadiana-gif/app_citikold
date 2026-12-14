@@ -1388,6 +1388,47 @@ body.adm:not(.lectura) #v-ops .sc.bad{background:color-mix(in srgb,var(--badbg) 
  #ordBox .cli-r>:first-child,#ordBox .cli-r .cli-a{grid-column:1/-1}#ordBox .cli-a{justify-content:flex-start}
  #ordBox .ord-ks{grid-template-columns:1fr 1fr}
 }
+/* Facturación por cliente */
+#fclBox .usr-h{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+#fclBox .usr-h h2{margin:2px 0 4px;font-size:20px}
+#fclBox .rc-ey{margin:0;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--orange)}
+#fclBox .usr-s{margin:0;font-size:13px;color:var(--mute)}
+#fclBox .cli-ac{display:flex;gap:8px;flex-wrap:wrap}#fclBox .cli-a{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}#fclBox .cli-a .btn{padding:6px 12px}
+#fclBox .fcl-f{margin-bottom:12px}
+#fclBox .fcl-fg{display:grid;grid-template-columns:minmax(180px,2fr) 1fr 1fr auto;gap:12px;align-items:end}
+#fclBox .fcl-fg label{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+#fclBox .fcl-fg select,#fclBox .fcl-fg input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+#fclBox .fcl-q{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:12.5px;color:var(--mute)}#fclBox .fcl-q .btn{padding:5px 12px}
+#fclBox .fcl-res{margin-bottom:12px}
+#fclBox .fcl-rh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}#fclBox .fcl-rh h3{margin:0 0 4px;font-size:17px}
+#fclBox .fcl-ks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+#fclBox .fcl-k{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-align:left;font:inherit}
+#fclBox button.fcl-k{cursor:pointer}#fclBox .fcl-k b{font-size:22px;line-height:1.1}#fclBox .fcl-k span{font-size:12px;color:var(--mute)}
+#fclBox .fcl-k.bad b{color:var(--bad)}#fclBox .fcl-k.on{border-color:var(--orange);box-shadow:0 0 0 2px rgba(243,111,33,.18)}
+#fclBox .fcl-sm{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+#fclBox table{width:100%;border-collapse:collapse;font-size:13px}#fclBox th{background:color-mix(in srgb,var(--navy) 5%,var(--card));font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);text-align:left;padding:7px 10px}
+#fclBox td{padding:7px 10px;border-top:1px solid var(--line)}
+#fclBox .fcl-t{padding:0;overflow:hidden;margin-bottom:12px}
+#fclBox .fcl-hd,#fclBox .fcl-r{display:grid;grid-template-columns:34px minmax(110px,.8fr) minmax(160px,1.5fr) minmax(170px,1.5fr) 100px minmax(150px,1.2fr);gap:12px;align-items:center;padding:10px 18px}
+#fclBox .fcl-hd.fcl-hp,#fclBox .fcl-r.fcl-p{grid-template-columns:minmax(220px,2fr) 110px minmax(150px,1fr) 100px minmax(200px,1.4fr)}
+#fclBox .fcl-hd{background:color-mix(in srgb,var(--navy) 5%,var(--card));font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);padding-top:9px;padding-bottom:9px}
+#fclBox .fcl-r{border-top:1px solid var(--line)}#fclBox .fcl-r.fcl-x .fcl-s,#fclBox .fcl-r.fcl-no .fcl-s,#fclBox .fcl-r.fcl-no .fcl-v{opacity:.5}
+#fclBox .fcl-s b{display:block;font-size:14px}#fclBox .fcl-s small{display:block;font-size:12px;color:var(--mute)}
+#fclBox .fcl-v{font-weight:800;font-size:15px}#fclBox .fcl-c input{width:18px;height:18px}
+#fclBox .fcl-av{display:flex;gap:6px;flex-wrap:wrap}
+#fclBox .fcl-fl{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px}#fclBox .fcl-fl.warn{background:var(--warnbg);color:var(--warn)}#fclBox .fcl-fl.bad{background:var(--badbg);color:var(--bad)}#fclBox .fcl-fl.off{background:var(--bg);color:var(--mute)}
+#fclBox .fcl-hh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 2px 8px;flex-wrap:wrap}#fclBox .fcl-hh h3{margin:0;font-size:16px}
+#fclBox .fcl-ck{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mute)}
+.fcl-dlg{max-width:860px!important;width:94vw}.fcl-dlg table{width:100%;border-collapse:collapse;font-size:12.5px}.fcl-dlg th{text-align:left;font-size:11px;text-transform:uppercase;color:var(--mute);padding:6px 8px;position:sticky;top:0;background:var(--card,#fff)}.fcl-dlg td{padding:6px 8px;border-top:1px solid var(--line)}
+@media(max-width:800px){
+ #fclBox .fcl-fg{grid-template-columns:1fr 1fr}#fclBox .fcl-fg>:first-child,#fclBox .fcl-go{grid-column:1/-1}#fclBox .fcl-go .btn{width:100%}
+ #fclBox .fcl-ks{grid-template-columns:1fr 1fr}#fclBox .fcl-sm{grid-template-columns:1fr}
+ #fclBox .fcl-hd{display:none}
+ #fclBox .fcl-r,#fclBox .fcl-r.fcl-p{grid-template-columns:28px 1fr 1fr;row-gap:6px;padding:12px 14px}
+ #fclBox .fcl-r .fcl-s:nth-of-type(1){grid-column:2/-1}#fclBox .fcl-r>.fcl-s,#fclBox .fcl-av{grid-column:1/-1}#fclBox .fcl-r>.fcl-c+.fcl-s{grid-column:2/-1}
+ #fclBox .fcl-r.fcl-p>*{grid-column:1/-1}#fclBox .fcl-r.fcl-p .cli-a{justify-content:flex-start}
+ #fclBox .fcl-rh .cli-ac{width:100%}
+}
 /* Turnos en celular: las 4 tarjetas en 2 columnas y compactas */
 @media(max-width:700px){
  #v-turno .tk-grid{grid-template-columns:1fr 1fr!important;gap:8px!important;margin-bottom:10px}
@@ -1605,6 +1646,7 @@ body.adm:not(.lectura) #estBox .card.est-fil .btn:hover{color:var(--ink);border-
   <section id="v-usr" hidden><div id="usrBox"></div></section>
   <section id="v-cli" hidden><div id="cliBox"></div></section>
   <section id="v-ord" hidden><div id="ordBox"></div></section>
+  <section id="v-fcl" hidden><div id="fclBox"></div></section>
   <section id="v-doc" hidden><div id="docBox"></div></section>
 
   <!-- HISTORIAL -->
@@ -1976,7 +2018,7 @@ const refMs=v=>v.estado==='finalizado'?(v.t6||v.creado):(v.t1||v.creado);
 function ingresoCls(){try{document.body.classList.toggle('ingreso',(S.view==='driver'&&!S.driverId)||S.view==='login')}catch(_){}}
 function show(v){
   S.view=v;ingresoCls();try{renderFab()}catch(_){}
-  for(const t of['login','ops','turno','relevos','jor','hist','hfo','res','sem','est','fac','rtu','mant','conc','cmp','placas','choferes','doc','usr','cli','ord','driver','visor'])$('#v-'+t).hidden=(t!==v);
+  for(const t of['login','ops','turno','relevos','jor','hist','hfo','res','sem','est','fac','rtu','mant','conc','cmp','placas','choferes','doc','usr','cli','ord','fcl','driver','visor'])$('#v-'+t).hidden=(t!==v);
   const btn=$('#btnRole'),adm=S.mode==='admin',vis=S.mode==='visor';$('#btnRefresh').hidden=!(adm||vis);if(!adm&&!vis){$('#upd').textContent='';$('#upd2').textContent=''}
   if(adm||vis){btn.hidden=false;btn.textContent=adm&&(!S.rol||S.rol==='admin'||S.rol==='despacho')?'Salir de despacho':'Salir'}
   else if(v==='driver'){btn.hidden=false;btn.textContent='Despacho'}
@@ -2004,7 +2046,7 @@ punto:'<circle cx="12" cy="12" r="4"/>'};
 const obsIco=o=>{o=String(o).toLowerCase();return/sin novedad/.test(o)?'check':/sobrecarg/.test(o)?'nosob':/gr[uú]a/.test(o)?'grua':/m[aá]quina|da[nñ]ad/.test(o)?'tools':/fila|ingreso|espera/.test(o)?'espera':/guardia/.test(o)?'users':/ruta/.test(o)?'desvio':/descarga/.test(o)?'download':/carga/.test(o)?'upload':/muelle/.test(o)?'anchor':/buque/.test(o)?'ship':/sistema/.test(o)?'wifioff':'check'};
 Object.assign(ICO,{file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 13h6"/><path d="M9 17h6"/>',money:'<circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>',chev:'<path d="m15 18-6-6 6-6"/>',refresh:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'});
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
-const MAS_K=['est','fac','rtu','conc','cmp','res','sem','hfo','mant','placas','choferes','doc','ord','cli','usr'];
+const MAS_K=['est','fac','rtu','conc','cmp','res','sem','hfo','mant','placas','choferes','doc','ord','fcl','cli','usr'];
 /* Barra lateral (escritorio): botones circulares de acción rápida + filtros de Estadísticas dentro del menú */
 function navTop(){
   if(S.navCol===undefined)S.navCol=loadLocal('opsNavCol')==='1';
@@ -2115,7 +2157,8 @@ const RECURSOS=[SEC_PLACAS,SEC_CHOFERES,SEC_DOC];
 const SEC_USR=new Seccion({k:'usr',etiqueta:'Usuarios',icono:'shield',nombre:'los usuarios',render:()=>dibujarUsr()});   // solo administrador (no está en PERM_TABS)
 const SEC_CLI=new Seccion({k:'cli',etiqueta:'Clientes y tarifas',icono:'money',nombre:'los clientes y tarifas',render:()=>dibujarCli()});   // solo administrador (no está en PERM_TABS)
 const SEC_ORD=new Seccion({k:'ord',etiqueta:'Órdenes de servicio',icono:'file',nombre:'las órdenes de servicio',render:()=>dibujarOrd()});   // solo administrador (no está en PERM_TABS)
-const ADMINISTRACION=[SEC_ORD,SEC_CLI,SEC_USR];
+const SEC_FCL=new Seccion({k:'fcl',etiqueta:'Facturar a clientes',icono:'money',nombre:'la facturación por cliente',render:()=>dibujarFcl()});   // solo administrador (no está en PERM_TABS)
+const ADMINISTRACION=[SEC_ORD,SEC_FCL,SEC_CLI,SEC_USR];
 const GRUPOS=[{titulo:'GESTIÓN',secciones:GESTION},{titulo:'RECURSOS',secciones:RECURSOS},{titulo:'ADMINISTRACIÓN',secciones:ADMINISTRACION}];
 const SECCIONES={};GRUPOS.forEach(gr=>gr.secciones.forEach(s=>{SECCIONES[s.k]=s}));
 /* Roles: qué secciones ve cada usuario (el servidor además valida cada función; esto solo ordena el menú) */
@@ -4529,6 +4572,193 @@ document.addEventListener('click',async e=>{
   if(a==='oedit'){const o=r&&S.ord.ordenes.find(x=>String(x.id)===r.dataset.id);if(o)ordDlg(o);return}
   const x=r&&S.ord.ocs.find(y=>String(y.id)===r.dataset.id);if(!x)return;
   if(a==='oc-edit')ocDlg(x);else if(a==='opdf'){b.disabled=true;await ocVerPdf(x);b.disabled=false}
+});
+/* ================================================================== */
+/* FACTURACIÓN POR CLIENTE (solo administrador): prefacturas / liquidaciones */
+/* Valora los viajes finalizados del cliente con su tarifa vigente, los liga a su orden y OC y calcula el vencimiento. */
+/* No es facturación electrónica del SRI: es la liquidación interna para revisar, exportar y enviar al cliente. */
+/* ================================================================== */
+const FCL_EST={Emitida:'busy',Pagada:'free',Anulada:'off'};
+function fclRango(k,hoy){
+  const a=hoy.split('-').map(Number),dow=(new Date(Date.UTC(a[0],a[1]-1,a[2])).getUTCDay()+6)%7;
+  if(k==='sem'){const l=shiftDay(hoy,-dow-7);return[l,shiftDay(l,6)]}
+  if(k==='mes')return[hoy.slice(0,8)+'01',hoy];
+  const p=new Date(Date.UTC(a[0],a[1]-2,1)),f=new Date(Date.UTC(a[0],a[1]-1,0));return[p.toISOString().slice(0,10),f.toISOString().slice(0,10)]}
+function fclEstado(){return S.fcl||(S.fcl={R:null,f:{cli:'',d1:'',d2:''},calc:null,excl:[],vf:'',busy:0,calcBusy:0,err:''})}
+function dibujarFcl(){const F=fclEstado();if(!F.R&&!F.busy&&!F.err)loadFcl();else renderFcl()}
+async function loadFcl(){
+  const F=fclEstado();F.busy=1;F.err='';renderFcl();
+  try{const r=await run('api_prefacturas',S.pin);F.R=r&&Array.isArray(r.prefacturas)?r:{prefacturas:[],clientes:[],hoy:''};
+    if(!F.f.d1&&F.R.hoy){const [a,b]=fclRango('sem',F.R.hoy);F.f.d1=a;F.f.d2=b}
+    if(!F.f.cli){const c=F.R.clientes.find(x=>x.activo)||F.R.clientes[0];F.f.cli=c?String(c.id):''}}
+  catch(e){F.err=msg(e)}
+  finally{F.busy=0;renderFcl()}
+}
+async function fclCalcular(){
+  const F=fclEstado(),f=F.f;
+  if(!f.cli){toast('Elige el cliente');return}
+  if(!f.d1||!f.d2){toast('Elige las fechas desde y hasta');return}
+  F.calcBusy=1;F.calcErr='';renderFcl();
+  try{F.calc=await run('api_prefacturaCalcular',S.pin,{cliente_id:f.cli,desde:f.d1,hasta:f.d2});F.excl=[];F.vf=''}
+  catch(e){F.calc=null;F.calcErr=msg(e)}
+  finally{F.calcBusy=0;renderFcl()}
+}
+const fclSel=F=>(F.calc?F.calc.lineas:[]).filter(l=>l.estado==='ok'&&!F.excl.includes(l.id));
+const fclSuma=ls=>Math.round(ls.reduce((s,l)=>s+Number(l.valor||0),0)*100)/100;
+const fclModeloCalc=F=>{const c=F.calc,ls=fclSel(F);return{numero:'',estado:'Borrador',cliente:c.cliente,desde:c.desde,hasta:c.hasta,emision:c.emision,vence:c.vence,forma:cliPago(c.cliente),lineas:ls,total:fclSuma(ls),nota:''}};
+const fclModeloDet=r=>{const p=r.prefactura;return{numero:p.numero,estado:p.estado,cliente:{nombre:p.cliente,razon_social:p.razon_social,ruc:p.ruc,direccion:p.direccion,correo:p.correo},desde:p.desde,hasta:p.hasta,emision:p.emision,vence:p.vence,forma:cliPago({forma_pago:p.forma_pago,plazo_dias:p.plazo_dias}),lineas:r.lineas,total:p.total,nota:p.nota}};
+function fclResumen(ls){
+  const sv={},os={};
+  ls.forEach(l=>{const k=l.servicio+'|'+l.valor,s=sv[k]||(sv[k]={servicio:l.servicio,valor:Number(l.valor),n:0});s.n++;
+    const o=l.orden_numero||'',q=os[o]||(os[o]={orden:o,oc:l.oc_numero||'',n:0,sub:0});q.n++;q.sub+=Number(l.valor)});
+  return{serv:Object.values(sv),ord:Object.values(os).sort((a,b)=>(a.orden||'~').localeCompare(b.orden||'~'))}}
+const fclAvisos=l=>{const a=[];
+  if(l.estado==='sin_tarifa')a.push(['bad',l.tarifa_por_tiempo?'Sin tarifa por viaje (la del cliente es por hora, día o mes)':'Sin tarifa']);
+  if(l.estado==='facturado')a.push(['off','Ya está en '+l.facturado_en]);
+  if(l.varias_tarifas)a.push(['warn','Varias tarifas posibles: revisa']);
+  if(l.valor_orden_dif)a.push(['warn','La orden dice '+cliUsd(l.valor_orden)]);
+  return a};
+function renderFcl(){
+  const box=$('#fclBox');if(!box||S.tab!=='fcl')return;
+  const F=fclEstado(),R=F.R||{prefacturas:[],clientes:[],hoy:''},f=F.f,C=F.calc;
+  const ls=C?C.lineas:[],ok=fclSel(F),sin=ls.filter(l=>l.estado==='sin_tarifa'),fa=ls.filter(l=>l.estado==='facturado'),tot=fclSuma(ok);
+  const cliSel=R.clientes.find(c=>String(c.id)===f.cli);
+  const vista=C&&F.vf==='sin'?ls.filter(l=>l.estado==='sin_tarifa'):ls;
+  const fila=l=>{const av=fclAvisos(l),puede=l.estado==='ok',on=puede&&!F.excl.includes(l.id);
+    return `<div class="fcl-r${l.estado==='ok'?'':' fcl-x'}${puede&&!on?' fcl-no':''}" data-id="${esc(l.id)}">
+      <div class="fcl-c">${puede?`<input type="checkbox" data-fact="inc" ${on?'checked':''} aria-label="Incluir este viaje">`:''}</div>
+      <div class="fcl-s"><b>${cliFecha(l.fecha)}</b><small>${esc(l.placa)}${l.chofer?' · '+esc(l.chofer):''}</small></div>
+      <div class="fcl-s"><b>${esc(l.contenedor||'—')}</b><small>${esc(l.origen||'—')} → ${esc(l.destino||'—')}</small></div>
+      <div class="fcl-s"><b>${l.servicio?esc(l.servicio):'—'}</b><small>${l.orden_numero?esc(l.orden_numero)+(l.oc_numero?' · OC '+esc(l.oc_numero):' · sin OC'):'Sin orden de servicio'}</small></div>
+      <div class="fcl-v">${l.estado==='sin_tarifa'?'—':cliUsd(l.valor)}</div>
+      <div class="fcl-av">${av.map(a=>`<span class="fcl-fl ${a[0]}">${esc(a[1])}</span>`).join('')}</div></div>`};
+  const res=C?fclResumen(ok):null;
+  const calc=C?`
+    <section class="card fcl-res">
+      <div class="fcl-rh"><div><h3>${esc(C.cliente.nombre)} · ${cliFecha(C.desde)} al ${cliFecha(C.hasta)}</h3>
+        <p class="usr-s">Forma de pago: <b>${esc(cliPago(C.cliente))}</b> · si emites hoy (${cliFecha(C.emision)}) vence el <b>${cliFecha(C.vence)}</b>${C.cliente.ruc?' · RUC '+esc(C.cliente.ruc):''}</p></div>
+        <div class="cli-ac"><button type="button" class="btn" data-fact="xls"${ok.length?'':' disabled'}>Excel</button><button type="button" class="btn" data-fact="pdf"${ok.length?'':' disabled'}>PDF</button><button type="button" class="btn pri" data-fact="emitir"${ok.length?'':' disabled'}>Emitir prefactura</button></div></div>
+      <div class="fcl-ks"><div class="fcl-k"><b>${ok.length}</b><span>Viajes a facturar</span></div><div class="fcl-k"><b>${cliUsd(tot)}</b><span>Total (sin impuestos)</span></div>
+        <button type="button" class="fcl-k${sin.length?' bad':''}${F.vf==='sin'?' on':''}" data-fact="vsin"><b>${sin.length}</b><span>Sin tarifa${sin.length?' · toca para ver':''}</span></button>
+        <div class="fcl-k"><b>${fa.length}</b><span>Ya en otra prefactura</span></div></div>
+      ${sin.length?`<div class="banner" style="margin:10px 0 0">Hay ${sin.length} viaje${sin.length===1?'':'s'} sin tarifa: no entran en la prefactura. Crea o corrige la tarifa en <b>Clientes y tarifas</b> y vuelve a calcular.${cliSel&&!cliSel.tarifas?' Este cliente aún no tiene ninguna tarifa activa.':''}</div>`:''}
+      ${res&&res.serv.length?`<div class="fcl-sm"><table><thead><tr><th>Servicio</th><th>Viajes</th><th>Valor</th><th>Subtotal</th></tr></thead><tbody>${res.serv.map(s=>`<tr><td>${esc(s.servicio)}</td><td>${s.n}</td><td>${cliUsd(s.valor)}</td><td>${cliUsd(s.n*s.valor)}</td></tr>`).join('')}</tbody></table>
+        <table><thead><tr><th>Orden de servicio</th><th>OC</th><th>Viajes</th><th>Subtotal</th></tr></thead><tbody>${res.ord.map(o=>`<tr><td>${o.orden?esc(o.orden):'<i>Sin orden</i>'}</td><td>${o.oc?esc(o.oc):'—'}</td><td>${o.n}</td><td>${cliUsd(o.sub)}</td></tr>`).join('')}</tbody></table></div>`:''}
+    </section>
+    <section class="card fcl-t">${vista.length?`<div class="fcl-hd"><span></span><span>Fecha</span><span>Contenedor y ruta</span><span>Servicio y orden</span><span>Valor</span><span>Avisos</span></div>`+vista.map(fila).join(''):'<p class="usr-s" style="padding:18px">'+(ls.length?'Ningún viaje con ese filtro.':'No hay viajes finalizados de este cliente en ese periodo.')+'</p>'}</section>`:'';
+  const hist=R.prefacturas.filter(p=>!f.cli||String(p.cliente_id)===f.cli||F.todos);
+  const fp=p=>`<div class="fcl-r fcl-p${p.estado==='Anulada'?' fcl-x':''}" data-pid="${p.id}">
+      <div class="fcl-s fcl-w"><b>${esc(p.numero)} · ${esc(p.cliente)}</b><small>${cliFecha(p.desde)} al ${cliFecha(p.hasta)} · ${p.cantidad} viaje${p.cantidad===1?'':'s'}</small></div>
+      <div class="fcl-v">${cliUsd(p.total)}</div>
+      <div class="fcl-s"><b>${cliFecha(p.emision)}</b><small>vence ${cliFecha(p.vence)}${p.vencida?' · <span style="color:var(--bad);font-weight:700">vencida</span>':''}</small></div>
+      <div><span class="b ${FCL_EST[p.estado]}">${p.estado}</span></div>
+      <div class="cli-a"><button type="button" class="btn" data-fact="ver">Ver</button>${p.estado==='Emitida'?'<button type="button" class="btn" data-fact="pagada">Marcar pagada</button>':''}${p.estado!=='Anulada'?'<button type="button" class="btn" data-fact="anular">Anular</button>':''}</div></div>`;
+  box.innerHTML=`
+    <section class="card usr-h"><div><p class="rc-ey">Administración · Comercial</p><h2>Facturación por cliente</h2><p class="usr-s">Elige cliente y periodo: se valoran los viajes finalizados con la tarifa vigente, se ligan a su orden y OC, y se calcula el vencimiento. Es una prefactura interna, no un comprobante del SRI.</p></div></section>
+    ${F.err?`<div class="banner">No se pudo cargar: ${esc(F.err)} <button type="button" class="btn" data-fact="reint">Reintentar</button></div>`:''}
+    ${F.busy&&!F.R?'<p class="usr-s" style="padding:18px">Cargando clientes…</p>':`
+    <section class="card fcl-f"><div class="fcl-fg">
+      <div><label for="fclCli">Cliente</label><select id="fclCli">${R.clientes.map(c=>`<option value="${c.id}"${String(c.id)===f.cli?' selected':''}>${esc(c.nombre)}${c.activo?'':' (inactivo)'}</option>`).join('')}</select></div>
+      <div><label for="fclD1">Desde</label><input id="fclD1" type="date" value="${esc(f.d1)}"></div>
+      <div><label for="fclD2">Hasta</label><input id="fclD2" type="date" value="${esc(f.d2)}"></div>
+      <div class="fcl-go"><button type="button" class="btn pri" id="fclCalc"${F.calcBusy?' disabled':''}>${F.calcBusy?'Calculando…':'Calcular'}</button></div></div>
+      <div class="fcl-q"><span>Atajos:</span><button type="button" class="btn" data-fact="rg" data-k="sem">Semana pasada</button><button type="button" class="btn" data-fact="rg" data-k="mes">Este mes</button><button type="button" class="btn" data-fact="rg" data-k="mesp">Mes pasado</button></div>
+      ${F.calcErr?`<p class="usr-err" role="alert" style="color:var(--bad);font-weight:600;margin:10px 0 0">${esc(F.calcErr)}</p>`:''}</section>
+    ${calc}
+    <div class="fcl-hh"><h3>Prefacturas emitidas</h3><label class="fcl-ck"><input type="checkbox" data-fact="todos"${F.todos?' checked':''}> Mostrar todos los clientes</label></div>
+    <section class="card fcl-t">${hist.length?`<div class="fcl-hd fcl-hp"><span>Prefactura</span><span>Total</span><span>Emisión y vencimiento</span><span>Estado</span><span></span></div>`+hist.map(fp).join(''):'<p class="usr-s" style="padding:18px">Aún no hay prefacturas emitidas'+(F.todos?'':' de este cliente')+'.</p>'}</section>`}`;
+}
+/* ---- exportar: Excel y PDF (para revisar o enviar al cliente) ---- */
+function fclNombreArchivo(m,ext){return ('Prefactura_'+(m.numero||'borrador')+'_'+m.cliente.nombre+'_'+m.desde+'_a_'+m.hasta).replace(/[^A-Za-z0-9_.-]+/g,'_')+'.'+ext}
+async function fclExcel(m){
+  const X=await ccXlsx(),fd=cliFecha,n=m.lineas.length;
+  const cab=[['PREFACTURA / LIQUIDACIÓN '+(m.numero||'(borrador)')],['Documento interno de Citikold. No es un comprobante autorizado por el SRI.'],[],['Cliente',m.cliente.nombre],['Razón social',m.cliente.razon_social||''],['RUC',m.cliente.ruc||''],['Periodo',fd(m.desde)+' al '+fd(m.hasta)],['Fecha de emisión',fd(m.emision)],['Forma de pago',m.forma],['Vence',fd(m.vence)],[]];
+  const enc=['N°','Fecha','Placa','Chofer','Contenedor','Medida','Origen','Destino','Servicio','Orden de servicio','OC','Valor (USD)'];
+  const filas=m.lineas.map((l,i)=>[i+1,fd(l.fecha),l.placa,l.chofer,l.contenedor,l.medida,l.origen,l.destino,l.servicio,l.orden_numero||'',l.oc_numero||'',Number(l.valor)]);
+  const ws=X.utils.aoa_to_sheet(cab.concat([enc],filas,[[],['','','','','','','','','','','TOTAL (sin impuestos)',m.total]]));
+  const r0=cab.length+1;
+  for(let i=0;i<=n+2;i++){const c=ws['L'+(r0+i+1)];if(c&&typeof c.v==='number')c.z='#,##0.00'}
+  ws['!cols']=[6,12,10,30,15,8,18,18,26,16,14,14].map(w=>({wch:w}));
+  const R=fclResumen(m.lineas);
+  const rs=X.utils.aoa_to_sheet([['Por servicio'],['Servicio','Viajes','Valor unitario','Subtotal']].concat(R.serv.map(s=>[s.servicio,s.n,s.valor,Math.round(s.n*s.valor*100)/100]),[[],['Por orden de servicio'],['Orden','OC','Viajes','Subtotal']],R.ord.map(o=>[o.orden||'Sin orden',o.oc||'',o.n,Math.round(o.sub*100)/100]),[[],['Total',m.cantidad||n,'',m.total]]));
+  rs['!cols']=[{wch:30},{wch:16},{wch:16},{wch:14}];
+  const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Liquidación');X.utils.book_append_sheet(wb,rs,'Resumen');
+  X.writeFile(wb,fclNombreArchivo(m,'xlsx'));toast('Excel descargado');
+}
+function fclPdf(m){
+  const w=window.open('','_blank');if(!w){toast('El navegador bloqueó la ventana. Permite las ventanas emergentes e inténtalo otra vez.');return}
+  const fd=cliFecha,R=fclResumen(m.lineas),c=m.cliente;
+  const html=`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(fclNombreArchivo(m,'pdf').replace(/\.pdf$/,''))}</title><style>
+  @page{size:A4 landscape;margin:12mm}*{box-sizing:border-box}body{font:12px/1.4 Arial,Helvetica,sans-serif;color:#10213f;margin:0}
+  h1{font-size:20px;margin:0}h2{font-size:13px;margin:16px 0 6px}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:3px solid #f36f21;padding-bottom:10px}
+  .no{font-size:11px;color:#667}.dat{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 20px;margin:12px 0}.dat div span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#667}
+  table{width:100%;border-collapse:collapse}th{background:#eef1f6;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.04em}th,td{padding:5px 7px;border-bottom:1px solid #dde2ea;vertical-align:top}td.n,th.n{text-align:right;white-space:nowrap}
+  .tot td{font-weight:700;font-size:13px;border-top:2px solid #10213f;border-bottom:0}.sm{display:grid;grid-template-columns:1fr 1fr;gap:20px}.pie{margin-top:16px;font-size:10px;color:#667}
+  .est{display:inline-block;border:1px solid #f36f21;color:#f36f21;border-radius:99px;padding:2px 10px;font-weight:700;font-size:11px}thead{display:table-header-group}tr{break-inside:avoid}</style></head><body>
+  <div class="top"><div><h1>CITIKOLD</h1><div class="no">Prefactura / liquidación de servicios · documento interno, no es un comprobante autorizado por el SRI</div></div><div style="text-align:right"><div style="font-size:18px;font-weight:700">${esc(m.numero||'Borrador')}</div><span class="est">${esc(m.estado)}</span></div></div>
+  <div class="dat"><div><span>Cliente</span>${esc(c.razon_social||c.nombre)}${c.razon_social&&c.razon_social!==c.nombre?' ('+esc(c.nombre)+')':''}</div><div><span>RUC</span>${esc(c.ruc||'—')}</div><div><span>Periodo</span>${fd(m.desde)} al ${fd(m.hasta)}</div>
+  <div><span>Dirección</span>${esc(c.direccion||'—')}</div><div><span>Fecha de emisión</span>${fd(m.emision)}</div><div><span>Forma de pago · vence</span>${esc(m.forma)} · ${fd(m.vence)}</div></div>
+  <table><thead><tr><th>N°</th><th>Fecha</th><th>Placa</th><th>Contenedor</th><th>Ruta</th><th>Servicio</th><th>Orden / OC</th><th class="n">Valor (USD)</th></tr></thead><tbody>
+  ${m.lineas.map((l,i)=>`<tr><td>${i+1}</td><td>${fd(l.fecha)}</td><td>${esc(l.placa)}</td><td>${esc(l.contenedor||'—')}${l.medida?' · '+esc(l.medida):''}</td><td>${esc(l.origen||'—')} → ${esc(l.destino||'—')}</td><td>${esc(l.servicio)}</td><td>${esc(l.orden_numero||'—')}${l.oc_numero?' / OC '+esc(l.oc_numero):''}</td><td class="n">${cliUsd(l.valor)}</td></tr>`).join('')}
+  <tr class="tot"><td colspan="7" style="text-align:right">TOTAL (sin impuestos) · ${m.lineas.length} viaje${m.lineas.length===1?'':'s'}</td><td class="n">${cliUsd(m.total)}</td></tr></tbody></table>
+  <div class="sm"><div><h2>Por servicio</h2><table><thead><tr><th>Servicio</th><th class="n">Viajes</th><th class="n">Valor</th><th class="n">Subtotal</th></tr></thead><tbody>${R.serv.map(s=>`<tr><td>${esc(s.servicio)}</td><td class="n">${s.n}</td><td class="n">${cliUsd(s.valor)}</td><td class="n">${cliUsd(s.n*s.valor)}</td></tr>`).join('')}</tbody></table></div>
+  <div><h2>Por orden de servicio</h2><table><thead><tr><th>Orden</th><th>OC</th><th class="n">Viajes</th><th class="n">Subtotal</th></tr></thead><tbody>${R.ord.map(o=>`<tr><td>${o.orden?esc(o.orden):'Sin orden'}</td><td>${o.oc?esc(o.oc):'—'}</td><td class="n">${o.n}</td><td class="n">${cliUsd(o.sub)}</td></tr>`).join('')}</tbody></table></div></div>
+  ${m.nota?`<p class="pie"><b>Nota:</b> ${esc(m.nota)}</p>`:''}<p class="pie">Valores en USD sin impuestos. El IVA y el comprobante electrónico se emiten fuera de esta app.</p></body></html>`;
+  w.document.open();w.document.write(html);w.document.close();w.focus();setTimeout(()=>{try{w.print()}catch(_){}},400);
+}
+function fclEmitirDlg(){
+  const F=fclEstado(),m=fclModeloCalc(F);
+  const d=cliOv(`<div class="dlg cli-dlg" role="dialog" aria-modal="true" aria-labelledby="feT"><h3 id="feT">Emitir prefactura</h3>
+    <p class="usr-hint" style="text-align:center;font-size:14px;color:var(--ink)"><b>${esc(m.cliente.nombre)}</b><br>${cliFecha(m.desde)} al ${cliFecha(m.hasta)}<br>${m.lineas.length} viaje${m.lineas.length===1?'':'s'} · <b>${cliUsd(m.total)}</b><br>${esc(m.forma)} · vence ${cliFecha(m.vence)}</p>
+    <div class="dcamp"><label for="feN">Nota (opcional)</label><input id="feN" maxlength="300" autocomplete="off" placeholder="Ej. OC 4500123, semana 49"></div>
+    <p class="usr-hint">Se guarda una copia con estos valores. Los viajes quedan marcados y no podrán entrar en otra prefactura salvo que la anules. No se emite ningún comprobante del SRI.</p>
+    <p class="usr-err" id="feEr" role="alert"></p><div class="dbt"><button type="button" class="dno">Cancelar</button><button type="button" class="dsi">Emitir</button></div></div>`);
+  if(!d)return;const si=d.ov.querySelector('.dsi'),er=d.ov.querySelector('#feEr');
+  si.onclick=async()=>{d.busy(true);si.disabled=true;si.textContent='Emitiendo…';
+    try{F.R=await run('api_prefacturaEmitir',S.pin,{cliente_id:F.f.cli,desde:F.f.d1,hasta:F.f.d2,excluir:F.excl,nota:d.ov.querySelector('#feN').value.trim()});
+      d.busy(false);d.cerrar();const p=F.R.prefacturas[0];toast('Prefactura '+(p?p.numero:'')+' emitida');await fclCalcular()}
+    catch(e){d.busy(false);si.disabled=false;si.textContent='Emitir';er.textContent=msg(e)}};
+}
+async function fclVer(p){
+  try{
+    const r=await run('api_prefacturaDetalle',S.pin,p.id),m=fclModeloDet(r);
+    const d=cliOv(`<div class="dlg cli-dlg fcl-dlg" role="dialog" aria-modal="true"><h3>${esc(m.numero)} · ${esc(m.cliente.nombre)}</h3>
+      <p class="usr-hint" style="text-align:center">${cliFecha(m.desde)} al ${cliFecha(m.hasta)} · emitida ${cliFecha(m.emision)} · ${esc(m.forma)} · vence ${cliFecha(m.vence)} · <b>${esc(m.estado)}</b>${m.nota?'<br>'+esc(m.nota):''}</p>
+      <div class="fcl-sm" style="overflow:auto;max-height:50vh"><table style="grid-column:1/-1"><thead><tr><th>Fecha</th><th>Placa</th><th>Contenedor</th><th>Ruta</th><th>Servicio</th><th>Orden / OC</th><th>Valor</th></tr></thead><tbody>${m.lineas.map(l=>`<tr><td>${cliFecha(l.fecha)}</td><td>${esc(l.placa)}</td><td>${esc(l.contenedor||'—')}</td><td>${esc(l.origen||'—')} → ${esc(l.destino||'—')}</td><td>${esc(l.servicio)}</td><td>${esc(l.orden_numero||'—')}${l.oc_numero?' / '+esc(l.oc_numero):''}</td><td>${cliUsd(l.valor)}</td></tr>`).join('')}</tbody></table></div>
+      <p style="text-align:right;margin:10px 2px 0;font-size:16px"><b>Total ${cliUsd(m.total)}</b> <span class="usr-hint">sin impuestos</span></p>
+      <div class="dbt"><button type="button" class="dno">Cerrar</button><button type="button" class="btn" id="fvX">Excel</button><button type="button" class="dsi" id="fvP">PDF</button></div></div>`);
+    if(!d)return;
+    d.ov.querySelector('#fvX').onclick=async()=>{try{await fclExcel(m)}catch(e){toast(msg(e))}};
+    d.ov.querySelector('#fvP').onclick=()=>fclPdf(m);
+  }catch(e){toast(msg(e))}
+}
+async function fclEstadoCambio(p,est){
+  const txt=est==='Anulada'?`¿Anular la prefactura ${p.numero}? Sus ${p.cantidad} viajes quedan libres para facturarse otra vez. No se puede deshacer.`:`¿Marcar la prefactura ${p.numero} como pagada?`;
+  if(!(await dlg({tono:est==='Anulada'?'bad':'info',titulo:est==='Anulada'?'Anular prefactura':'Marcar pagada',texto:txt,si:est==='Anulada'?'Sí, anular':'Sí, pagada'})))return;
+  try{const F=fclEstado();F.R=await run('api_prefacturaEstado',S.pin,{id:p.id,estado:est});toast(est==='Anulada'?'Prefactura anulada':'Marcada como pagada');if(F.calc)await fclCalcular();else renderFcl()}
+  catch(e){toast(msg(e))}
+}
+document.addEventListener('change',e=>{
+  if(S.tab!=='fcl'||!e.target)return;const F=fclEstado(),t=e.target;
+  if(t.id==='fclCli'){F.f.cli=t.value;F.calc=null;F.calcErr='';renderFcl()}
+  else if(t.id==='fclD1')F.f.d1=t.value;else if(t.id==='fclD2')F.f.d2=t.value;
+  else if(t.dataset&&t.dataset.fact==='inc'){const r=t.closest('.fcl-r'),id=r&&r.dataset.id;if(!id)return;
+    F.excl=t.checked?F.excl.filter(x=>x!==id):F.excl.concat([id]);renderFcl()}
+  else if(t.dataset&&t.dataset.fact==='todos'){F.todos=t.checked;renderFcl()}
+});
+document.addEventListener('click',async e=>{
+  const t=e.target;if(!t||!t.closest||S.tab!=='fcl')return;
+  if(t.closest('#fclCalc')){fclCalcular();return}
+  const b=t.closest('[data-fact]');if(!b||b.tagName==='INPUT')return;
+  const a=b.dataset.fact,F=fclEstado();
+  if(a==='reint'){F.err='';loadFcl();return}
+  if(a==='rg'){const [x,y]=fclRango(b.dataset.k,(F.R&&F.R.hoy)||new Date().toISOString().slice(0,10));F.f.d1=x;F.f.d2=y;renderFcl();return}
+  if(a==='vsin'){F.vf=F.vf==='sin'?'':'sin';renderFcl();return}
+  if(a==='emitir'){if(F.calc&&fclSel(F).length)fclEmitirDlg();return}
+  if(a==='xls'){if(F.calc){b.disabled=true;try{await fclExcel(fclModeloCalc(F))}catch(er){toast(msg(er))}b.disabled=false}return}
+  if(a==='pdf'){if(F.calc)fclPdf(fclModeloCalc(F));return}
+  const r=b.closest('.fcl-p'),p=r&&F.R.prefacturas.find(x=>String(x.id)===r.dataset.pid);if(!p)return;
+  if(a==='ver')fclVer(p);else if(a==='pagada')fclEstadoCambio(p,'Pagada');else if(a==='anular')fclEstadoCambio(p,'Anulada');
 });
 /* -------- RECURSOS › Documentos y vencimientos --------------------- */
 /* Placas y choferes con sus documentos (matrícula, SOAT, licencia…). Semáforo: vencido / por vencer (30 días) / vigente.
