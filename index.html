@@ -2711,6 +2711,8 @@ function renderEst_(){
   const ptCic=sel.filter(r=>r.ciclo>0&&r.ciclo<=240),ptAtip=sel.filter(r=>r.ciclo>240).length;
   const ptExc=ptCic.map(r=>({causa:(r.causa==='Sin novedad'||r.causa==='Sin observación')?'Sin causa marcada':r.causa,min:Math.max(0,r.ciclo-EST_CICLO)})).filter(r=>r.min>0);
   const ptTot=ptExc.reduce((t,r)=>t+r.min,0),ptBase=ptCic.reduce((t,r)=>t+r.ciclo,0);
+  const cicProm=ptCic.length?ptBase/ptCic.length:null;   // ciclo promedio (media, no mediana: la mediana esconde los ciclos largos)
+  const cicNota=cicProm==null?'Aún no hay ciclos medidos':'Promedio de '+estF(ptCic.length)+' ciclos · meta '+EST_CICLO+' min · '+(cicProm>EST_CICLO?estF1(cicProm-EST_CICLO)+' min sobre la meta':'dentro de la meta');
   const puerto=[...estGroup(ptExc,r=>r.causa)].map(([causa,a])=>{const m=a.reduce((t,r)=>t+r.min,0);return{causa,ciclos:a.length,min:m,prom:m/a.length,pct:m/(ptTot||1)}}).sort((x,y)=>y.min-x.min);
   const grupo=(key,ord)=>[...estGroup(sel,r=>r[key])].map(([k,a])=>({k,viajes:a.length,mediana_min:estTmed(a),pct_demora:estPdem(a),d:a.map(r=>r.dia_op).sort()[0]})).sort(ord);
   const CG=[['k',s=>s],['viajes',estF],['mediana_min',estMin],['pct_demora',estPf]];
@@ -2749,7 +2751,7 @@ function renderEst_(){
 const PAN={
     res:()=>`<div class="sc-grid s2">
     ${estSc('Viajes',estF(sel.length),'','Movimientos registrados con los filtros actuales','',null,'route')}
-    ${estSc('Duración del viaje',estMin(estDmed(sel)),'','Mediana, de inicio de carga a fin de descarga','',null,'timer')}
+    ${estSc('Ciclo promedio',cicProm==null?'—':estF1(cicProm)+' min','',cicNota,cicProm==null?'':estEst(EST_CICLO/cicProm),null,'cycle')}
     ${estSc('Con demora',sel.length?estPf(estPdem(sel)):'—','','Viajes con demora de grúa, de máquina, espera en fila, demora en descarga o en el muelle','',null,'alert')}
     ${estSc('Horas perdidas (terminal)',estHm(ptTot),'',ptCic.length?estF(ptExc.length)+' de '+estF(ptCic.length)+' ciclos pasaron de 30 min':'Aún no hay ciclos medidos',ptTot?'warn':'',null,'hourglass')}
   </div>
