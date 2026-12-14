@@ -430,6 +430,28 @@ tr.prg td{background:#eef4ff}.b.prgb{background:#dfe9ff;color:#2a4fa8}.playb{whi
 .sem .col.hoy i{background:var(--orange);opacity:1}
 .sem .col.vac i{background:var(--seg);opacity:1}
 .sem .dl{display:flex;gap:6px;margin-top:4px}
+.cal{padding:14px 16px}
+.cal .ini{display:flex;align-items:center;gap:8px;background:var(--orangesoft);color:var(--ink);border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:12px}
+.cal .ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal .ch b{font-size:16px}
+.cal .nv{width:44px;height:44px;border:0;border-radius:10px;background:var(--seg);color:var(--ink);font:inherit;font-size:22px;font-weight:700;cursor:pointer}
+.cal .nv[disabled]{opacity:.35;cursor:default}
+.cal .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal .wd{text-align:center;font-size:11px;color:var(--mute);margin-bottom:5px}
+.cal .d{height:44px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;line-height:1.1}
+.cal .d small{font-size:11px;line-height:1}
+.cal .d.t{background:var(--okbg);color:var(--ok);font-weight:700}
+.cal .d.l{background:var(--seg);color:var(--mute)}
+.cal .d.p{border:1px dashed var(--line);color:var(--mute)}
+.cal .d.f{color:var(--mute)}
+.cal .d.h{outline:2px solid var(--orange);outline-offset:-2px}
+.cal .lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12px;color:var(--mute)}
+.cal .lg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.cal .res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.cal .res div{border-radius:10px;padding:10px 12px;background:var(--seg);color:var(--mute);font-size:12px}
+.cal .res div.t{background:var(--okbg);color:var(--ok)}
+.cal .res b{display:block;font-size:24px;font-weight:800;color:inherit}
+.cal .sub{font-size:12px;color:var(--mute);margin:14px 0 6px}
 .sem .dl span{flex:1;text-align:center;font-size:11.5px;color:var(--mute)}
 .sem .dl span.hoy{color:var(--ink);font-weight:800}
 .sem .cmp{margin-top:10px;font-size:13px}
@@ -5461,7 +5483,7 @@ function drvTabsHtml(){const w=S.dTab==='semana';return`<div class="dtabs" role=
 function renderDriverMain_(force){
   const box=$('#drvMain');
   if(S.dTab==='semana'&&box&&S.ds&&!S.ds.error&&S.ds.semana){
-    lastDrvKey='';box.innerHTML=drvTabsHtml()+semanaHtml();return}
+    lastDrvKey='';box.innerHTML=drvTabsHtml()+semanaHtml()+calHtml();cargarCal();return}
   if(S.dTab==='semana'&&!(S.ds&&S.ds.semana))S.dTab='viaje';
   renderDriverMain0_(force);
   if(box&&S.ds&&!S.ds.error&&S.ds.semana&&!box.querySelector(':scope>.dtabs'))box.insertAdjacentHTML('afterbegin',drvTabsHtml());
@@ -5518,6 +5540,41 @@ function semanaHtml(){
   const lbl=nom.map((d,i)=>`<span class="${i===hoy?'hoy':''}">${d}</span>`).join('');
   const dif=tot-prev,cmp=prev||tot?(dif>0?`<div class="cmp up">▲ ${dif} más que la semana pasada (${prev})</div>`:dif<0?`<div class="cmp dn">▼ ${-dif} menos que la semana pasada (${prev})</div>`:`<div class="cmp mute">Igual que la semana pasada (${prev})</div>`):'';
   return `<div class="card sem"><h2>Mi semana</h2><div class="st"><span class="big">${tot}</span><span class="sub">viaje${tot===1?'':'s'} finalizado${tot===1?'':'s'} esta semana</span></div><div class="cols">${cols}</div><div class="dl">${lbl}</div>${cmp}</div>`;
+}
+/* Calendario de Mi semana (choferes TPG): días trabajados y libres desde el inicio de la operación.
+   Un día es trabajado si el chofer tuvo al menos un viaje ese día operativo. Si el servidor aún no tiene la función, no se muestra nada. */
+let calBusy=false;
+async function cargarCal(){
+  if(!S.driverId||calBusy)return;
+  if(S.cal&&S.cal.id===S.driverId&&Date.now()-S.cal.t<60000)return;
+  calBusy=true;
+  try{const r=await run('api_calendarioChofer',S.driverId,S.dpin);S.cal={id:S.driverId,t:Date.now(),d:r,mes:(S.cal&&S.cal.id===S.driverId&&S.cal.mes)||''}}
+  catch(e){S.cal={id:S.driverId,t:Date.now(),d:null,mes:''}}
+  finally{calBusy=false}
+  if(S.dTab==='semana')renderDriverMain(true);
+}
+function calHtml(){
+  const c=S.cal&&S.cal.id===S.driverId?S.cal:null,d=c&&c.d;
+  if(!d||!d.tpg||!d.inicio||!d.hoy||!Array.isArray(d.dias))return'';
+  const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const m0=d.inicio.slice(0,7),m1=d.hoy.slice(0,7);
+  let mes=c.mes||m1;if(mes<m0)mes=m0;if(mes>m1)mes=m1;c.mes=mes;
+  const y=+mes.slice(0,4),m=+mes.slice(5,7),ult=new Date(Date.UTC(y,m,0)).getUTCDate(),off=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7;
+  const tr=new Set(d.dias);let cel='';
+  for(let i=0;i<off;i++)cel+='<div></div>';
+  for(let n=1;n<=ult;n++){
+    const f=mes+'-'+String(n).padStart(2,'0'),k=f<d.inicio?'p':f>d.hoy?'f':tr.has(f)?'t':'l';
+    cel+=`<div class="d ${k}${f===d.hoy?' h':''}" aria-label="${n} de ${MES[m-1].toLowerCase()}: ${k==='t'?'trabajaste':k==='l'?'libre':k==='p'?'antes del inicio':'aún no llega'}"><span>${n}</span>${k==='t'?'<small aria-hidden="true">✓</small>':''}</div>`;
+  }
+  const dd=a=>Date.parse(a+'T12:00:00Z'),total=Math.round((dd(d.hoy)-dd(d.inicio))/864e5)+1,trab=d.dias.filter(x=>x>=d.inicio&&x<=d.hoy).length,lib=Math.max(0,total-trab);
+  const fi=d.inicio.split('-').reverse(),finl=+fi[0]+' '+MES[+fi[1]-1].slice(0,3).toLowerCase()+' '+fi[2];
+  return `<div class="card cal"><div class="ini">📅 <span>En la app desde el ${finl}</span></div>
+    <div class="ch"><button type="button" class="nv" data-calnav="-1" aria-label="Mes anterior"${mes<=m0?' disabled':''}>‹</button><b>${MES[m-1]} ${y}</b><button type="button" class="nv" data-calnav="1" aria-label="Mes siguiente"${mes>=m1?' disabled':''}>›</button></div>
+    <div class="g wd">${['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(x=>`<div>${x}</div>`).join('')}</div>
+    <div class="g">${cel}</div>
+    <div class="lg"><span><i style="background:var(--okbg);border:1px solid var(--ok)"></i>Trabajé</span><span><i style="background:var(--seg)"></i>Libre</span><span><i style="border:2px solid var(--orange)"></i>Hoy</span><span><i style="border:1px dashed var(--mute)"></i>Antes del inicio</span></div>
+    <div class="sub">Desde el ${finl} · ${total} ${total===1?'día':'días'}</div>
+    <div class="res"><div class="t"><b>${trab}</b>Días trabajados</div><div><b>${lib}</b>Días libres</div></div></div>`;
 }
 function pasoCard(t,p){
   const lbl=i=>BTN[i].replace(/^\d+ · /,''),u=p>0?t['t'+p]:0;
@@ -5750,6 +5807,7 @@ document.addEventListener('click',e=>{
   else if(t.id==='btnJPrev'||t.id==='btnJNext'){if(!S.jt)S.jt=turnoNow();S.jt.fecha=shiftDay(S.jt.fecha,t.id==='btnJPrev'?-1:1);renderJor()}
   else if('cambiar' in t.dataset)driverLogout();
   else if('salir' in t.dataset){if(t.classList.contains('arm')){driverLogout()}else{t.classList.add('arm');setTimeout(()=>t.classList.remove('arm'),3000)}}
+  else if(t.dataset.calnav){if(S.cal){const q=S.cal.mes||(S.cal.d&&S.cal.d.hoy&&S.cal.d.hoy.slice(0,7));if(q){const a=new Date(Date.UTC(+q.slice(0,4),+q.slice(5,7)-1+(+t.dataset.calnav),1));S.cal.mes=a.getUTCFullYear()+'-'+String(a.getUTCMonth()+1).padStart(2,'0')}}renderDriverMain(true)}
   else if(t.dataset.dtab){S.dTab=t.dataset.dtab;renderDriverMain(true);window.scrollTo(0,0)}
   else if('refresh' in t.dataset)loadDriver();
   else if(t.id==='btnPins'){
