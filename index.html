@@ -1264,6 +1264,10 @@ body.adm:not(.lectura) #v-ops .sc.bad{background:color-mix(in srgb,var(--badbg) 
 #docBox .doc-a{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #docBox .doc-a .btn{padding:6px 12px;text-decoration:none}
 #docBox .empty{padding:24px}
+.doc-dlg .doc-pg{margin-top:8px}.doc-dlg .doc-pl{margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:10px}
+.doc-dlg .doc-pn{display:flex;gap:8px;margin-bottom:6px}.doc-dlg .doc-pn input{flex:1}
+.doc-dlg .doc-pi{display:flex;justify-content:space-between;align-items:center;padding:4px 2px;font-size:14px}
+.doc-dlg input[type=file]{padding:9px}
 .doc-dlg{max-width:460px;max-height:92vh;overflow:auto}
 @media(max-width:760px){
  #docBox .doc-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -3482,7 +3486,7 @@ function calcAlertas(){
   /* 5) documentos vencidos o por vencer (matrícula, SOAT, licencia…) de placas y choferes activos */
   if(S.doc){
     const dd=S.doc.docs.filter(d=>d.activo&&docNivel(d)!=='o').sort((a,b)=>a.vence<b.vence?-1:1);
-    dd.slice(0,12).forEach(d=>{const v=docNivel(d)==='v';out.push({k:'doc:'+d.id+':'+d.vence+':'+(v?'v':'p'),niv:v?'r':'a',ord:v?2:4,txt:`<b>${esc(d.nombre)}</b> · ${esc(d.tipo)} ${v?'<b>VENCIDO</b>':'por vencer'} · ${esc(docCuando(d))} (${docFec(d.vence)})`})});
+    dd.slice(0,12).forEach(d=>{const v=docNivel(d)==='v';out.push({k:'doc:'+d.id+':'+d.vence+':'+(v?'v':'p'),niv:v?'r':'a',ord:v?2:4,txt:`<b>${esc(d.nombre)}</b> · ${esc(docEt(d))} ${v?'<b>VENCIDO</b>':'por vencer'} · ${esc(docCuando(d))} (${docFec(d.vence)})`})});
     if(dd.length>12)out.push({k:'docmas:'+dd.length,niv:'a',ord:4,txt:`y ${dd.length-12} documento${dd.length-12===1?'':'s'} más por vencer o vencidos: míralos en <b>Documentos</b>`});
   }
   return out.filter(a=>!vis.includes(a.k)).sort((a,b)=>a.ord-b.ord);
@@ -4165,6 +4169,65 @@ const docNivel=d=>{const n=docDias(d);return n<0?'v':n<=DOC_DIAS?'p':'o'};
 const docFec=s=>s?s.split('-').reverse().join('/'):'—';
 const docCuando=d=>{const n=docDias(d);return n<0?'vencido hace '+(-n)+' día'+(n===-1?'':'s'):n===0?'vence hoy':n===1?'vence mañana':'vence en '+n+' días'};
 const DOC_NIV={v:['Vencido','off'],p:['Por vencer','busy'],o:['Vigente','free']};
+/* Foto -> PDF en el navegador (sin librerías): cada foto se reduce, se pasa a JPEG y va en una página del PDF. */
+const DOC_MAX=3145728;
+function docB64(u){let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
+async function docJpeg(f,max){
+  max=max||1800;let bm;
+  try{bm=await createImageBitmap(f,{imageOrientation:'from-image'})}
+  catch(_){bm=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error('No se pudo leer la foto «'+f.name+'». Prueba con una foto JPG o PNG.'));i.src=URL.createObjectURL(f)})}
+  const w0=bm.width||bm.naturalWidth,h0=bm.height||bm.naturalHeight,k=Math.min(1,max/Math.max(w0,h0)),w=Math.max(1,Math.round(w0*k)),h=Math.max(1,Math.round(h0*k));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(bm,0,0,w,h);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.72));
+  if(!blob)throw new Error('No se pudo preparar la foto «'+f.name+'».');
+  return{w,h,bytes:new Uint8Array(await blob.arrayBuffer())}
+}
+function docPdf(pags){
+  const enc=new TextEncoder(),partes=[],offs=[];let off=0;
+  const push=b=>{const u=typeof b==='string'?enc.encode(b):b;partes.push(u);off+=u.length};
+  const obj=(n,fn)=>{offs[n]=off;push(n+' 0 obj\n');fn();push('\nendobj\n')};
+  const N=pags.length;
+  push('%PDF-1.4\n');
+  obj(1,()=>push('<</Type/Catalog/Pages 2 0 R>>'));
+  obj(2,()=>push('<</Type/Pages/Count '+N+'/Kids['+pags.map((_,i)=>(3+i*3)+' 0 R').join(' ')+']>>'));
+  pags.forEach((p,i)=>{
+    const W=595,H=Math.round(595*p.h/p.w),pg=3+i*3,ct=pg+1,im=pg+2,cont='q '+W+' 0 0 '+H+' 0 0 cm /Im0 Do Q';
+    obj(pg,()=>push('<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+W+' '+H+']/Resources<</XObject<</Im0 '+im+' 0 R>>>>/Contents '+ct+' 0 R>>'));
+    obj(ct,()=>push('<</Length '+cont.length+'>>\nstream\n'+cont+'\nendstream'));
+    obj(im,()=>{push('<</Type/XObject/Subtype/Image/Width '+p.w+'/Height '+p.h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+p.bytes.length+'>>\nstream\n');push(p.bytes);push('\nendstream')});
+  });
+  const xr=off,tot=3+N*3;
+  push('xref\n0 '+tot+'\n0000000000 65535 f \n');
+  for(let n=1;n<tot;n++)push(String(offs[n]).padStart(10,'0')+' 00000 n \n');
+  push('trailer\n<</Size '+tot+'/Root 1 0 R>>\nstartxref\n'+xr+'\n%%EOF');
+  const out=new Uint8Array(off);let o=0;partes.forEach(u=>{out.set(u,o);o+=u.length});return out
+}
+async function docAPdf(files){
+  files=Array.from(files||[]);if(!files.length)return null;
+  if(files.length===1&&(files[0].type==='application/pdf'||/\.pdf$/i.test(files[0].name))){
+    const b=new Uint8Array(await files[0].arrayBuffer());
+    if(b.length>DOC_MAX)throw new Error('El PDF pesa más de 3 MB. Usa uno más liviano o toma una foto.');
+    return{nombre:files[0].name,b64:docB64(b)}
+  }
+  if(files.some(f=>!/^image\//.test(f.type)))throw new Error('Elige fotos (JPG o PNG) o un solo PDF.');
+  const pags=[];for(const f of files.slice(0,6))pags.push(await docJpeg(f));
+  let pdf=docPdf(pags);
+  if(pdf.length>DOC_MAX&&pags.length){const p2=[];for(const f of files.slice(0,6))p2.push(await docJpeg(f,1200));pdf=docPdf(p2)}
+  if(pdf.length>DOC_MAX)throw new Error('Las fotos pesan demasiado (máximo 3 MB en total). Usa menos fotos.');
+  return{nombre:(files[0].name||'documento').replace(/\.[^.]+$/,'')+'.pdf',b64:docB64(pdf)}
+}
+async function docVerPdf(d){
+  const w=window.open('','_blank');
+  try{
+    const r=await run('api_documentoArchivo',S.pin,d.id),bin=atob(r.b64),u=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    const url=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));
+    if(w)w.location.href=url;else{const a=document.createElement('a');a.href=url;a.download=r.nombre||'documento.pdf';document.body.appendChild(a);a.click();a.remove()}
+    setTimeout(()=>URL.revokeObjectURL(url),120000);
+  }catch(e){if(w)w.close();toast(msg(e))}
+}
+const docEt=d=>d.tipo+(d.puerto?' · '+d.puerto:'');
+const docKb=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 const docInsignia=()=>S.doc?S.doc.docs.filter(d=>d.activo&&docNivel(d)==='v').length:0;
 function docRefrescar(forzar){
   if(S.mode!=='admin'||!(S.rol==='admin'||S.rol==='despacho'||!S.rol)||S.docBusy)return;
@@ -4184,7 +4247,7 @@ function dibujarDoc(){
 }
 function docFiltrados(){
   const F=S.docF||(S.docF={ent:'',est:'',q:''}),q=F.q.trim().toLowerCase();
-  return(S.doc?S.doc.docs:[]).filter(d=>d.activo&&(!F.ent||d.ent===F.ent)&&(!F.est||docNivel(d)===F.est)&&(!q||(d.nombre+' '+d.tipo+' '+d.numero).toLowerCase().includes(q)));
+  return(S.doc?S.doc.docs:[]).filter(d=>d.activo&&(!F.ent||d.ent===F.ent)&&(!F.est||docNivel(d)===F.est)&&(!q||(d.nombre+' '+docEt(d)+' '+d.numero).toLowerCase().includes(q)));
 }
 function docLista(){
   const L=docFiltrados();
@@ -4194,9 +4257,9 @@ function docLista(){
     return`<div class="doc-r n-${n}" data-id="${esc(d.id)}">
       <div class="doc-e"><span class="b ${nv[1]}">${nv[0]}</span></div>
       <div class="doc-n"><b>${esc(d.nombre)}</b><small>${d.ent==='placa'?'Placa':'Chofer'}${d.proyecto?' · '+esc(d.proyecto):''}</small></div>
-      <div class="doc-t"><b>${esc(d.tipo)}</b><small>${d.numero?'N.º '+esc(d.numero):'Sin número'}${d.emision?' · emitido '+docFec(d.emision):''}</small>${d.nota?`<small class="doc-nota">${esc(d.nota)}</small>`:''}</div>
+      <div class="doc-t"><b>${esc(docEt(d))}</b><small>${d.numero?'N.º '+esc(d.numero):'Sin número'}${d.emision?' · emitido '+docFec(d.emision):''}</small>${d.nota?`<small class="doc-nota">${esc(d.nota)}</small>`:''}</div>
       <div class="doc-v"><b>${docFec(d.vence)}</b><small class="${n==='o'?'':'doc-al'}">${docCuando(d)}</small></div>
-      <div class="doc-a">${d.enlace?`<a class="btn" href="${esc(d.enlace)}" target="_blank" rel="noopener noreferrer">Ver archivo</a>`:''}${docEdita()?`<button type="button" class="btn" data-dact="edit">Renovar / editar</button><button type="button" class="btn" data-dact="del">Quitar</button>`:''}</div>
+      <div class="doc-a">${d.archivo?`<button type="button" class="btn" data-dact="pdf" title="${esc(d.archivo_nombre||'')} · ${docKb(d.archivo_tam||0)}">Ver PDF</button>`:''}${d.enlace?`<a class="btn" href="${esc(d.enlace)}" target="_blank" rel="noopener noreferrer">${d.archivo?'Enlace':'Ver archivo'}</a>`:''}${docEdita()?`<button type="button" class="btn" data-dact="edit">Renovar / editar</button><button type="button" class="btn" data-dact="del">Quitar</button>`:''}</div>
     </div>`}).join('');
 }
 function renderDoc(){
@@ -4225,10 +4288,14 @@ function docDlg(d){
     <label for="ddE">Es de</label><select id="ddE"${nuevo?'':' disabled'}><option value="placa"${ent0==='placa'?' selected':''}>Una placa</option><option value="chofer"${ent0==='chofer'?' selected':''}>Un chofer</option></select>
     <label for="ddI" id="ddIl">Placa</label><select id="ddI"${nuevo?'':' disabled'}></select>
     <label for="ddT2">Documento</label><select id="ddT2"${nuevo?'':' disabled'}></select>
+    <div id="ddPw" hidden><label for="ddP">Puerto / terminal</label><select id="ddP"></select>${docEdita()?'<button type="button" class="btn doc-pg" id="ddPg">Administrar puertos</button><div id="ddPl" class="doc-pl" hidden></div>':''}</div>
     <label for="ddN">Número (opcional)</label><input id="ddN" maxlength="60" autocomplete="off" value="${nuevo?'':esc(d.numero)}">
     <label for="ddEm">Fecha de emisión (opcional)</label><input id="ddEm" type="date" value="${nuevo?'':esc(d.emision||'')}">
     <label for="ddV">Fecha de vencimiento</label><input id="ddV" type="date" value="${nuevo?'':esc(d.vence)}">
     <label for="ddL">Enlace al archivo (opcional)</label><input id="ddL" maxlength="500" inputmode="url" autocomplete="off" placeholder="https://drive.google.com/…" value="${nuevo?'':esc(d.enlace)}">
+    <label for="ddF">Archivo: foto o PDF (opcional)</label><input id="ddF" type="file" accept="image/*,application/pdf" multiple>
+    <p class="usr-hint" id="ddFh">${!nuevo&&d.archivo?'Ya tiene un PDF guardado ('+docKb(d.archivo_tam||0)+'). Si eliges otro archivo, lo reemplaza.':'Si eliges fotos, se guardan como un solo PDF. Máximo 3 MB.'}</p>
+    ${!nuevo&&d.archivo?'<label class="usr-ck"><input type="checkbox" id="ddQ"> Quitar el PDF guardado</label>':''}
     <label for="ddO">Nota (opcional)</label><input id="ddO" maxlength="300" autocomplete="off" value="${nuevo?'':esc(d.nota)}">
     </div><p class="usr-err" id="ddX" role="alert"></p>
     <div class="dbt"><button type="button" class="dno">Cancelar</button><button type="button" class="dsi">${nuevo?'Guardar documento':'Guardar cambios'}</button></div></div>`;
@@ -4239,7 +4306,25 @@ function docDlg(d){
     ov.querySelector('#ddIl').textContent=e==='placa'?'Placa':'Chofer';
     sI.innerHTML=(nuevo?`<option value="">Elige…</option>`:'')+L.map(x=>`<option value="${esc(x.id)}"${!nuevo&&x.id===d.ent_id?' selected':''}>${esc(x.nombre)}${x.proyecto?' · '+esc(x.proyecto):''}</option>`).join('');
     sT.innerHTML=(nuevo?`<option value="">Elige…</option>`:'')+R.tipos[e].map(t=>`<option${!nuevo&&t===d.tipo?' selected':''}>${esc(t)}</option>`).join('');
+    pPto();
   };
+  const sP=ov.querySelector('#ddP'),pw=ov.querySelector('#ddPw'),pl=ov.querySelector('#ddPl');
+  const pPto=()=>{
+    const si=sE.value==='chofer'&&sT.value==='Permiso de puerto';pw.hidden=!si;if(!si)return;
+    const cur=sP.value||(!nuevo?d.puerto:'');
+    sP.innerHTML=`<option value="">Elige…</option>`+(R.puertos||[]).map(x=>`<option${x===cur?' selected':''}>${esc(x)}</option>`).join('');
+  };
+  const pList=()=>{
+    if(!pl)return;
+    pl.innerHTML=`<div class="doc-pn"><input id="ddPn" maxlength="30" placeholder="Nuevo puerto o terminal" autocomplete="off"><button type="button" class="btn" id="ddPa">Agregar</button></div>`+(R.puertos||[]).map(x=>`<div class="doc-pi"><span>${esc(x)}</span><button type="button" class="usr-i" data-pq="${esc(x)}" aria-label="Quitar ${esc(x)}" title="Quitar">×</button></div>`).join('')+'<p class="usr-hint" id="ddPe" role="alert"></p>';
+  };
+  const pCall=async(fn,v)=>{const er=ov.querySelector('#ddPe');try{const cur=sP.value;S.doc=await run(fn,S.pin,v);R.puertos=S.doc.puertos;sP.value=cur;pPto();pList()}catch(x){if(er)er.textContent=msg(x)}};
+  sT.addEventListener('change',pPto);
+  ov.addEventListener('click',e=>{
+    if(e.target.closest('#ddPg')){pl.hidden=!pl.hidden;if(!pl.hidden)pList();return}
+    if(e.target.closest('#ddPa')){pCall('api_documentoPuertoNuevo',ov.querySelector('#ddPn').value);return}
+    const q=e.target.closest('[data-pq]');if(q)pCall('api_documentoPuertoBorrar',q.dataset.pq);
+  });
   sE.onchange=pinta;pinta();
   let busy=false;
   const cerrar=()=>{if(busy)return;document.removeEventListener('keydown',kd,true);ov.classList.remove('in');setTimeout(()=>ov.remove(),180)};
@@ -4250,13 +4335,26 @@ function docDlg(d){
   const si=ov.querySelector('.dsi'),er=ov.querySelector('#ddX');
   si.onclick=async()=>{
     if(busy)return;er.textContent='';
-    const o={id:nuevo?'':d.id,ent:sE.value,ent_id:sI.value,tipo:sT.value,numero:ov.querySelector('#ddN').value.trim(),emision:ov.querySelector('#ddEm').value,vence:ov.querySelector('#ddV').value,enlace:ov.querySelector('#ddL').value.trim(),nota:ov.querySelector('#ddO').value.trim()};
+    const o={id:nuevo?'':d.id,ent:sE.value,ent_id:sI.value,tipo:sT.value,puerto:sP.value,numero:ov.querySelector('#ddN').value.trim(),emision:ov.querySelector('#ddEm').value,vence:ov.querySelector('#ddV').value,enlace:ov.querySelector('#ddL').value.trim(),nota:ov.querySelector('#ddO').value.trim()};
     if(!o.ent_id){er.textContent='Elige la '+(o.ent==='placa'?'placa':'persona')+'.';return}
     if(!o.tipo){er.textContent='Elige el documento.';return}
     if(!o.vence){er.textContent='Escribe la fecha de vencimiento.';return}
-    busy=true;si.disabled=true;si.textContent='Guardando…';
-    try{S.doc=await run('api_documentoGuardar',S.pin,o);S.docT=Date.now();busy=false;cerrar();renderDoc();renderAlertas();renderNav();toast(nuevo?'Documento guardado':'Cambios guardados')}
-    catch(e){busy=false;si.disabled=false;si.textContent=nuevo?'Guardar documento':'Guardar cambios';er.textContent=msg(e)}
+    if(o.ent==='chofer'&&o.tipo==='Permiso de puerto'&&!o.puerto){er.textContent='Elige el puerto del permiso.';return}
+    busy=true;si.disabled=true;si.textContent='Preparando…';
+    let pdf=null,doc=null;
+    try{
+      pdf=await docAPdf(ov.querySelector('#ddF').files);
+      si.textContent='Guardando…';
+      S.doc=await run('api_documentoGuardar',S.pin,o);S.docT=Date.now();
+      doc=nuevo?S.doc.docs.find(x=>x.ent===o.ent&&x.ent_id===o.ent_id&&x.tipo===o.tipo&&(x.puerto||'')===(o.puerto||'')):d;
+      if(pdf&&doc){si.textContent='Subiendo PDF…';S.doc=await run('api_documentoArchivoGuardar',S.pin,doc.id,pdf.nombre,pdf.b64)}
+      else if(!pdf&&doc&&!nuevo&&d.archivo&&ov.querySelector('#ddQ')&&ov.querySelector('#ddQ').checked)S.doc=await run('api_documentoArchivoBorrar',S.pin,doc.id);
+      busy=false;cerrar();renderDoc();renderAlertas();renderNav();toast(nuevo?'Documento guardado':'Cambios guardados')
+    }catch(e){
+      busy=false;si.disabled=false;si.textContent=nuevo?'Guardar documento':'Guardar cambios';
+      if(doc){busy=false;cerrar();renderDoc();renderAlertas();renderNav();toast('El documento se guardó, pero el PDF no: '+msg(e))}
+      else er.textContent=msg(e)
+    }
   };
   setTimeout(()=>{const f=ov.querySelector(nuevo?'#ddI':'#ddV');f&&f.focus()},60);
 }
@@ -4273,11 +4371,13 @@ function docBind(){
     if(t.closest('#docReint')||t.closest('#docAct')){loadDoc();return}
     const f=t.closest('[data-dfil]');
     if(f){const F=S.docF||(S.docF={ent:'',est:'',q:''});const k=f.dataset.dfil;F[k]=(k==='est'&&F.est===f.dataset.v)?'':f.dataset.v;renderDoc();return}
-    const b=t.closest('[data-dact]'),r=t.closest('.doc-r');if(!b||!r||!docEdita())return;
+    const b=t.closest('[data-dact]'),r=t.closest('.doc-r');if(!b||!r)return;
     const d=(S.doc?S.doc.docs:[]).find(x=>x.id===r.dataset.id);if(!d)return;
+    if(b.dataset.dact==='pdf'){b.disabled=true;await docVerPdf(d);b.disabled=false;return}
+    if(!docEdita())return;
     if(b.dataset.dact==='edit')docDlg(d);
     else if(b.dataset.dact==='del'){
-      if(!(await dlg({tono:'bad',titulo:'¿Quitar este documento?',texto:d.nombre+' · '+d.tipo+'\nSe borra el registro y su fecha de vencimiento. Esta acción no se puede deshacer.',si:'Sí, quitar'})))return;
+      if(!(await dlg({tono:'bad',titulo:'¿Quitar este documento?',texto:d.nombre+' · '+docEt(d)+'\nSe borra el registro, su fecha de vencimiento y el PDF guardado. Esta acción no se puede deshacer.',si:'Sí, quitar'})))return;
       try{S.doc=await run('api_documentoBorrar',S.pin,d.id);S.docT=Date.now();toast('Documento quitado')}catch(er){toast(msg(er))}
       renderDoc();renderAlertas();renderNav();
     }
