@@ -473,6 +473,31 @@ tr.prg td{background:#eef4ff}.b.prgb{background:#dfe9ff;color:#2a4fa8}.playb{whi
 #diasBox .dc-cal .d small{display:flex;gap:3px;font-size:10px;font-weight:800;line-height:1}
 #diasBox .dc-cal .d small i{font-style:normal;border-radius:4px;padding:1px 4px;background:var(--warnbg);color:var(--warn)}
 #diasBox .dc-cal .d small i.n{background:var(--ink);color:var(--card)}
+/* Lecturas por turno */
+#lecBox .lec-f{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-top:10px}
+#lecBox .lec-f label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute)}
+#lecBox .lec-f select,#lecBox .lec-f input{width:auto;min-width:140px}
+#lecBox .lec-det>summary{cursor:pointer;font-weight:600;list-style:none;padding:2px 0}
+#lecBox .lec-det>summary::-webkit-details-marker{display:none}
+#lecBox .lec-det>summary::after{content:' ▾';color:var(--mute)}
+#lecBox .lec-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+#lecBox .lec-res div{border-radius:10px;padding:10px 12px;background:var(--seg);color:var(--mute);font-size:12px}
+#lecBox .lec-res b{display:block;font-size:24px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+#lecBox .lec-res div.t{background:var(--okbg);color:var(--ok)}#lecBox .lec-res div.t b{color:var(--ok)}
+#lecBox .lec-res div.w{background:var(--warnbg);color:var(--warn)}#lecBox .lec-res div.w b{color:var(--warn)}
+#lecBox .lec-tabs{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto}
+#lecBox .lec-tabs button{border:0;border-radius:10px;padding:10px 14px;background:var(--seg);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+#lecBox .lec-tabs button.on{background:var(--ink);color:var(--card)}
+#lecBox .lec-tabs button b{display:inline-block;min-width:20px;margin-left:4px;padding:0 6px;border-radius:99px;background:var(--warnbg);color:var(--warn);font-size:12px;text-align:center}
+#lecBox .est-t td.n,#lecBox .est-t th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#lecBox .est-t td.l,#lecBox .est-t th.l{text-align:left}
+#lecBox .est-t td.bad{color:var(--bad);font-weight:700}
+#lecBox tr.sel{background:var(--orangesoft)}
+#lecBox .lec-t td{vertical-align:middle;white-space:nowrap}
+#lecBox .lec-t td.al{white-space:normal;min-width:250px}
+#lecBox .lec-al{display:inline-block;margin:1px 4px 1px 0;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:600;background:var(--warnbg);color:var(--warn)}
+#lecBox .lec-al.bad{background:var(--badbg);color:var(--bad)}
+@media(max-width:700px){#lecBox .lec-f select,#lecBox .lec-f input{min-width:0;width:100%}#lecBox .lec-f label{flex:1 1 140px}}
 #diasBox .dc-lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12px;color:var(--mute)}
 #diasBox .dc-lg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
 .cal .res div.t{background:var(--okbg);color:var(--ok)}
@@ -1653,6 +1678,7 @@ body.adm:not(.lectura) #estBox .card.est-fil .btn:hover{color:var(--ink);border-
   <section id="v-fac" hidden><div id="facBox"></div></section>
   <section id="v-rtu" hidden><div id="rtuBox"></div></section>
   <section id="v-dias" hidden><div id="diasBox"></div></section>
+  <section id="v-lec" hidden><div id="lecBox"></div></section>
 
   <!-- MANTENIMIENTO -->
   <section id="v-mant" hidden><div id="mtBox"></div></section>
@@ -2034,7 +2060,7 @@ const refMs=v=>v.estado==='finalizado'?(v.t6||v.creado):(v.t1||v.creado);
 function ingresoCls(){try{document.body.classList.toggle('ingreso',(S.view==='driver'&&!S.driverId)||S.view==='login')}catch(_){}}
 function show(v){
   S.view=v;ingresoCls();try{renderFab()}catch(_){}
-  for(const t of['login','ops','turno','relevos','jor','hist','hfo','res','sem','est','fac','rtu','dias','mant','conc','cmp','placas','choferes','doc','usr','cli','ord','driver','visor'])$('#v-'+t).hidden=(t!==v);
+  for(const t of['login','ops','turno','relevos','jor','lec','hist','hfo','res','sem','est','fac','rtu','dias','mant','conc','cmp','placas','choferes','doc','usr','cli','ord','driver','visor'])$('#v-'+t).hidden=(t!==v);
   const btn=$('#btnRole'),adm=S.mode==='admin',vis=S.mode==='visor';$('#btnRefresh').hidden=!(adm||vis);if(!adm&&!vis){$('#upd').textContent='';$('#upd2').textContent=''}
   if(adm||vis){btn.hidden=false;btn.textContent=adm&&(!S.rol||S.rol==='admin'||S.rol==='despacho')?'Salir de despacho':'Salir'}
   else if(v==='driver'){btn.hidden=false;btn.textContent='Despacho'}
@@ -2042,7 +2068,7 @@ function show(v){
   document.body.classList.toggle('lectura',soloLeer());document.body.classList.toggle('en-est',v==='est');if(v!=='est'){S.filPin=false;document.body.classList.remove('fil-open')}else document.body.classList.toggle('fil-open',!!S.filPin);S.fdOpen=false;document.body.classList.remove('fd-open');
   renderNav();renderStats();
 }
-const ICO={eye:'<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>',eyeoff:'<path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c4.5 0 8.3 2.8 9.94 6.65a1 1 0 0 1 0 .7 10.8 10.8 0 0 1-1.67 2.68"/><path d="M6.61 6.61A10.7 10.7 0 0 0 2.06 11.65a1 1 0 0 0 0 .7C3.7 16.2 7.5 19 12 19a10.4 10.4 0 0 0 5.39-1.61"/><path d="m2 2 20 20"/><path d="M14.12 14.12a3 3 0 0 1-4.24-4.24"/>',shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',desvio:'<path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/>',download:'<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',upload:'<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',anchor:'<path d="M12 22V8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/><circle cx="12" cy="5" r="3"/>',ship:'<path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M12 10v4"/><path d="M12 2v3"/>',wifioff:'<path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/>',fuel:'<path d="M14 11h1a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V9.83a2 2 0 0 0-.59-1.42L18 6"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M2 22h14"/><path d="M3 11h10"/>',cal:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',swap:'<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',loop:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',chart:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16v-5"/><path d="M12 16V7"/><path d="M17 16v-3"/>',dash:'<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+const ICO={gauge:'<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',eye:'<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>',eyeoff:'<path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c4.5 0 8.3 2.8 9.94 6.65a1 1 0 0 1 0 .7 10.8 10.8 0 0 1-1.67 2.68"/><path d="M6.61 6.61A10.7 10.7 0 0 0 2.06 11.65a1 1 0 0 0 0 .7C3.7 16.2 7.5 19 12 19a10.4 10.4 0 0 0 5.39-1.61"/><path d="m2 2 20 20"/><path d="M14.12 14.12a3 3 0 0 1-4.24-4.24"/>',shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',desvio:'<path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/>',download:'<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',upload:'<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',anchor:'<path d="M12 22V8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/><circle cx="12" cy="5" r="3"/>',ship:'<path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M12 10v4"/><path d="M12 2v3"/>',wifioff:'<path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/>',fuel:'<path d="M14 11h1a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V9.83a2 2 0 0 0-.59-1.42L18 6"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M2 22h14"/><path d="M3 11h10"/>',cal:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',swap:'<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',loop:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',chart:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16v-5"/><path d="M12 16V7"/><path d="M17 16v-3"/>',dash:'<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
 clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
 users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
 timer:'<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>',
@@ -2155,6 +2181,7 @@ const SEC_OPS=new Seccion({k:'ops',etiqueta:'Operación',icono:'dash',nombre:'la
 const SEC_TURNOS=new Seccion({k:'turno',etiqueta:'Turnos',icono:'clock',nombre:'turnos',pesada:true,render:()=>renderTurnoTab()});
 const SEC_RELEVOS=new Seccion({k:'relevos',etiqueta:'Relevos',icono:'users',nombre:'relevos',pesada:true,render:()=>renderRelevos()});
 const SEC_JORNADAS=new Seccion({k:'jor',etiqueta:'Jornadas',icono:'timer',nombre:'jornadas',pesada:true,render:()=>renderJor()});
+const SEC_LEC=new Seccion({k:'lec',etiqueta:'Lecturas',icono:'gauge',nombre:'las lecturas del tablero',render:()=>dibujarLec()});   // administrador y despacho (solo lectura; el administrador corrige)
 const SEC_HISTORIAL=new Seccion({k:'hist',etiqueta:'Historial',icono:'hist',nombre:'el historial',pesada:true,render:()=>renderHist()});
 const SEC_RES=new Seccion({k:'res',etiqueta:'Resumen',icono:'dash',nombre:'el resumen',render:()=>dibujarRes()});
 const SEC_SEM=new Seccion({k:'sem',etiqueta:'Comparativo',icono:'chart',nombre:'el comparativo entre semanas',render:()=>dibujarSem()});
@@ -2168,7 +2195,7 @@ const SEC_CHOFERES=new Seccion({k:'choferes',etiqueta:'Choferes',icono:'user',no
 const SEC_DIAS=new Seccion({k:'dias',etiqueta:'Días por chofer',icono:'users',nombre:'los días por chofer',render:()=>dibujarDias()});   // administrador y despacho (solo lectura; web)
 const SEC_HFO=new Seccion({k:'hfo',etiqueta:'Histórico Forms',icono:'hist',nombre:'el histórico del Forms',render:()=>dibujarHfo()});   // solo administrador (no está en PERM_TABS)
 const SEC_CMP=new Seccion({k:'cmp',etiqueta:'App vs TPG',icono:'swap',nombre:'la comparación con TPG',render:()=>dibujarCmp()});
-const GESTION=[SEC_OPS,SEC_TURNOS,SEC_RELEVOS,SEC_JORNADAS,SEC_HISTORIAL,SEC_EST,SEC_FAC,SEC_RTU,SEC_CONC,SEC_CMP,SEC_RES,SEC_SEM,SEC_HFO,SEC_MANT];
+const GESTION=[SEC_OPS,SEC_TURNOS,SEC_RELEVOS,SEC_JORNADAS,SEC_LEC,SEC_HISTORIAL,SEC_EST,SEC_FAC,SEC_RTU,SEC_CONC,SEC_CMP,SEC_RES,SEC_SEM,SEC_HFO,SEC_MANT];
 const SEC_DOC=new Seccion({k:'doc',etiqueta:'Documentos',icono:'file',nombre:'los documentos',insignia:()=>docInsignia(),render:()=>dibujarDoc()});   // administrador (edita) y despacho (solo lee)
 const RECURSOS=[SEC_PLACAS,SEC_CHOFERES,SEC_DIAS,SEC_DOC];
 const SEC_USR=new Seccion({k:'usr',etiqueta:'Usuarios',icono:'shield',nombre:'los usuarios',render:()=>dibujarUsr()});   // solo administrador (no está en PERM_TABS)
@@ -2178,7 +2205,7 @@ const ADMINISTRACION=[SEC_ORD,SEC_CLI,SEC_USR];
 const GRUPOS=[{titulo:'GESTIÓN',secciones:GESTION},{titulo:'RECURSOS',secciones:RECURSOS},{titulo:'ADMINISTRACIÓN',secciones:ADMINISTRACION}];
 const SECCIONES={};GRUPOS.forEach(gr=>gr.secciones.forEach(s=>{SECCIONES[s.k]=s}));
 /* Roles: qué secciones ve cada usuario (el servidor además valida cada función; esto solo ordena el menú) */
-const PERM_TABS={despacho:['ops','turno','relevos','jor','hist','est','placas','choferes','dias','doc','rtu'],gerencia:['est','fac','rtu','res','sem'],jefatura:['est','fac','rtu','conc','cmp','res','sem'],mantenimiento:['mant']};
+const PERM_TABS={despacho:['ops','turno','relevos','jor','lec','hist','est','placas','choferes','dias','doc','rtu'],gerencia:['est','fac','rtu','res','sem'],jefatura:['est','fac','rtu','conc','cmp','res','sem'],mantenimiento:['mant']};
 const puede=k=>!S.rol||S.rol==='admin'||(PERM_TABS[S.rol]||[]).includes(k);
 const soloSeccion=()=>S.rol==='gerencia'||S.rol==='jefatura'||S.rol==='mantenimiento';
 const soloLeer=()=>S.mode==='admin'&&S.rol==='jefatura';   // jefatura: ve todo lo suyo, no cambia nada   // sin acceso al estado de despacho: no se consulta api_adminState
@@ -3424,6 +3451,108 @@ function renderDias_(){
     const t=e.target;if(!t.dataset||!t.dataset.f)return;
     diasP[t.dataset.f]=t.value;if(t.dataset.f!=='q')diasP.sel='';renderDias();
   });
+})();
+
+/* ================================================================== */
+/* LECTURAS POR TURNO                                                  */
+/* Lo que el chofer anota en cada turno: km y horómetro de inicio y de  */
+/* cierre, tanque lleno y tanqueos. Alertas de valores raros. Solo      */
+/* lectura; el administrador puede corregir una lectura (queda en la    */
+/* auditoría con el valor anterior y el nuevo).                         */
+/* ================================================================== */
+const lecP={dias:'14',placa:'',q:'',turno:'',vista:'todos',edit:'',fil:null};
+const lecN=(n,d)=>n==null?'—':Number(n).toLocaleString('es-EC',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
+const lecDia=f=>f?f.slice(8)+'/'+f.slice(5,7):'—';
+const lecEsAdm=()=>!S.rol||S.rol==='admin';
+async function loadLec(){
+  if(S.lecBusy)return;S.lecBusy=true;S.lecFail=0;
+  try{
+    renderLec();
+    const r=await conTopeRun(TOPE_PESADA,'api_lecturasTurno',S.pin);
+    if(!r||!Array.isArray(r.rows))throw new Error('La respuesta del servidor llegó vacía.');
+    S.lec={rows:r.rows.map(x=>({id:x[0],dia:x[1],turno:x[2],placa:String(x[3]||'').trim(),chofer:String(x[4]||''),ini:+x[5]||0,fin:+x[6]||0,estado:x[7],kmI:x[8],kmF:x[9],hI:x[10],hF:x[11],lleno:x[12],nT:+x[13]||0,gal:+x[14]||0,pKm:x[15],pHor:x[16]})),hoy:r.hoy,t:Date.now()};
+    S.lecErr='';
+  }catch(e){
+    if(/PIN/.test(msg(e))){S.lecBusy=false;logout();toast('PIN incorrecto');return}
+    S.lecErr=msg(e);S.lecFail=Date.now();
+    if(S.lec)toast('No se pudo actualizar las lecturas: '+msg(e));
+  }finally{S.lecBusy=false;renderLec()}
+}
+function dibujarLec(){const falla=S.lecFail&&Date.now()-S.lecFail<90000;if((!S.lec||Date.now()-S.lec.t>300000)&&!falla)loadLec();else renderLec()}
+function renderLec(){dibujoSeguro_('#lecBox',renderLec_,'las lecturas del tablero','data-lec="reload"')}
+/* Alertas de una jornada: valores que no cuadran con lo que se espera de un turno de 12 h */
+function lecAlertas(r){
+  const a=[],n=v=>v!=null,rep=v=>n(v)&&/^(\d)\1{3,}$/.test(String(Math.trunc(+v)));
+  if(!n(r.kmI)||!n(r.hI))a.push({e:'warn',t:'Sin lectura de inicio'});
+  if(r.estado==='cerrada'&&(!n(r.kmF)||!n(r.hF)))a.push({e:'warn',t:'Sin lectura de cierre'});
+  if(n(r.kmI)&&n(r.kmF)){const d=r.kmF-r.kmI;if(d<0||d>500)a.push({e:'bad',t:'Km del turno raros: '+lecN(d)})}
+  if(n(r.hI)&&n(r.hF)){const d=r.hF-r.hI;if(d<0||d>14)a.push({e:'bad',t:'Horas de motor raras: '+lecN(d,1)+' h'})}
+  if(n(r.kmI)&&n(r.pKm)){const d=r.kmI-r.pKm;if(d<0)a.push({e:'bad',t:'Km de inicio menor al cierre anterior'});else if(d>60)a.push({e:'warn',t:'Km salta '+lecN(d)+' desde el cierre anterior'})}
+  if(n(r.hI)&&n(r.pHor)){const d=r.hI-r.pHor;if(d<-0.1)a.push({e:'bad',t:'Horómetro de inicio menor al cierre anterior'});else if(d>3)a.push({e:'warn',t:'Horómetro salta '+lecN(d,1)+' h desde el cierre anterior'})}
+  if(rep(r.kmI)||rep(r.kmF)||rep(r.hI)||rep(r.hF))a.push({e:'bad',t:'Valor repetido (¿inventado?)'});
+  return a;
+}
+function renderLec_(){
+  const box=$('#lecBox');if(!box||S.tab!=='lec')return;
+  if(!S.lec){box.innerHTML=S.lecErr?`<div class="card"><div class="empty">No se pudo cargar las lecturas.<br><span class="mono">${esc(S.lecErr)}</span><br><button class="btn pri" data-lec="reload" style="margin-top:12px">Reintentar</button></div></div>`:cargaHtml('Cargando lecturas…');return}
+  const D=S.lec,p=lecP,adm=lecEsAdm();
+  const desde=new Date(new Date(D.hoy+'T00:00:00Z').getTime()-(+p.dias-1)*864e5).toISOString().slice(0,10);
+  const q=p.q.trim().toLowerCase();
+  const todos=D.rows.filter(r=>r.dia>=desde&&(!p.placa||r.placa===p.placa)&&(!p.turno||r.turno===p.turno)&&(!q||r.chofer.toLowerCase().includes(q))).map(r=>({r,al:lecAlertas(r)}));
+  const conAl=todos.filter(x=>x.al.length),lista=p.vista==='alertas'?conAl:todos;
+  const completas=todos.filter(x=>x.r.kmI!=null&&x.r.hI!=null&&(x.r.estado!=='cerrada'||(x.r.kmF!=null&&x.r.hF!=null))).length;
+  const placas=[...new Set(D.rows.map(r=>r.placa))].sort();
+  const abierto=p.fil==null?window.innerWidth>700:p.fil;
+  const filtros=`<div class="card"><details class="lec-det"${abierto?' open':''}><summary>Filtros</summary><div class="lec-f">
+    <label>Periodo<select data-f="dias">${[['1','Hoy'],['3','Últimos 3 días'],['7','Últimos 7 días'],['14','Últimos 14 días'],['30','Últimos 30 días'],['60','Todo (60 días)']].map(o=>`<option value="${o[0]}"${p.dias===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label>
+    <label>Placa<select data-f="placa"><option value="">Todas</option>${placas.map(x=>`<option value="${esc(x)}"${p.placa===x?' selected':''}>${esc(x)}</option>`).join('')}</select></label>
+    <label>Turno<select data-f="turno"><option value="">Todos</option><option value="Diurno"${p.turno==='Diurno'?' selected':''}>Diurno</option><option value="Nocturno"${p.turno==='Nocturno'?' selected':''}>Nocturno</option></select></label>
+    <label>Chofer<input data-f="q" value="${esc(p.q)}" placeholder="Nombre…" autocomplete="off"></label>
+    <button class="btn sm" data-lec="reload"${S.lecBusy?' disabled':''}>Actualizar</button></div></details>
+    <div class="lec-res"><div><b>${todos.length}</b>Turnos</div><div class="t"><b>${completas}</b>Con lectura completa</div><div${conAl.length?' class="w"':''}><b>${conAl.length}</b>Con alertas</div></div>
+    <div class="est-nota" style="margin:0">Lo que el chofer anotó del tablero al iniciar y al cerrar cada turno. Las alertas marcan lo que no cuadra: km o horas fuera de lo normal en un turno, un inicio que no coincide con el cierre anterior de la unidad, valores repetidos o lecturas que faltan.</div></div>`;
+  const tabs=`<div class="lec-tabs" role="tablist"><button type="button" role="tab" data-lec="vista" data-v="todos" class="${p.vista==='todos'?'on':''}">Todos los turnos</button><button type="button" role="tab" data-lec="vista" data-v="alertas" class="${p.vista==='alertas'?'on':''}">Con alertas${conAl.length?` <b>${conAl.length}</b>`:''}</button></div>`;
+  const fila=x=>{const r=x.r,kmT=r.kmI!=null&&r.kmF!=null?r.kmF-r.kmI:null,hT=r.hI!=null&&r.hF!=null?r.hF-r.hI:null;
+    const mal=k=>x.al.some(a=>a.e==='bad'&&a.t.indexOf(k)>=0);
+    return`<tr class="${p.edit===r.id?'sel':''}"><td class="l">${lecDia(r.dia)}</td><td class="l">${r.turno==='Nocturno'?'Noc.':'Diu.'}</td><td class="l"><b>${esc(r.placa)}</b></td><td class="l">${esc(r.chofer)}</td>
+      <td class="n">${lecN(r.kmI)}</td><td class="n">${r.estado==='activa'&&r.kmF==null?'<span class="mute">en curso</span>':lecN(r.kmF)}</td><td class="n${mal('Km del turno')?' bad':''}">${kmT==null?'—':lecN(kmT)}</td>
+      <td class="n">${lecN(r.hI,1)}</td><td class="n">${r.estado==='activa'&&r.hF==null?'<span class="mute">en curso</span>':lecN(r.hF,1)}</td><td class="n${mal('Horas de motor')?' bad':''}">${hT==null?'—':lecN(hT,1)}</td>
+      <td class="l">${r.lleno==null?'—':r.lleno?'Sí':'No'}</td><td class="n">${r.nT?r.nT+' · '+lecN(r.gal,1)+' gal':'—'}</td>
+      <td class="l al">${x.al.map(a=>`<span class="lec-al ${a.e}">${esc(a.t)}</span>`).join('')||'<span class="mute">—</span>'}</td>
+      ${adm?`<td><button class="btn sm" data-lec="edit" data-id="${esc(r.id)}">Corregir</button></td>`:''}</tr>`};
+  const tabla=`<div class="card"><h2>${p.vista==='alertas'?'Turnos con alertas':'Lecturas por turno'} · ${lista.length}</h2>${lista.length?`<div class="scroll"><table class="est-t lec-t"><thead><tr><th class="l">Día</th><th class="l">Turno</th><th class="l">Placa</th><th class="l">Chofer</th><th class="n">Km inicio</th><th class="n">Km cierre</th><th class="n">Km turno</th><th class="n">Horóm. inicio</th><th class="n">Horóm. cierre</th><th class="n">Horas motor</th><th class="l">Tanque lleno</th><th class="n">Tanqueos</th><th class="l">Alertas</th>${adm?'<th></th>':''}</tr></thead><tbody>${lista.map(fila).join('')}</tbody></table></div>`:`<div class="empty">${p.vista==='alertas'?'No hay turnos con alertas con estos filtros.':'No hay turnos con estos filtros.'}</div>`}</div>`;
+  let ed='';
+  const er=p.edit&&D.rows.find(r=>r.id===p.edit);
+  if(er&&adm){
+    const inp=(k,t,v,d)=>`<label>${t}<input data-ed="${k}" inputmode="decimal" autocomplete="off" placeholder="${v==null?'sin dato':lecN(v,d)}"></label>`;
+    ed=`<div class="card lec-ed"><h2>Corregir · ${esc(er.placa)} · ${lecDia(er.dia)} ${esc(er.turno)} · ${esc(er.chofer)}</h2>
+      <div class="est-nota" style="margin:0 0 8px">Escribe solo lo que quieres cambiar; lo que dejes vacío no se toca. Escribe «-» para borrar una lectura. Se guarda el valor anterior y el nuevo en la auditoría.</div>
+      <div class="lec-f">${inp('ki','Km de inicio',er.kmI,0)}${inp('hi','Horómetro de inicio',er.hI,1)}${inp('kf','Km de cierre',er.kmF,0)}${inp('hf','Horómetro de cierre',er.hF,1)}</div>
+      <div class="row" style="gap:8px;margin-top:12px"><button class="btn pri" data-lec="save"${S.lecSaving?' disabled':''}>Guardar corrección</button><button class="btn" data-lec="cancel">Cancelar</button></div></div>`;
+  }
+  box.innerHTML=filtros+ed+tabs+tabla;
+}
+(function(){
+  const box=$('#lecBox');if(!box)return;
+  box.addEventListener('click',async e=>{
+    const b=e.target.closest('[data-lec]');if(!b)return;
+    const a=b.dataset.lec;
+    if(a==='reload'){S.lecErr='';S.lecFail=0;loadLec()}
+    else if(a==='vista'){lecP.vista=b.dataset.v;renderLec()}
+    else if(a==='edit'){lecP.edit=lecP.edit===b.dataset.id?'':b.dataset.id;renderLec();if(lecP.edit){const c=box.querySelector('.lec-ed');if(c&&c.scrollIntoView)c.scrollIntoView({behavior:'smooth',block:'start'})}}
+    else if(a==='cancel'){lecP.edit='';renderLec()}
+    else if(a==='save'){
+      if(S.lecSaving||!lecP.edit)return;
+      const v=k=>{const i=box.querySelector('[data-ed="'+k+'"]');return i?i.value.trim():''};
+      const ki=v('ki'),hi=v('hi'),kf=v('kf'),hf=v('hf');
+      if(!ki&&!hi&&!kf&&!hf){toast('No escribiste ninguna lectura nueva');return}
+      S.lecSaving=true;renderLec();
+      try{await run('api_lecturaCorregir',S.pin,lecP.edit,ki,hi,kf,hf);toast('Lectura corregida');lecP.edit='';S.lecSaving=false;S.lecErr='';S.lecFail=0;await loadLec();S.mt=null}
+      catch(err){S.lecSaving=false;if(/PIN/.test(msg(err))){logout();toast('PIN incorrecto');return}toast(msg(err));renderLec()}
+    }
+  });
+  box.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.f)return;lecP[t.dataset.f]=t.value;renderLec()});
+  box.addEventListener('toggle',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('lec-det'))lecP.fil=e.target.open},true);
 })();
 
 function dibujarMant(){const falla=S.mtFail&&Date.now()-S.mtFail<90000;if((!S.mt||Date.now()-S.mt.t>300000)&&!falla)loadMant();else renderMant()}
