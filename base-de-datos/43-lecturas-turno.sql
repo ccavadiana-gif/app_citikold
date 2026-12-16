@@ -1,7 +1,7 @@
 -- 43 · Lecturas por turno (sección «Lecturas» del administrador)
 -- Muestra lo que el chofer escribe en cada turno: km y horómetro de inicio y de cierre, tanque lleno y tanqueos.
 --   f_lecturas_turno(a)    solo lectura: admin, despacho (los 2 asistentes) y jefatura (solo consulta). Últimos 60 días.
---   f_lectura_corregir(a)  SOLO el administrador. Cambia una o más lecturas de una jornada y deja el valor anterior y el nuevo en auditoría.
+--   f_lectura_corregir(a)  administrador y despacho (los 2 asistentes); Jefatura nunca. Cambia una o más lecturas de una jornada y deja el valor anterior y el nuevo en auditoría.
 -- Aditivo: 3 funciones nuevas + 2 casos en api_core. No crea tablas ni campos. Idempotente.
 -- Por tocar api_core, aplicar en domingo. Rollback: 43-lecturas-turno-rollback.sql
 
@@ -42,7 +42,7 @@ create or replace function f_lectura_corregir(a jsonb) returns jsonb language pl
 declare u accesos := acceso(a ->> 0); j jornadas; c1 text; c2 text; c3 text; c4 text;
         nki numeric; nhi numeric; nkf numeric; nhf numeric; cambios text := '';
 begin
-  if u.rol <> 'admin' then perform e('Solo el administrador puede corregir una lectura.'); end if;
+  if u.rol not in ('admin', 'despacho') then perform e('Solo el administrador y despacho pueden corregir una lectura.'); end if;
   select * into j from jornadas where id = a ->> 1 for update;
   if j.id is null then perform e('No se encontró la jornada.'); end if;
   c1 := lec_corr(a -> 2, 'el km de inicio', 3000000);

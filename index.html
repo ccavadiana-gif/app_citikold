@@ -2181,7 +2181,7 @@ const SEC_OPS=new Seccion({k:'ops',etiqueta:'Operación',icono:'dash',nombre:'la
 const SEC_TURNOS=new Seccion({k:'turno',etiqueta:'Turnos',icono:'clock',nombre:'turnos',pesada:true,render:()=>renderTurnoTab()});
 const SEC_RELEVOS=new Seccion({k:'relevos',etiqueta:'Relevos',icono:'users',nombre:'relevos',pesada:true,render:()=>renderRelevos()});
 const SEC_JORNADAS=new Seccion({k:'jor',etiqueta:'Jornadas',icono:'timer',nombre:'jornadas',pesada:true,render:()=>renderJor()});
-const SEC_LEC=new Seccion({k:'lec',etiqueta:'Lecturas',icono:'gauge',nombre:'las lecturas del tablero',render:()=>dibujarLec()});   // administrador y despacho (solo lectura; el administrador corrige)
+const SEC_LEC=new Seccion({k:'lec',etiqueta:'Lecturas',icono:'gauge',nombre:'las lecturas del tablero',render:()=>dibujarLec()});   // administrador y despacho (los 2 asistentes ven y corrigen); Jefatura solo consulta
 const SEC_HISTORIAL=new Seccion({k:'hist',etiqueta:'Historial',icono:'hist',nombre:'el historial',pesada:true,render:()=>renderHist()});
 const SEC_RES=new Seccion({k:'res',etiqueta:'Resumen',icono:'dash',nombre:'el resumen',render:()=>dibujarRes()});
 const SEC_SEM=new Seccion({k:'sem',etiqueta:'Comparativo',icono:'chart',nombre:'el comparativo entre semanas',render:()=>dibujarSem()});
@@ -3457,13 +3457,13 @@ function renderDias_(){
 /* LECTURAS POR TURNO                                                  */
 /* Lo que el chofer anota en cada turno: km y horómetro de inicio y de  */
 /* cierre, tanque lleno y tanqueos. Alertas de valores raros. Solo      */
-/* lectura; el administrador puede corregir una lectura (queda en la    */
+/* lectura; el administrador y los asistentes pueden corregir una lectura (queda en la */
 /* auditoría con el valor anterior y el nuevo).                         */
 /* ================================================================== */
 const lecP={dias:'14',placa:'',q:'',turno:'',vista:'todos',edit:'',fil:null};
 const lecN=(n,d)=>n==null?'—':Number(n).toLocaleString('es-EC',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
 const lecDia=f=>f?f.slice(8)+'/'+f.slice(5,7):'—';
-const lecEsAdm=()=>!S.rol||S.rol==='admin';
+const lecEsAdm=()=>!S.rol||S.rol==='admin'||S.rol==='despacho';   // quien puede corregir: administrador y los 2 asistentes (Jefatura nunca)
 async function loadLec(){
   if(S.lecBusy)return;S.lecBusy=true;S.lecFail=0;
   try{
