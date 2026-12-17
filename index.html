@@ -3491,6 +3491,7 @@ async function loadLec(){
 }
 function dibujarLec(){const falla=S.lecFail&&Date.now()-S.lecFail<90000;if((!S.lec||Date.now()-S.lec.t>300000)&&!falla)loadLec();else renderLec()}
 /* Lo escrito en «Corregir»: quita el punto de miles (694.569 → 694569; 293.640,0 → 293640.0). Un punto con 1–2 decimales (4919.5) y la coma decimal (4919,5) quedan igual. */
+const lecIni=(v,d)=>v==null?'':d?(Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toFixed(d).replace('.',','):String(Math.round(v));   // valor actual como texto editable, sin puntos de miles (694569 · 293640,0)
 const lecNumEsc=t=>{t=String(t||'').replace(/\s/g,'');return /^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(t)?t.replace(/\./g,'').replace(',','.'):t};
 function renderLec(){dibujoSeguro_('#lecBox',renderLec_,'las lecturas del tablero','data-lec="reload"')}
 /* Alertas de una jornada: valores que no cuadran con lo que se espera de un turno de 12 h */
@@ -3537,9 +3538,9 @@ function renderLec_(){
   let ed='';
   const er=p.edit&&D.rows.find(r=>r.id===p.edit);
   if(er&&adm){
-    const inp=(k,t,v,d)=>`<label>${t}<input data-ed="${k}" inputmode="decimal" autocomplete="off" value="${esc((lecP.ev||{})[k]||'')}" placeholder="${v==null?'sin dato':lecN(v,d)}"></label>`;
+    const inp=(k,t,v,d)=>{const ev=lecP.ev||{};return`<label>${t}<input data-ed="${k}" inputmode="decimal" autocomplete="off" value="${esc(k in ev?ev[k]:lecIni(v,d))}" placeholder="sin dato"></label>`};   // el valor actual viene escrito (editable); solo se envía lo que cambie
     ed=`<div class="card lec-ed"><h2>Corregir · ${esc(er.placa)} · ${lecDia(er.dia)} ${esc(er.turno)} · ${esc(er.chofer)}</h2>
-      <div class="est-nota" style="margin:0 0 8px">Escribe solo lo que quieres cambiar; lo que dejes vacío no se toca. Escribe «-» para borrar una lectura. Se guarda el valor anterior y el nuevo en la auditoría.</div>
+      <div class="est-nota" style="margin:0 0 8px">Cambia el valor que quieras corregir; lo que no cambies no se toca. Escribe «-» para borrar una lectura. Se guarda el valor anterior y el nuevo en la auditoría.</div>
       <div class="lec-f">${inp('ki','Km de inicio',er.kmI,0)}${inp('hi','Horómetro de inicio',er.hI,1)}${inp('kf','Km de cierre',er.kmF,0)}${inp('hf','Horómetro de cierre',er.hF,1)}</div>
       <div class="row" style="gap:8px;margin-top:12px"><button class="btn pri" data-lec="save"${S.lecSaving?' disabled':''}>Guardar corrección</button><button class="btn" data-lec="cancel">Cancelar</button></div></div>`;
   }
@@ -3557,9 +3558,10 @@ function renderLec_(){
     else if(a==='cancel'){lecP.edit='';lecP.ev={};lecP.evK='';renderLec()}
     else if(a==='save'){
       if(S.lecSaving||!lecP.edit)return;
-      const v=k=>{const i=box.querySelector('[data-ed="'+k+'"]');return i?i.value.trim():''};
-      const ki=lecNumEsc(v('ki')),hi=lecNumEsc(v('hi')),kf=lecNumEsc(v('kf')),hf=lecNumEsc(v('hf'));   // acepta 694.569 o 293.640,0 (como se ven en pantalla)
-      if(!ki&&!hi&&!kf&&!hf){toast('No escribiste ninguna lectura nueva');return}
+      const er=S.lec&&S.lec.rows.find(r=>r.id===lecP.edit);
+      const v=(k,val,d)=>{const i=box.querySelector('[data-ed="'+k+'"]'),t=i?i.value.trim():'';return t===lecIni(val,d)?'':t};   // igual al valor actual = no cambia
+      const ki=lecNumEsc(v('ki',er&&er.kmI,0)),hi=lecNumEsc(v('hi',er&&er.hI,1)),kf=lecNumEsc(v('kf',er&&er.kmF,0)),hf=lecNumEsc(v('hf',er&&er.hF,1));   // acepta 694.569 o 293.640,0 (como se ven en pantalla)
+      if(!ki&&!hi&&!kf&&!hf){toast('No cambiaste ninguna lectura');return}
       S.lecSaving=true;renderLec();
       try{await run('api_lecturaCorregir',S.pin,lecP.edit,ki,hi,kf,hf);toast('Lectura corregida');lecP.edit='';lecP.ev={};lecP.evK='';S.lecSaving=false;S.lecErr='';S.lecFail=0;await loadLec();S.mt=null}
       catch(err){S.lecSaving=false;if(/PIN/.test(msg(err))){logout();toast('PIN incorrecto');return}toast(msg(err));renderLec()}
