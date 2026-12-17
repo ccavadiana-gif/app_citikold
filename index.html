@@ -3490,6 +3490,8 @@ async function loadLec(){
   }finally{S.lecBusy=false;renderLec()}
 }
 function dibujarLec(){const falla=S.lecFail&&Date.now()-S.lecFail<90000;if((!S.lec||Date.now()-S.lec.t>300000)&&!falla)loadLec();else renderLec()}
+/* Lo escrito en «Corregir»: quita el punto de miles (694.569 → 694569; 293.640,0 → 293640.0). Un punto con 1–2 decimales (4919.5) y la coma decimal (4919,5) quedan igual. */
+const lecNumEsc=t=>{t=String(t||'').replace(/\s/g,'');return /^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(t)?t.replace(/\./g,'').replace(',','.'):t};
 function renderLec(){dibujoSeguro_('#lecBox',renderLec_,'las lecturas del tablero','data-lec="reload"')}
 /* Alertas de una jornada: valores que no cuadran con lo que se espera de un turno de 12 h */
 function lecAlertas(r){
@@ -3555,7 +3557,7 @@ function renderLec_(){
     else if(a==='save'){
       if(S.lecSaving||!lecP.edit)return;
       const v=k=>{const i=box.querySelector('[data-ed="'+k+'"]');return i?i.value.trim():''};
-      const ki=v('ki'),hi=v('hi'),kf=v('kf'),hf=v('hf');
+      const ki=lecNumEsc(v('ki')),hi=lecNumEsc(v('hi')),kf=lecNumEsc(v('kf')),hf=lecNumEsc(v('hf'));   // acepta 694.569 o 293.640,0 (como se ven en pantalla)
       if(!ki&&!hi&&!kf&&!hf){toast('No escribiste ninguna lectura nueva');return}
       S.lecSaving=true;renderLec();
       try{await run('api_lecturaCorregir',S.pin,lecP.edit,ki,hi,kf,hf);toast('Lectura corregida');lecP.edit='';S.lecSaving=false;S.lecErr='';S.lecFail=0;await loadLec();S.mt=null}
