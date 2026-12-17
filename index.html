@@ -3537,13 +3537,14 @@ function renderLec_(){
   let ed='';
   const er=p.edit&&D.rows.find(r=>r.id===p.edit);
   if(er&&adm){
-    const inp=(k,t,v,d)=>`<label>${t}<input data-ed="${k}" inputmode="decimal" autocomplete="off" placeholder="${v==null?'sin dato':lecN(v,d)}"></label>`;
+    const inp=(k,t,v,d)=>`<label>${t}<input data-ed="${k}" inputmode="decimal" autocomplete="off" value="${esc((lecP.ev||{})[k]||'')}" placeholder="${v==null?'sin dato':lecN(v,d)}"></label>`;
     ed=`<div class="card lec-ed"><h2>Corregir · ${esc(er.placa)} · ${lecDia(er.dia)} ${esc(er.turno)} · ${esc(er.chofer)}</h2>
       <div class="est-nota" style="margin:0 0 8px">Escribe solo lo que quieres cambiar; lo que dejes vacío no se toca. Escribe «-» para borrar una lectura. Se guarda el valor anterior y el nuevo en la auditoría.</div>
       <div class="lec-f">${inp('ki','Km de inicio',er.kmI,0)}${inp('hi','Horómetro de inicio',er.hI,1)}${inp('kf','Km de cierre',er.kmF,0)}${inp('hf','Horómetro de cierre',er.hF,1)}</div>
       <div class="row" style="gap:8px;margin-top:12px"><button class="btn pri" data-lec="save"${S.lecSaving?' disabled':''}>Guardar corrección</button><button class="btn" data-lec="cancel">Cancelar</button></div></div>`;
   }
   box.innerHTML=filtros+ed+tabs+tabla;
+  if(ed&&lecP.evK&&!S.lecSaving){const f=box.querySelector('[data-ed="'+lecP.evK+'"]');if(f&&document.hasFocus()){try{f.focus();const n=f.value.length;f.setSelectionRange(n,n)}catch(_){}}}
 }
 (function(){
   const box=$('#lecBox');if(!box)return;
@@ -3552,18 +3553,19 @@ function renderLec_(){
     const a=b.dataset.lec;
     if(a==='reload'){S.lecErr='';S.lecFail=0;loadLec()}
     else if(a==='vista'){lecP.vista=b.dataset.v;renderLec()}
-    else if(a==='edit'){lecP.edit=lecP.edit===b.dataset.id?'':b.dataset.id;renderLec();if(lecP.edit){const c=box.querySelector('.lec-ed');if(c&&c.scrollIntoView)c.scrollIntoView({behavior:'smooth',block:'start'})}}
-    else if(a==='cancel'){lecP.edit='';renderLec()}
+    else if(a==='edit'){lecP.edit=lecP.edit===b.dataset.id?'':b.dataset.id;lecP.ev={};lecP.evK='';renderLec();if(lecP.edit){const c=box.querySelector('.lec-ed');if(c&&c.scrollIntoView)c.scrollIntoView({behavior:'smooth',block:'start'})}}
+    else if(a==='cancel'){lecP.edit='';lecP.ev={};lecP.evK='';renderLec()}
     else if(a==='save'){
       if(S.lecSaving||!lecP.edit)return;
       const v=k=>{const i=box.querySelector('[data-ed="'+k+'"]');return i?i.value.trim():''};
       const ki=lecNumEsc(v('ki')),hi=lecNumEsc(v('hi')),kf=lecNumEsc(v('kf')),hf=lecNumEsc(v('hf'));   // acepta 694.569 o 293.640,0 (como se ven en pantalla)
       if(!ki&&!hi&&!kf&&!hf){toast('No escribiste ninguna lectura nueva');return}
       S.lecSaving=true;renderLec();
-      try{await run('api_lecturaCorregir',S.pin,lecP.edit,ki,hi,kf,hf);toast('Lectura corregida');lecP.edit='';S.lecSaving=false;S.lecErr='';S.lecFail=0;await loadLec();S.mt=null}
+      try{await run('api_lecturaCorregir',S.pin,lecP.edit,ki,hi,kf,hf);toast('Lectura corregida');lecP.edit='';lecP.ev={};lecP.evK='';S.lecSaving=false;S.lecErr='';S.lecFail=0;await loadLec();S.mt=null}
       catch(err){S.lecSaving=false;if(/PIN/.test(msg(err))){logout();toast('PIN incorrecto');return}toast(msg(err));renderLec()}
     }
   });
+  box.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.ed){(lecP.ev=lecP.ev||{})[t.dataset.ed]=t.value;lecP.evK=t.dataset.ed}});   // lo escrito sobrevive a un redibujo (volver a la pestaña, actualización automática)
   box.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.f)return;lecP[t.dataset.f]=t.value;renderLec()});
   box.addEventListener('toggle',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('lec-det'))lecP.fil=e.target.open},true);
 })();
