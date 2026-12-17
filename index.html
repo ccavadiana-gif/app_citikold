@@ -2211,6 +2211,17 @@ const soloSeccion=()=>S.rol==='gerencia'||S.rol==='jefatura'||S.rol==='mantenimi
 const soloLeer=()=>S.mode==='admin'&&S.rol==='jefatura';   // jefatura: ve todo lo suyo, no cambia nada   // sin acceso al estado de despacho: no se consulta api_adminState
 const secPesada=k=>!!(SECCIONES[k]&&SECCIONES[k].pesada);
 const secNombre=k=>(SECCIONES[k]&&SECCIONES[k].nombre)||'datos';
+/* Abrir una sección en otra pestaña: clic del scroll (o Ctrl/Cmd/Mayús + clic) en el menú.
+   La URL lleva la sección (#lec, #est…); al entrar con el PIN la pestaña nueva cae directo ahí.
+   El PIN no se guarda en el navegador: la pestaña nueva lo pide igual que siempre, y el rol del PIN manda (Jefatura sigue en solo consulta). */
+const secDeHash=()=>{let k='';try{k=decodeURIComponent(String(location.hash||'').replace(/^#\/?/,''))}catch(_){}return SECCIONES[k]?k:''};
+S.hashTab=secDeHash();
+const secUrl=k=>location.href.split('#')[0]+'#'+k;
+function secMarcaUrl(k){try{if(SECCIONES[k])history.replaceState(null,'',secUrl(k))}catch(_){}}
+function secAbrirNueva(k){if(!SECCIONES[k]||!puede(k))return false;let w=null;try{w=window.open(secUrl(k),'_blank','noopener')}catch(_){}if(!w)toast('El navegador bloqueó la pestaña nueva. Permite ventanas emergentes para esta página.');return true}
+const secBtn=e=>{const b=e.target&&e.target.closest?e.target.closest('#nav button[data-tab],#masSheet button[data-tab]'):null;return b&&SECCIONES[b.dataset.tab]&&S.mode==='admin'?b:null};
+document.addEventListener('mousedown',e=>{if(e.button===1&&secBtn(e))e.preventDefault()});   // evita el cursor de desplazamiento automático del clic del scroll
+document.addEventListener('auxclick',e=>{if(e.button!==1)return;const b=secBtn(e);if(!b)return;e.preventDefault();secAbrirNueva(b.dataset.tab)});
 
 
 /* ================================================================== */
@@ -6197,7 +6208,7 @@ document.addEventListener('click',e=>{
   else if(t.id==='filBg'||(t.closest&&t.closest('[data-fd="x"]'))){filDrawerSet(false)}
   else if(t.id==='opsM2'){S.progOpen=!S.progOpen;renderAdmin()}
   else if(t.id==='opsProgX'||t.id==='opsProgBg'){S.progOpen=false;renderAdmin()}
-  else if(t.dataset.tab){const chev=e.target.closest&&e.target.closest('.navchev');if(chev&&puede('est')){const abrir=S.tab==='est'?!document.body.classList.contains('fil-open'):true;S.filPin=abrir;S.filOff=!abrir;clearTimeout(S._ft);document.body.classList.toggle('fil-open',abrir);if(!abrir){const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#navFil'))ae.blur()}if(S.tab==='est')return}if(!puede(t.dataset.tab))return;S.masOpen=false;S.tab=t.dataset.tab;show(S.tab);if((secPesada(S.tab)&&!S.big)||!S.A||Date.now()-(S.t0||0)>8000)setCarga(true,'Cargando '+secNombre(S.tab)+'…');loadAdmin();window.scrollTo(0,0)}
+  else if(t.dataset.tab){const chev=e.target.closest&&e.target.closest('.navchev');if(chev&&puede('est')){const abrir=S.tab==='est'?!document.body.classList.contains('fil-open'):true;S.filPin=abrir;S.filOff=!abrir;clearTimeout(S._ft);document.body.classList.toggle('fil-open',abrir);if(!abrir){const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#navFil'))ae.blur()}if(S.tab==='est')return}if(!puede(t.dataset.tab))return;if((e.ctrlKey||e.metaKey||e.shiftKey)&&secBtn(e)){secAbrirNueva(t.dataset.tab);return}S.masOpen=false;S.tab=t.dataset.tab;secMarcaUrl(S.tab);show(S.tab);if((secPesada(S.tab)&&!S.big)||!S.A||Date.now()-(S.t0||0)>8000)setCarga(true,'Cargando '+secNombre(S.tab)+'…');loadAdmin();window.scrollTo(0,0)}
   else if(t.dataset.cplaca)cambiarPlaca(t.dataset.cplaca);
   else if(t.dataset.liberar)armBtn(t,'Liberar',()=>adminCall('api_release',t.dataset.liberar).then(()=>toast('Unidad y chofer liberados')));
   else if(t.dataset.auto)adminCall('api_toggleAuto',t.dataset.auto).then(r=>{if(r!==undefined)toast(r?'Modo automático activado':'Modo automático desactivado')});
@@ -6252,7 +6263,7 @@ $('#fLogin').addEventListener('submit',async e=>{
   try{
     const ac=await run('api_acceso',pin);S.pin=pin;$('#pin').value='';
     if(ac&&ac.rol==='visor'){S.mode='visor';show('visor');await loadVisor()}
-    else{S.mode='admin';S.rol=(ac&&ac.rol)||'admin';S.who=(ac&&ac.n)||'';S.tab=puede('ops')?'ops':(PERM_TABS[S.rol]||['ops'])[0];show(S.tab);setCarga(true,'Cargando '+secNombre(S.tab)+'…');await loadAdmin()}
+    else{S.mode='admin';S.rol=(ac&&ac.rol)||'admin';S.who=(ac&&ac.n)||'';S.tab=(S.hashTab&&puede(S.hashTab))?S.hashTab:puede('ops')?'ops':(PERM_TABS[S.rol]||['ops'])[0];S.hashTab='';secMarcaUrl(S.tab);show(S.tab);setCarga(true,'Cargando '+secNombre(S.tab)+'…');await loadAdmin()}
   }
   catch(err){toast(msg(err));$('#pin').value=''}
 });
