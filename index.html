@@ -982,6 +982,9 @@ td.est-ok{color:var(--ok);font-weight:600}td.est-warn{color:var(--warn);font-wei
 .msel .msel-o[hidden]{display:none!important}
 .est-fil .msel{min-width:19rem}
 #filDrawer .msel,.navfil .msel{min-width:0}
+/* en la barra de la pantalla, la lista flota encima de lo de abajo y no mueve nada */
+#estBox .est-fil .msel{position:relative}
+#estBox .est-fil .msel-p{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:40;box-shadow:0 14px 32px rgba(8,20,45,.22)}
 .msel input[type=checkbox]{min-width:0!important;width:16px!important;height:16px!important;padding:0!important;margin:0!important;flex:none;accent-color:var(--orange);-webkit-appearance:auto;appearance:auto}
 #filDrawer .msel,.navfil .msel{grid-column:1/-1}
 #filDrawer .msel-l{max-height:34vh}
