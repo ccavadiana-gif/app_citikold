@@ -962,6 +962,10 @@ table.est-t{font-variant-numeric:tabular-nums}
 td.est-ok{color:var(--ok);font-weight:600}td.est-warn{color:var(--warn);font-weight:600}td.est-bad{color:var(--bad);font-weight:600}
 .est-tip{position:fixed;z-index:60;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 22px rgba(8,43,92,.18);padding:6px 10px;font-size:12.5px;white-space:nowrap}
 .est-tip .h{color:var(--mute)}
+/* leyenda de colores del gráfico por chofer */
+.est-lg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:12.5px;font-weight:600;color:var(--ink)}
+.est-lg span{display:inline-flex;align-items:center;gap:6px}
+.est-lg i{width:12px;height:12px;border-radius:3px;flex:none}
 /* selector de varios choferes */
 .msel{display:grid;gap:4px;font-size:12px;color:var(--mute);min-width:9rem}
 .msel-b{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:9rem;padding:8px 10px;border-radius:12px;font:inherit;font-size:13px;text-align:left;color:var(--ink);background:var(--card);border:1px solid var(--line);cursor:pointer}
@@ -978,6 +982,9 @@ td.est-ok{color:var(--ok);font-weight:600}td.est-warn{color:var(--warn);font-wei
 .msel .msel-o[hidden]{display:none!important}
 .est-fil .msel{min-width:19rem}
 #filDrawer .msel,.navfil .msel{min-width:0}
+/* en la barra de la pantalla, la lista flota encima de lo de abajo y no mueve nada */
+#estBox .est-fil .msel{position:relative}
+#estBox .est-fil .msel-p{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:40;box-shadow:0 14px 32px rgba(8,20,45,.22)}
 .msel input[type=checkbox]{min-width:0!important;width:16px!important;height:16px!important;padding:0!important;margin:0!important;flex:none;accent-color:var(--orange);-webkit-appearance:auto;appearance:auto}
 #filDrawer .msel,.navfil .msel{grid-column:1/-1}
 #filDrawer .msel-l{max-height:34vh}
@@ -2381,6 +2388,26 @@ function estBars(rows,lab,tip,W,ceros){
   });
   return s+'</svg>';
 }
+const EST_COLS=['#1f3a8a','#f97316','#0d9488','#a855f7','#ca8a04','#dc2626','#0284c7','#65a30d'];
+/* barras agrupadas: una por chofer en cada día (cuando se comparan 2 o más choferes) */
+function estBarsGrupo(rows,names,lab,tip,W){
+  if(!rows.length)return'<div class="empty">Sin viajes con estos filtros</div>';
+  const H=220,B=28,T=22,R=6,L=38,max=Math.max(1,...rows.flatMap(d=>d.v)),st=estStep(max),top=Math.ceil(max/st)*st,y=v=>H-B-(H-B-T)*v/top;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Viajes por chofer">`;
+  for(let v=0;v<=top;v+=st)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)}" dy=".32em" text-anchor="end" class="est-ax">${estF(v)}</text>`;
+  const bw=(W-L-R)/rows.length,every=Math.max(1,Math.ceil(rows.length/Math.max(1,Math.floor((W-L)/42)))),n=names.length,w=bw*.8/n;
+  rows.forEach((d,i)=>{
+    const x0=L+i*bw+bw*.1;
+    d.v.forEach((v,j)=>{
+      const x=x0+j*w;
+      s+=`<rect x="${x}" y="${y(v)}" width="${Math.max(1,w-1)}" height="${Math.max(1,H-B-y(v))}" rx="2" fill="${EST_COLS[j%EST_COLS.length]}" data-tip="${esc(tip(d.dia))}\n${esc(names[j])}: ${estF(v)} viajes"/>`;
+      const nv=estF(v);
+      if(v&&w>=nv.length*6+2)s+=`<text x="${x+(w-1)/2}" y="${y(v)-5}" text-anchor="middle" class="est-val sm">${nv}</text>`;
+    });
+    if(i%every===0)s+=`<text x="${x0+bw*.4}" y="${H-8}" text-anchor="middle" class="est-ax">${esc(lab(d.dia))}</text>`;
+  });
+  return s+'</svg>';
+}
 /* Tiempos por tramo del viaje, con las marcaciones del chofer:
    Carga = llegada a carga → salida de carga (incluye la espera antes de cargar) · Recorrido = salida de carga → llegada a descarga · Descarga = llegada a descarga → salida de descarga (incluye la espera antes de descargar) */
 const EST_TR=[['car','Carga','var(--estp)'],['tra','Recorrido','var(--esto)'],['des','Descarga','var(--est3,#2a9d8f)']];
@@ -2752,8 +2779,15 @@ function renderEst_(){
     // todos los días del rango, también los que no tuvieron viajes (salen con 0)
     const byD=estGroup(sel,r=>r.dia_op),ds=[...byD.keys()].sort(),diasR=[];
     if(ds.length)for(let t=Date.parse(ds[0]+'T12:00:00Z'),fin=Date.parse(ds[ds.length-1]+'T12:00:00Z');t<=fin;t+=864e5)diasR.push(new Date(t).toISOString().slice(0,10));
-    chart=estBars(diasR.map(dia=>({dia,viajes:(byD.get(dia)||[]).length})),d=>estFd(d).slice(0,5),estFd,Wfull,true);
-    hTit='Viajes por día';hNota='Un turno nocturno cuenta en el día en que empieza';
+    const nomC=p.chofer&&p.chofer.length>=2?[...p.chofer].sort():null;
+    if(nomC){
+      chart=estBarsGrupo(diasR.map(dia=>({dia,v:nomC.map(c=>(byD.get(dia)||[]).filter(r=>r.chofer===c).length)})),nomC,d=>estFd(d).slice(0,5),estFd,Wfull)
+        +`<div class="est-lg">${nomC.map((c,j)=>`<span><i style="background:${EST_COLS[j%EST_COLS.length]}"></i>${esc(c)} · ${estF(sel.filter(r=>r.chofer===c).length)} viajes</span>`).join('')}</div>`;
+      hTit='Viajes por día, por chofer';hNota='Una barra por chofer en cada día, del color que indica la leyenda. Un turno nocturno cuenta en el día en que empieza';
+    }else{
+      chart=estBars(diasR.map(dia=>({dia,viajes:(byD.get(dia)||[]).length})),d=>estFd(d).slice(0,5),estFd,Wfull,true);
+      hTit='Viajes por día';hNota='Un turno nocturno cuenta en el día en que empieza';
+    }
   }
 
   // tendencia y comparativo mensual
