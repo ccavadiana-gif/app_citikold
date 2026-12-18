@@ -962,6 +962,32 @@ table.est-t{font-variant-numeric:tabular-nums}
 td.est-ok{color:var(--ok);font-weight:600}td.est-warn{color:var(--warn);font-weight:600}td.est-bad{color:var(--bad);font-weight:600}
 .est-tip{position:fixed;z-index:60;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 22px rgba(8,43,92,.18);padding:6px 10px;font-size:12.5px;white-space:nowrap}
 .est-tip .h{color:var(--mute)}
+/* selector de varios choferes */
+.msel{display:grid;gap:4px;font-size:12px;color:var(--mute);min-width:9rem}
+.msel-b{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:9rem;padding:8px 10px;border-radius:12px;font:inherit;font-size:13px;text-align:left;color:var(--ink);background:var(--card);border:1px solid var(--line);cursor:pointer}
+.msel-b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msel-b svg{width:14px;height:14px;flex:none;transition:transform .15s}
+.msel.open .msel-b svg{transform:rotate(180deg)}
+.msel-p{display:grid;gap:6px;padding:8px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.msel .msel-q{min-width:0;width:100%;box-sizing:border-box}
+.msel-a{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px}
+.msel-l{max-height:200px;overflow-y:auto;display:grid;gap:1px;overscroll-behavior:contain}
+.msel .msel-o{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;margin:0!important;padding:6px!important;border-radius:8px;font-size:12.5px!important;font-weight:600!important;line-height:1.25;letter-spacing:0!important;text-transform:none!important;color:var(--ink)!important;cursor:pointer}
+.msel .msel-o span{text-align:left}
+.msel .msel-o:hover{background:rgba(0,0,0,.05)}
+.msel .msel-o[hidden]{display:none!important}
+.est-fil .msel{min-width:19rem}
+#filDrawer .msel,.navfil .msel{min-width:0}
+.msel input[type=checkbox]{min-width:0!important;width:16px!important;height:16px!important;padding:0!important;margin:0!important;flex:none;accent-color:var(--orange);-webkit-appearance:auto;appearance:auto}
+#filDrawer .msel,.navfil .msel{grid-column:1/-1}
+#filDrawer .msel-l{max-height:34vh}
+.navfil .msel{font-size:10px;gap:2px;font-weight:700;color:rgba(255,255,255,.66)}
+.navfil .msel-b,.navfil .msel-p{color:#fff;background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2)}
+.navfil .msel-b{padding:4px 6px;font-size:11px;border-radius:9px}
+.navfil .msel .msel-o{color:#fff!important;font-size:11px!important;padding:4px!important}
+.navfil .msel .msel-o:hover{background:rgba(255,255,255,.12)}
+.navfil .msel-l{max-height:170px}
+.navfil .msel-a .btn{padding:3px 8px}
 @media(max-width:700px){.est-k b{font-size:26px}.est-fil input,.est-fil select{min-width:7.5rem}}
 
 .lec{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 6px}
@@ -1085,7 +1111,7 @@ button.rc-del svg{width:17px;height:17px}button.rc-del:hover{background:var(--ba
  .navfil .btn.pri{background:var(--orange);border-color:transparent}
  /* filtros de Estadísticas: pequeños y solo al pasar el puntero por el botón (o al usarlos) */
  body.adm nav .navfil{gap:5px 6px;padding:0 8px;margin-top:0;margin-bottom:0;border-radius:14px;max-height:0;opacity:0;overflow:hidden;border-width:0;pointer-events:none;transition:none;animation:none;flex:none}
- body.adm.fil-open nav .navfil{max-height:420px;opacity:1;padding:10px 8px 8px;margin-top:0;margin-bottom:6px;border-width:1px;pointer-events:auto}
+ body.adm.fil-open nav .navfil{max-height:680px;opacity:1;padding:10px 8px 8px;margin-top:0;margin-bottom:6px;border-width:1px;pointer-events:auto}
  body.adm nav .navfil label{font-size:10px;gap:2px}
  body.adm nav .navfil input,body.adm nav .navfil select{padding:4px 6px;font-size:11px;border-radius:9px}
  body.adm nav .navfil input[type=date]{font-size:10px;padding:4px 3px}
@@ -2236,7 +2262,7 @@ document.addEventListener('auxclick',e=>{if(e.button!==1)return;const b=secBtn(e
 /* propia app (+ el historial del formulario anterior, si se conecta) */
 /* ================================================================== */
 const EST_H=11,EST_VPH=2,EST_TURNO=22,EST_CICLO=30,EST_MIN=18;
-const estP={};   // filtros en memoria: desde, hasta, semana, turno, placa, chofer, vivo, hist
+const estP={};   // filtros en memoria: desde, hasta, semana, turno, placa, chofer (lista de nombres; null = todos), vivo, hist
 const estUp=s=>String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().trim();
 const estMn=s=>{const p=String(s||'').split(':');return p.length<2||p[0]===''?NaN:+p[0]*60+ +p[1]};
 const estDur=(a,b)=>(estMn(b)-estMn(a)+1440)%1440;
@@ -2391,7 +2417,7 @@ function estTramosHtml(sel,p,W){
   const rows=sel.filter(r=>r.t_ok),fuera=sel.length-rows.length;
   const avg=(a,k)=>a.length?a.reduce((s,r)=>s+r[k],0)/a.length:0;
   const agg=a=>({n:a.length,car:avg(a,'t_car'),tra:avg(a,'t_tra'),des:avg(a,'t_des'),ec:avg(a,'t_ec'),ed:avg(a,'t_ed')});
-  const ver=['dia','chofer','placa','ruta'].includes(p.tramoVer)?p.tramoVer:(p.chofer?'dia':'chofer');
+  const ver=['dia','chofer','placa','ruta'].includes(p.tramoVer)?p.tramoVer:(p.chofer&&p.chofer.length===1?'dia':'chofer');
   const T=agg(rows),sum=T.car+T.tra+T.des;
   let g;
   if(ver==='dia'){
@@ -2491,6 +2517,23 @@ const estSc=(t,v,tag,nota,e,prog,ic)=>{
   const pr=(prog==null||!isFinite(prog))?null:Math.max(0,Math.min(1,prog));
   return `<div class="sc${e?' '+e:''}"><span class="sc-bar"></span><div class="sc-h"><span class="sc-i"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${SC_IC[ic]||''}</svg></span><h3>${t}</h3></div><div class="sc-v">${v}</div>${pr==null?'':`<div class="sc-p"><i style="width:${Math.round(pr*100)}%"></i></div>`}${tag?`<span class="sc-t">${tag}</span>`:''}<div class="sc-n">${nota}</div></div>`;
 };
+const estChOk=(p,r)=>!p.chofer||!p.chofer.length||p.chofer.includes(r.chofer);
+const estQn=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+/* selector de varios choferes: botón + lista con casillas y buscador (dentro del flujo, sirve en barra, menú y cajón) */
+const estMsel=(vals,cur,abierto)=>{
+  const sel=Array.isArray(cur)?cur:[];
+  const txt=!sel.length?'Todos':sel.length===1?sel[0]:sel.length+' choferes';
+  return`<div class="msel${abierto?' open':''}"><span class="msel-t">Chofer</span>
+  <button type="button" class="msel-b" data-act="chtog" data-f="chbtn" aria-expanded="${abierto?'true':'false'}" aria-haspopup="listbox"><span>${esc(txt)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  ${abierto?`<div class="msel-p"><input type="search" class="msel-q" data-f="chq" placeholder="Buscar chofer…" autocomplete="off" aria-label="Buscar chofer">
+    <div class="msel-a"><button type="button" class="btn sm" data-act="chall"${sel.length?'':' disabled'}>Todos</button><span>${sel.length?sel.length+(sel.length===1?' elegido':' elegidos'):'Marca uno o más para comparar'}</span></div>
+    <div class="msel-l" role="listbox" aria-multiselectable="true">${vals.map(v=>`<label class="msel-o"><input type="checkbox" data-mchk="1" value="${esc(v)}"${sel.includes(v)?' checked':''}><span>${esc(v)}</span></label>`).join('')}</div></div>`:''}</div>`;
+};
+function estMselFiltra(){
+  const q=estQn(estP.chQ);
+  document.querySelectorAll('.msel-q').forEach(i=>{if(i.value!==(estP.chQ||''))i.value=estP.chQ||''});
+  document.querySelectorAll('.msel-o').forEach(o=>{o.hidden=!!q&&!estQn(o.textContent).includes(q)});
+}
 const estSelect=(f,todas,vals,cur,dis)=>`<select data-f="${f}"${dis?' disabled':''}><option value="">${todas}</option>${vals.map(v=>{const[val,txt]=Array.isArray(v)?v:[v,v];return`<option value="${esc(val)}"${val===cur?' selected':''}>${esc(txt)}</option>`}).join('')}</select>`;
 
 /* ---------- carga y dibujo de la sección ---------- */
@@ -2560,7 +2603,7 @@ function estFacPedir(){
     .catch(e=>{S.estFacErr=msg(e)}).finally(()=>{S.estFacBusy=false;renderSem()});
 }
 function estSemCmpHtml(all,p,ult){
-  const bs=all.filter(r=>(!p.placa||r.placa===p.placa)&&(!p.chofer||r.chofer===p.chofer)&&(!p.turno||r.turno===p.turno));
+  const bs=all.filter(r=>(!p.placa||r.placa===p.placa)&&estChOk(p,r)&&(!p.turno||r.turno===p.turno));
   const porSem=estGroup(bs,r=>r.sk),y0=all.length?estSem(all.map(r=>r.dia_op).sort().pop()).y:new Date().getFullYear();
   const keys=new Set(all.map(r=>r.sk));
   if(S.fac)S.fac.rows.forEach(r=>keys.add(y0+'-'+String(r.semana).padStart(2,'0')));
@@ -2656,7 +2699,7 @@ function renderEst_(){
   const dias=all.map(r=>r.dia_op).sort(),ult=dias[dias.length-1]||'';
   const SH=vivo?estTurnoActual():null;
   const sel=all.filter(r=>(vivo?(r.dia_op===SH.dia&&r.turno===SH.turno):(hist||((!p.desde||r.dia_op>=p.desde)&&(!p.hasta||r.dia_op<=p.hasta))))&&
-    (!p.placa||r.placa===p.placa)&&(!p.chofer||r.chofer===p.chofer)&&(vivo||((!p.turno||r.turno===p.turno)&&(hist||!p.semana||r.sk===p.semana))));
+    (!p.placa||r.placa===p.placa)&&estChOk(p,r)&&(vivo||((!p.turno||r.turno===p.turno)&&(hist||!p.semana||r.sk===p.semana))));
   const cw=box.clientWidth||900,Wfull=Math.max(280,cw-40),Whalf=cw>760?Math.max(280,(cw-16)/2-40):Wfull;
   const last=all.reduce((m,r)=>(r.dia+' '+r.hora>m.k?{k:r.dia+' '+r.hora,r}:m),{k:'',r:null}).r;
   const ultReg=last?'Último registro: '+estFd(last.dia).slice(0,5)+' '+last.hora+'.':'';
@@ -2728,7 +2771,7 @@ function renderEst_(){
     const pts=ms.map(x=>({semana:x.mes,lbl:estMesCorto(x.ym),viajes:x.viajes,ciclo:x.ciclo,demora:x.demora}));
     tend=[estLine(pts,r=>r.ciclo,v=>String(Math.round(v)),EST_CICLO,null,'var(--estp)',null,Whalf,' min',true),estLine(pts,r=>r.demora,estP0,null,[0,1],'var(--esto)',null,Whalf,' con demora')];
   }else if(!vivo){
-    const bs=all.filter(r=>(!p.placa||r.placa===p.placa)&&(!p.chofer||r.chofer===p.chofer)&&(!p.turno||r.turno===p.turno));
+    const bs=all.filter(r=>(!p.placa||r.placa===p.placa)&&estChOk(p,r)&&(!p.turno||r.turno===p.turno));
     const wk=[...estGroup(bs,r=>r.sk)].map(([k,a])=>({k,semana:a[0].sl,lbl:a[0].sl.replace('Semana ','S'),d:a.map(r=>r.dia_op).sort()[0],viajes:a.length,ciclo:estTmed(a),demora:estPdem(a)})).sort((a,b)=>a.d<b.d?-1:1);
     tend=[estLine(wk,r=>r.ciclo,v=>String(Math.round(v)),EST_CICLO,null,'var(--estp)',p.semana&&semFirst.get(p.semana)?semFirst.get(p.semana).l:null,Whalf,' min',true),estLine(wk,r=>r.demora,estP0,null,[0,1],'var(--esto)',p.semana&&semFirst.get(p.semana)?semFirst.get(p.semana).l:null,Whalf,' con demora')];
   }
@@ -2741,7 +2784,7 @@ function renderEst_(){
     return{chofer,viajes:a.length,turnos:u?u.turnos:0,viajes_turno:u?u.viajes_turno:0,vph:u?u.vph:0,sin:!u,faltan_turno:u?u.faltan_turno:0,mediana_min:estTmed(a),retorno_med:estRmed(a),pct_demora:estPdem(a)};
   }).sort((a,b)=>b.viajes-a.viajes);
   const tipos=[...estGroup(sel,r=>r.tipo)].map(([tipo,a])=>({tipo,viajes:a.length,pct:a.length/(sel.length||1),mediana_min:estTmed(a)})).sort((a,b)=>b.viajes-a.viajes);
-  const parSel=(S.est.par||[]).filter(r=>(vivo?(r.dia_op===SH.dia&&r.turno===SH.turno):(hist||((!p.desde||r.dia_op>=p.desde)&&(!p.hasta||r.dia_op<=p.hasta))))&&(!p.placa||r.placa===p.placa)&&(!p.chofer||r.chofer===p.chofer)&&(vivo||((!p.turno||r.turno===p.turno)&&(hist||!p.semana||r.sk===p.semana))));
+  const parSel=(S.est.par||[]).filter(r=>(vivo?(r.dia_op===SH.dia&&r.turno===SH.turno):(hist||((!p.desde||r.dia_op>=p.desde)&&(!p.hasta||r.dia_op<=p.hasta))))&&(!p.placa||r.placa===p.placa)&&estChOk(p,r)&&(vivo||((!p.turno||r.turno===p.turno)&&(hist||!p.semana||r.sk===p.semana))));
   const parTot=parSel.reduce((a,r)=>a+r.min,0);
   const propias=[...estGroup(parSel,r=>r.motivo)].map(([motivo,a])=>{const m=a.reduce((t,r)=>t+r.min,0);return{motivo,paradas:a.length,min:m,prom:m/a.length,pct:m/(parTot||1)}}).sort((a,b)=>b.min-a.min);
   const causas=[...estGroup(sel.filter(r=>r.causa!=='Sin novedad'&&r.causa!=='Sin observación'),r=>r.causa)].map(([causa,a])=>({causa,viajes:a.length,pct:a.length/(sel.length||1)})).sort((a,b)=>b.viajes-a.viajes);
@@ -2779,13 +2822,15 @@ function renderEst_(){
     <label>Semana${estSelect('semana','Todas',semOpts,p.semana,vivo||hist)}</label>
     ${soloLeer()?'':`<label>Turno${estSelect('turno','Todos',uniq('turno'),p.turno,vivo)}</label>`}
     <label>Placa${estSelect('placa','Todas',uniq('placa'),p.placa)}</label>
-    <label>Chofer${estSelect('chofer','Todos',uniq('chofer'),p.chofer)}</label>
+    ${estMsel(uniq('chofer'),p.chofer,!!p.chAbierto)}
     <button class="btn sm" data-act="reset">Limpiar filtros</button>
   `;
   S.estFilHtml='<h3>FILTROS</h3>'+filInner;
   // enfocar de nuevo el campo que se estaba usando
   const wlSc=(box.querySelector('.wl-box')||{}).scrollTop||0;
   const ae=document.activeElement,foco=ae&&(box.contains(ae)||(ae.closest&&ae.closest('#navFil,#filDrawer')))?ae.dataset.f:null;
+  const mlSc=[...document.querySelectorAll('.msel-l')].reduce((m,e)=>Math.max(m,e.scrollTop),0);
+  const focoCh=ae&&ae.dataset&&ae.dataset.mchk&&ae.closest?{v:ae.value,c:ae.closest('#filDrawer')?'#filDrawer':ae.closest('#navFil')?'#navFil':'#estBox'}:null;
 const PAN={
     res:()=>`<div class="sc-grid s2">
     ${estSc('Viajes',estF(sel.length),'','Movimientos registrados con los filtros actuales','',null,'route')}
@@ -2817,9 +2862,11 @@ const PAN={
 ${filInner}  </div>
   <div class="est-tabs" role="tablist">${TABS.map(([k,t])=>`<button type="button" role="tab" aria-selected="${k===tab}" class="${k===tab?'on':''}" data-act="tab" data-t="${k}">${t}</button>`).join('')}</div>
   <div class="est-panel" role="tabpanel">${PAN[tab]()}</div>
-  <p class="est-nota">${origen}El ciclo se mide del inicio de un viaje al inicio del siguiente de la misma unidad, en el mismo turno y sin paradas ni relevos en medio; el último viaje del turno no tiene ciclo. El retorno es el ciclo menos la duración del viaje: de la salida de descarga al inicio del siguiente viaje de la misma unidad (a minuto, puede variar ±1 min). ${vivo?'El turno en curso se toma de la hora de Ecuador: diurno de 7:00 a 19:00 y nocturno de 19:00 a 7:00. ':'El día operativo más reciente (en curso) no entra en los viajes por hora ni en los faltantes. Con filtro de chofer, cada placa solo cuenta los viajes de ese chofer. '}${hist?'Modo histórico: junta todos los viajes y compara mes contra mes; ignora los filtros de fecha y de semana. ':''}El tipo de movimiento sale de origen y destino.</p>`;
+  <p class="est-nota">${origen}El ciclo se mide del inicio de un viaje al inicio del siguiente de la misma unidad, en el mismo turno y sin paradas ni relevos en medio; el último viaje del turno no tiene ciclo. El retorno es el ciclo menos la duración del viaje: de la salida de descarga al inicio del siguiente viaje de la misma unidad (a minuto, puede variar ±1 min). ${vivo?'El turno en curso se toma de la hora de Ecuador: diurno de 7:00 a 19:00 y nocturno de 19:00 a 7:00. ':'El día operativo más reciente (en curso) no entra en los viajes por hora ni en los faltantes. Con filtro de chofer, cada placa solo cuenta los viajes de los choferes elegidos (puedes marcar varios para compararlos). '}${hist?'Modo histórico: junta todos los viajes y compara mes contra mes; ignora los filtros de fecha y de semana. ':''}El tipo de movimiento sale de origen y destino.</p>`;
   const wlB=box.querySelector('.wl-box');if(wlB&&wlSc)wlB.scrollTop=wlSc;
   pintaFiltrosEst();
+  document.querySelectorAll('.msel-l').forEach(e=>{e.scrollTop=mlSc});estMselFiltra();
+  if(focoCh){const el=[...document.querySelectorAll(focoCh.c+' [data-mchk]')].find(x=>x.value===focoCh.v);if(el)el.focus({preventScroll:true})}
   if(foco){const el=document.querySelector('#filDrawer [data-f="'+foco+'"]')||document.querySelector('#navFil [data-f="'+foco+'"]')||box.querySelector('[data-f="'+foco+'"]');if(el)el.focus()}
 }
 
@@ -3120,12 +3167,14 @@ function renderFac_(){
 (function(){   // eventos de Estadísticas (una sola vez)
   const box=$('#estBox');if(!box)return;
   let tip=$('#estTip');if(!tip){tip=document.createElement('div');tip.id='estTip';tip.className='est-tip';tip.hidden=true;document.body.appendChild(tip)}
-  const onChange=e=>{if(e.target.dataset&&e.target.dataset.cmpsem!==undefined){ccCargar(e.target.value).then(()=>renderEst());renderEst();return}const f=e.target.dataset&&e.target.dataset.f;if(!f)return;estP[f]=e.target.value||null;renderEst()};
+  const onChange=e=>{if(e.target.dataset&&e.target.dataset.cmpsem!==undefined){ccCargar(e.target.value).then(()=>renderEst());renderEst();return}const t=e.target;if(t.dataset&&t.dataset.mchk){const c=new Set(estP.chofer||[]);if(t.checked)c.add(t.value);else c.delete(t.value);estP.chofer=c.size?[...c]:null;renderEst();return}if(t.classList&&t.classList.contains('msel-q'))return;const f=e.target.dataset&&e.target.dataset.f;if(!f)return;estP[f]=e.target.value||null;renderEst()};
   const onClick=e=>{
     const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
     if(a==='vivo'){estP.vivo=estP.vivo?null:'1';estP.hist=null}
     else if(a==='hist'){estP.hist=estP.hist?null:'1';estP.vivo=null}
     else if(a==='tab'){estP.tab=b.dataset.t}
+    else if(a==='chtog'){estP.chAbierto=!estP.chAbierto}
+    else if(a==='chall'){estP.chofer=null}
     else if(a==='reset'){['desde','hasta','semana','turno','placa','chofer'].forEach(k=>estP[k]=null)}
     else if(a==='reload'){S.estErr='';S.estFail=0;loadEst();return}
     else if(a==='cmpcarga'){ccCargar('').then(()=>renderEst());renderEst();return}
@@ -3150,6 +3199,9 @@ function renderFac_(){
     nv.addEventListener('click',e=>{const g=e.target.closest('.grp[data-grp]');if(g)tg(g.dataset.grp)});
     nv.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.grp[data-grp]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tg(g.dataset.grp)}});
     nv.addEventListener('change',e=>{if(e.target.closest('#navFil'))onChange(e)});nv.addEventListener('click',e=>{if(e.target.closest('#navFil'))onClick(e)})}
+  document.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('msel-q')){estP.chQ=t.value;estMselFiltra()}});
+  document.addEventListener('click',e=>{if(!estP.chAbierto)return;if((e.composedPath?e.composedPath():[]).some(n=>n.classList&&n.classList.contains('msel')))return;estP.chAbierto=false;if(S.tab==='est'&&S.est)renderEst()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&estP.chAbierto){estP.chAbierto=false;if(S.tab==='est'&&S.est)renderEst()}});
   document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#filDrawer'))onChange(e)});document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#filDrawer'))onClick(e)})
   const mover=e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.hidden=true;return}
     tip.innerHTML=t.getAttribute('data-tip').split('\n').map((x,i)=>`<div${i?'':' class="h"'}>${esc(x)}</div>`).join('');tip.hidden=false;
