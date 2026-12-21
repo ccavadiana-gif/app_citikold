@@ -14,8 +14,8 @@
 <title>Coordinación de operaciones</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--estp:#082b5c;--esto:#f36f21;--navy:#082b5c;--blue:#124b9b;--orange:#f36f21;--orangesoft:#fff0e7;--bg:#f2f6fb;--card:#fff;--ink:#162037;--mute:#6b7689;--line:#e1e7f0;--acc:#1769c2;--accink:#fff;--ok:#157a43;--warn:#9a6700;--bad:#b42318;--okbg:#e4f4ea;--warnbg:#fdf1d6;--badbg:#fbe8e5;--seg:#d5dae1}
-@media(prefers-color-scheme:dark){:root{--estp:#8fb4f0;--orangesoft:#2d1d12;--bg:#0b1220;--card:#121a2b;--ink:#e8ecf4;--mute:#93a0b5;--line:#233049;--acc:#4c9aff;--accink:#06101c;--ok:#4cc27f;--warn:#e0a84a;--bad:#f0806f;--okbg:#12281b;--warnbg:#2a2211;--badbg:#2d1714;--seg:#2c3440}}
+:root{--al:#6d28d9;--albg:#f5efff;--alsoft:#e6d9fb;--estp:#082b5c;--esto:#f36f21;--navy:#082b5c;--blue:#124b9b;--orange:#f36f21;--orangesoft:#fff0e7;--bg:#f2f6fb;--card:#fff;--ink:#162037;--mute:#6b7689;--line:#e1e7f0;--acc:#1769c2;--accink:#fff;--ok:#157a43;--warn:#9a6700;--bad:#b42318;--okbg:#e4f4ea;--warnbg:#fdf1d6;--badbg:#fbe8e5;--seg:#d5dae1}
+@media(prefers-color-scheme:dark){:root{--al:#b794f6;--albg:#1c1530;--alsoft:#2e2250;--estp:#8fb4f0;--orangesoft:#2d1d12;--bg:#0b1220;--card:#121a2b;--ink:#e8ecf4;--mute:#93a0b5;--line:#233049;--acc:#4c9aff;--accink:#06101c;--ok:#4cc27f;--warn:#e0a84a;--bad:#f0806f;--okbg:#12281b;--warnbg:#2a2211;--badbg:#2d1714;--seg:#2c3440}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);line-height:1.45}
@@ -1010,6 +1010,14 @@ td.est-ok{color:var(--ok);font-weight:600}td.est-warn{color:var(--warn);font-wei
 .mt-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 3px 0 6px;vertical-align:baseline}
 table.est-t tr.tot td{font-weight:650;border-top:2px solid var(--line)}
 
+.card.al-card{background:var(--albg);border:1px solid var(--al);border-left:8px solid var(--al)}
+.al-card h2{color:var(--al)}
+.al-tag{display:inline-block;margin-left:10px;padding:3px 9px;border-radius:999px;background:var(--al);color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;vertical-align:middle}
+.al-card .est-t th{background:var(--alsoft);color:var(--al)}
+.al-card .est-t td{background:transparent}
+.al-card details>summary{color:var(--al)}
+.cc-drop.al-drop{border-color:var(--al);background:var(--albg)}
+.cc-drop.al-drop b{color:var(--al)}
 .cc-drop{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px dashed var(--line);border-radius:14px;padding:26px 14px;text-align:center;cursor:pointer;background:var(--bg)}
 .cc-drop b{font-size:15px}.cc-drop span{font-size:12.5px;color:var(--mute)}.cc-drop:hover{border-color:var(--acc)}.cc-drop.busy{opacity:.6;pointer-events:none}.cc-sem{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute)}.cc-sem select{width:auto;min-width:0}
 
@@ -3963,7 +3971,7 @@ function alHtml(AL,fd){
   const motivos=Object.keys(AL.mot).sort((a,b)=>AL.mot[b]-AL.mot[a]).map(k=>`<div class="mute" style="font-size:12.5px">${esc(k)}: ${mtN(AL.mot[k])}</div>`).join('');
   const filas=a=>a.map(r=>`<tr><td class="mono" style="text-align:left">${esc(r[0])}</td><td>${esc(fd(r[1]))}</td><td>${esc(r[2]||'—')}</td><td style="text-align:left">${esc(r[4])}</td><td>${r[3]==='reconocido'?usd(+r[5]||0):'—'}</td></tr>`).join('');
   const ok=AL.rec.concat(AL.pag);
-  return`<section class="card"><h2>Alcance de TPG a tus reclamos</h2><div class="est-nota">Respuesta de TPG a los viajes reclamados (${esc(AL.archivos.join(', ')||'archivo cargado')}). TPG paga por hora y no por viaje: el valor sale del archivo, no de multiplicar viajes por la tarifa.</div>
+  return`<section class="card al-card"><h2>Alcance de TPG a tus reclamos<span class="al-tag">Respuesta de TPG</span></h2><div class="est-nota">Respuesta de TPG a los viajes reclamados (${esc(AL.archivos.join(', ')||'archivo cargado')}). TPG paga por hora y no por viaje: el valor sale del archivo, no de multiplicar viajes por la tarifa.</div>
     <div class="scroll"><table class="est-t"><thead><tr><th>Resultado</th><th>Viajes</th><th>Detalle</th></tr></thead><tbody>
     <tr><td style="text-align:left">Reclamados</td><td>${mtN(AL.rec.length+AL.pag.length+AL.rech.length)}</td><td></td></tr>
     <tr><td style="text-align:left"><b>Reconocidos por TPG</b></td>${'<td class="est-ok">'+mtN(AL.rec.length)+'</td>'}<td style="text-align:left"><b>${usd(AL.usd)}</b> a facturar</td></tr>
