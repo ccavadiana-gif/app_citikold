@@ -2290,7 +2290,7 @@ function estCausa(o){
 }
 function estTipo(o,d){
   const T=/^T[1-4]$/;
-  return d==='R8'&&(o==='MUELLE'||o==='MUELLE A'||o==='T1')?'Napotec':
+  return d==='R8'&&(o==='MUELLE'||o==='MUELLE A'||o==='T1')?'Naportec':
     (o==='MUELLE'&&(d==='MUELLE'||d==='T1'))||(o==='T1'&&d==='MUELLE')?'Porteo':
     o===d&&T.test(o)?'Movimiento interno':
     (o==='MUELLE'&&T.test(d))||(d==='MUELLE'&&T.test(o))||(T.test(o)&&T.test(d))?'Traslado':'Novedad';
@@ -2878,7 +2878,7 @@ const PAN={
     <div class="est-g2"><div><div class="est-sub2">Ciclo mediano por viaje, en minutos. Línea punteada: meta de 30</div>${tend[0]}</div><div><div class="est-sub2">Viajes con demora, como parte del total</div>${tend[1]}</div></div></section>`}`,
     tie:()=>`
   ${estTramosHtml(sel,p,Wfull)}
-  <section class="card"><h2>Tipo de movimiento</h2><div class="est-nota">Porteo: muelle y T1. Traslado: muelle o T1 con T2, T3 y T4, y entre terminales. Movimiento interno: mismo terminal de origen y destino. Napotec: muelle o T1 hacia R8. Novedad: cualquier otra combinación</div>${estTbl(['Tipo','Viajes','% del total','Ciclo mediano'],tipos,[['tipo',s=>s],['viajes',estF],['pct',estPf],['mediana_min',estMin]])}</section>`,
+  <section class="card"><h2>Tipo de movimiento</h2><div class="est-nota">Porteo: muelle y T1. Traslado: muelle o T1 con T2, T3 y T4, y entre terminales. Movimiento interno: mismo terminal de origen y destino. Naportec: muelle o T1 hacia R8. Novedad: cualquier otra combinación</div>${estTbl(['Tipo','Viajes','% del total','Ciclo mediano'],tipos,[['tipo',s=>s],['viajes',estF],['pct',estPf],['mediana_min',estMin]])}</section>`,
     ren:()=>`${vivo?'':`<section class="card"><h2>Por turno</h2><div class="est-nota">Diurno frente a nocturno</div>${estTbl(['Turno','Viajes','Ciclo mediano','Con demora'],grupo('turno',(a,b)=>b.viajes-a.viajes),CG)}</section>`}
   <section class="card"><h2>Avance frente a la meta, por placa</h2><div class="est-nota">${vivo?'Esperado ahora = 2 viajes por cada hora transcurrida. Faltan al cierre = 22 menos los viajes de hoy':'Meta: 22 viajes por turno (2 por hora en 11 horas). Faltan = 22 menos el promedio de viajes por turno'}</div>${estTbl(HP,placas,CP)}</section>
   <section class="card"><h2>Por chofer</h2><div class="est-nota">${vivo?'Ordenado por viajes, en el turno en curso':'Ordenado por viajes. Turnos, viajes por turno y faltantes cuentan solo turnos completos de cada chofer, contra la meta de 22'}</div>${estTbl(HC,choferes,CC)}</section>`,
