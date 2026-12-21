@@ -3580,6 +3580,88 @@ function dibujarLec(){const falla=S.lecFail&&Date.now()-S.lecFail<90000;if((!S.l
 /* Lo escrito en «Corregir»: quita el punto de miles (694.569 → 694569; 293.640,0 → 293640.0). Un punto con 1–2 decimales (4919.5) y la coma decimal (4919,5) quedan igual. */
 const lecIni=(v,d)=>v==null?'':d?(Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toFixed(d).replace('.',','):String(Math.round(v));   // valor actual como texto editable, sin puntos de miles (694569 · 293640,0)
 const lecNumEsc=t=>{t=String(t||'').replace(/\s/g,'');return /^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(t)?t.replace(/\./g,'').replace(',','.'):t};
+/* Reporte de km y horas de motor por unidad y por semana (Excel). Se arma en el navegador con las lecturas ya cargadas (hasta 60 días); no cambia nada en la base.
+   Una lectura entra al reporte solo si es coherente con la lectura de referencia de la unidad (la más reciente que otra lectura respalda): km hasta 300 + 200 por día de distancia, horómetro hasta 24 + 24 por día.
+   Lo demás (tipeos como 477719 por 437719, o un horómetro sin punto decimal) queda en la hoja «Lecturas» como excluido y se corrige en esta misma sección. */
+const lecFEc=ms=>new Date(ms-5*36e5).toISOString().slice(0,10);   // fecha de Guayaquil (UTC-5, sin horario de verano)
+const lecLunes=f=>{const d=new Date(f+'T00:00:00Z');return new Date(d.getTime()-((d.getUTCDay()+6)%7)*864e5).toISOString().slice(0,10)};
+const lecSumaD=(f,n)=>new Date(new Date(f+'T00:00:00Z').getTime()+n*864e5).toISOString().slice(0,10);
+const lecDMA=f=>f?f.slice(8)+'/'+f.slice(5,7)+'/'+f.slice(0,4):'';
+function lecReporteDatos(rows){
+  const L=[];
+  rows.forEach(r=>{if(!r.placa)return;
+    if((r.kmI!=null||r.hI!=null)&&r.ini)L.push({p:r.placa,t:r.ini,o:'Inicio',turno:r.turno,chofer:r.chofer,km:r.kmI==null?null:+r.kmI,h:r.hI==null?null:+r.hI});
+    if((r.kmF!=null||r.hF!=null)&&r.fin)L.push({p:r.placa,t:r.fin,o:'Cierre',turno:r.turno,chofer:r.chofer,km:r.kmF==null?null:+r.kmF,h:r.hF==null?null:+r.hF})});
+  L.sort((a,b)=>a.p<b.p?-1:a.p>b.p?1:a.t-b.t);
+  const por={};L.forEach(x=>{(por[x.p]=por[x.p]||[]).push(x)});
+  Object.keys(por).forEach(p=>{
+    const A=por[p];
+    [['km',300,200,'Km'],['h',24,24,'Horómetro']].forEach(([k,base,porDia,nom])=>{
+      const tol=(x,y)=>base+porDia*Math.abs(x.t-y.t)/864e5;
+      let ref=null;   // la lectura más reciente que otra lectura de la unidad respalda (así un tipeo suelto en la última no tumba a las demás)
+      for(let i=A.length-1;i>=0&&!ref;i--)if(A[i][k]!=null&&A.some((y,j)=>j!==i&&y[k]!=null&&Math.abs(y[k]-A[i][k])<=tol(y,A[i])))ref=A[i];
+      if(!ref)for(let i=A.length-1;i>=0;i--)if(A[i][k]!=null){ref=A[i];break}
+      if(!ref)return;
+      A.forEach(x=>{
+        if(x[k]==null){x[k+'Ok']=null;return}
+        const dias=Math.abs(x.t-ref.t)/864e5;
+        x[k+'Ok']=Math.abs(x[k]-ref[k])<=base+porDia*dias;
+        if(!x[k+'Ok'])x.obs=(x.obs?x.obs+'; ':'')+nom+' fuera de lo esperado (referencia '+lecN(ref[k],k==='h'?1:0)+')';
+      });
+    });
+    A.forEach(x=>{x.f=lecFEc(x.t);x.sem=lecLunes(x.f)});
+  });
+  const placas=Object.keys(por).sort();
+  const sem=[...new Set(L.map(x=>x.sem))].sort();
+  const semanal=[],resumen=[];
+  placas.forEach(p=>{
+    const A=por[p];let prevKm=null,prevH=null;
+    sem.forEach(w=>{
+      const K=A.filter(x=>x.sem===w&&x.kmOk).map(x=>x.km),H=A.filter(x=>x.sem===w&&x.hOk).map(x=>x.h);
+      const kFin=K.length?Math.max(...K):null,hFin=H.length?Math.max(...H):null;
+      const kBase=prevKm!=null?prevKm:K.length?Math.min(...K):null,hBase=prevH!=null?prevH:H.length?Math.min(...H):null;
+      if(kFin==null&&hFin==null&&!A.some(x=>x.sem===w))return;
+      semanal.push({p,w,kBase,kFin,km:kBase!=null&&kFin!=null?kFin-kBase:null,hBase,hFin,h:hBase!=null&&hFin!=null?hFin-hBase:null,n:A.filter(x=>x.sem===w&&(x.kmOk||x.hOk)).length});
+      if(kFin!=null)prevKm=kFin;if(hFin!=null)prevH=hFin;
+    });
+    const vk=A.filter(x=>x.kmOk),vh=A.filter(x=>x.hOk),ts=A.filter(x=>x.kmOk||x.hOk).map(x=>x.t);
+    const k0=vk.length?vk[0].km:null,k1=vk.length?vk[vk.length-1].km:null,h0=vh.length?vh[0].h:null,h1=vh.length?vh[vh.length-1].h:null;
+    const dias=ts.length?(Math.max(...ts)-Math.min(...ts))/864e5:0;
+    resumen.push({p,desde:ts.length?lecFEc(Math.min(...ts)):'',hasta:ts.length?lecFEc(Math.max(...ts)):'',k0,k1,km:k0!=null?k1-k0:null,h0,h1,h:h0!=null?h1-h0:null,dias,kd:dias>0&&k0!=null?(k1-k0)/dias:null,hd:dias>0&&h0!=null?(h1-h0)/dias:null,exc:A.filter(x=>x.kmOk===false).length+A.filter(x=>x.hOk===false).length});
+  });
+  return{L,placas,sem,semanal,resumen};
+}
+async function lecReporte(){
+  if(S.lecRep||!S.lec)return;
+  S.lecRep=true;renderLec();
+  try{
+    const X=await ccXlsx(),R=lecReporteDatos(S.lec.rows);
+    if(!R.L.length){toast('Todavía no hay lecturas para el reporte');return}
+    const r1=n=>n==null?'':Math.round(n*10)/10,r0=n=>n==null?'':Math.round(n);
+    const ws=(aoa,w,filtro)=>{const s=X.utils.aoa_to_sheet(aoa);s['!cols']=w.map(x=>({wch:x}));if(filtro&&aoa.length>1)s['!autofilter']={ref:'A1:'+X.utils.encode_col(aoa[0].length-1)+aoa.length};return s};
+    const hoy=S.lec.hoy;
+    const hRes=[['Placa','Primera lectura válida','Última lectura válida','Días','Km primera','Km última','Km recorridos','Km por día','Horómetro primera (h)','Horómetro última (h)','Horas de motor','Horas por día','Lecturas excluidas']]
+      .concat(R.resumen.map(x=>[x.p,lecDMA(x.desde),lecDMA(x.hasta),r1(x.dias),x.k0==null?'':x.k0,x.k1==null?'':x.k1,r0(x.km),r1(x.kd),x.h0==null?'':r1(x.h0),x.h1==null?'':r1(x.h1),r1(x.h),r1(x.hd),x.exc]));
+    hRes.push(['Total','','','','','',r0(R.resumen.reduce((a,x)=>a+(x.km||0),0)),'','','',r1(R.resumen.reduce((a,x)=>a+(x.h||0),0)),'',R.resumen.reduce((a,x)=>a+x.exc,0)]);
+    const hSem=[['Placa','Semana (lunes a domingo)','Km base','Km fin','Km recorridos','Horómetro base (h)','Horómetro fin (h)','Horas de motor','Lecturas válidas','Km por hora']]
+      .concat(R.semanal.map(x=>[x.p,lecDMA(x.w)+' al '+lecDMA(lecSumaD(x.w,6))+(lecSumaD(x.w,6)>hoy?' (parcial)':''),x.kBase==null?'':x.kBase,x.kFin==null?'':x.kFin,r0(x.km),x.hBase==null?'':r1(x.hBase),x.hFin==null?'':r1(x.hFin),r1(x.h),x.n,x.h>0&&x.km!=null?r1(x.km/x.h):'']));
+    const hLec=[['Placa','Fecha','Hora','Origen','Turno','Chofer','Km','Horómetro (h)','Km válido','Horómetro válido','Observación']]
+      .concat(R.L.map(x=>[x.p,lecDMA(x.f),hora(x.t),x.o,x.turno,x.chofer,x.km==null?'':x.km,x.h==null?'':x.h,x.kmOk==null?'':x.kmOk?'SI':'NO',x.hOk==null?'':x.hOk?'SI':'NO',x.obs||'']));
+    const notas=[['Reporte de km y horas de motor por unidad y semana'],['Generado',new Date().toLocaleString('es-EC')],['Datos','Lo que los choferes anotan del tablero al iniciar y cerrar cada turno (hasta 60 días).'],[],
+      ['Cómo se calcula'],
+      ['Una lectura es válida si es coherente con la lectura de referencia de la unidad (la más reciente que otra lectura respalda): km hasta 300 + 200 por día de distancia, y horómetro hasta 24 + 24 por día. Si no, sale como «NO» en la hoja Lecturas y no entra a los totales.'],
+      ['Semana de lunes a domingo. Km y horas de la semana = última lectura válida de la semana − última lectura válida de la semana anterior (la primera semana parte de su primera lectura).'],
+      ['Si una unidad sale con muchas lecturas excluidas, corrígelas en Gestión › Lecturas y vuelve a descargar. Si las lecturas más recientes de la unidad están mal, el reporte las toma como referencia: corrígelas primero.']];
+    const wb=X.utils.book_new();
+    X.utils.book_append_sheet(wb,ws(hRes,[10,16,16,7,11,11,13,10,18,18,14,12,12],false),'Resumen');
+    X.utils.book_append_sheet(wb,ws(hSem,[10,34,11,11,13,18,18,14,13,11],true),'Semanal');
+    X.utils.book_append_sheet(wb,ws(hLec,[10,12,10,9,10,34,11,13,10,14,60],true),'Lecturas');
+    X.utils.book_append_sheet(wb,ws(notas,[130],false),'Notas');
+    X.writeFile(wb,'Reporte_km_horas_semanal_'+hoy+'.xlsx');
+    toast('Descargado: '+R.placas.length+' unidades · '+R.semanal.length+' semanas-unidad · '+R.resumen.reduce((a,x)=>a+x.exc,0)+' lecturas excluidas');
+  }catch(e){toast(msg(e))}
+  finally{S.lecRep=false;renderLec()}
+}
 function renderLec(){dibujoSeguro_('#lecBox',renderLec_,'las lecturas del tablero','data-lec="reload"')}
 /* Alertas de una jornada: valores que no cuadran con lo que se espera de un turno de 12 h */
 function lecAlertas(r){
@@ -3609,7 +3691,7 @@ function renderLec_(){
     <label>Placa<select data-f="placa"><option value="">Todas</option>${placas.map(x=>`<option value="${esc(x)}"${p.placa===x?' selected':''}>${esc(x)}</option>`).join('')}</select></label>
     <label>Turno<select data-f="turno"><option value="">Todos</option><option value="Diurno"${p.turno==='Diurno'?' selected':''}>Diurno</option><option value="Nocturno"${p.turno==='Nocturno'?' selected':''}>Nocturno</option></select></label>
     <label>Chofer<input data-f="q" value="${esc(p.q)}" placeholder="Nombre…" autocomplete="off"></label>
-    <button class="btn sm" data-lec="reload"${S.lecBusy?' disabled':''}>Actualizar</button></div></details>
+    <button class="btn sm" data-lec="reload"${S.lecBusy?' disabled':''}>Actualizar</button><button class="btn sm" data-lec="reporte"${S.lecRep?' disabled':''}>${S.lecRep?'Preparando…':'Reporte semanal (Excel)'}</button></div></details>
     <div class="lec-res"><div><b>${todos.length}</b>Turnos</div><div class="t"><b>${completas}</b>Con lectura completa</div><div${conAl.length?' class="w"':''}><b>${conAl.length}</b>Con alertas</div></div>
     <div class="est-nota" style="margin:0">Lo que el chofer anotó del tablero al iniciar y al cerrar cada turno. Las alertas marcan lo que no cuadra: km o horas fuera de lo normal en un turno, un inicio que no coincide con el cierre anterior de la unidad, valores repetidos o lecturas que faltan.</div></div>`;
   const tabs=`<div class="lec-tabs" role="tablist"><button type="button" role="tab" data-lec="vista" data-v="todos" class="${p.vista==='todos'?'on':''}">Todos los turnos</button><button type="button" role="tab" data-lec="vista" data-v="alertas" class="${p.vista==='alertas'?'on':''}">Con alertas${conAl.length?` <b>${conAl.length}</b>`:''}</button></div>`;
@@ -3641,6 +3723,7 @@ function renderLec_(){
     const a=b.dataset.lec;
     if(a==='reload'){S.lecErr='';S.lecFail=0;loadLec()}
     else if(a==='vista'){lecP.vista=b.dataset.v;renderLec()}
+    else if(a==='reporte')lecReporte()
     else if(a==='edit'){lecP.edit=lecP.edit===b.dataset.id?'':b.dataset.id;lecP.ev={};lecP.evK='';renderLec();if(lecP.edit){const c=box.querySelector('.lec-ed');if(c&&c.scrollIntoView)c.scrollIntoView({behavior:'smooth',block:'start'})}}
     else if(a==='cancel'){lecP.edit='';lecP.ev={};lecP.evK='';renderLec()}
     else if(a==='save'){
