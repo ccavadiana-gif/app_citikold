@@ -3883,6 +3883,7 @@ function alClasif(t){
   if(/otro proveedor/.test(t))return['rechazado','Realizado por otro proveedor'];
   if(/no registra/.test(t))return['rechazado','No registra movimiento'];
   if(/no existe/.test(t))return['rechazado','No existe el contenedor'];
+  if(/error en (la )?identificacion|identificacion del contenedor/.test(t))return['rechazado','Error en la identificación del contenedor'];
   if(/no esta en turno/.test(t))return['rechazado','Camión no está en turno'];
   if(/pagada/.test(t))return['pagado','Hora ya pagada completa'];
   if(/pagar|reliquidar/.test(t))return['reconocido','Reconocido: '+(/media/.test(t)?'media hora':/penaliz/.test(t)?'hora con penalización':/completa/.test(t)?'hora completa':'reliquidar por horas')];
@@ -3896,10 +3897,12 @@ async function alLeer(file){
   wb.SheetNames.forEach(n=>{
     const m=X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''});
     let hi=-1;
-    for(let i=0;i<Math.min(m.length,8);i++){const h=m[i].map(low);if(h.indexOf('contenedor')>=0&&(h.indexOf('día operativo')>=0||h.indexOf('dia operativo')>=0)){hi=i;break}}
+    const iDia=h=>['día operativo','dia operativo','fecha del turno'].map(x=>h.indexOf(x)).filter(k=>k>=0)[0];   // «Fecha del turno» es como TPG llama al día operativo en su reporte
+    for(let i=0;i<Math.min(m.length,8);i++){const h=m[i].map(low);if(h.indexOf('contenedor')>=0&&iDia(h)!=null){hi=i;break}}
     if(hi>=0){
-      const h=m[hi].map(low),ic=h.indexOf('contenedor'),id=h.indexOf('día operativo')>=0?h.indexOf('día operativo'):h.indexOf('dia operativo'),ip=h.indexOf('placa'),ih=h.indexOf('hora de fin');
+      const h=m[hi].map(low),ic=h.indexOf('contenedor'),id=iDia(h),ip=h.indexOf('placa'),ih=h.indexOf('hora de fin');
       const iv=[];h.forEach((x,k)=>{if(x==='obs3'||x==='columna1'||x==='columna2')iv.push(k)});
+      if(!iv.length){const k=h.indexOf('obs2');if(k>=0)iv.push(k)}   // el reporte de TPG de la semana 49 trae el veredicto en «obs2» (obs1 es solo una nota interna)
       let iu=-1;h.forEach((x,k)=>{if(x==='alcance usd'||x==='usd')iu=k});
       if(!iv.length)return;
       usable=true;
